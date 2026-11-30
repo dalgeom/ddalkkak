@@ -41,6 +41,9 @@ export const KKEUT_PUZZLES: KkeutPuzzle[] = [
 	{ date: '2026-12-02', start: '거리감', line: ['감귤'] },
 	{ date: '2026-12-03', start: '개그맨', line: ['맨션'] },
 	{ date: '2026-12-04', start: '가위', line: ['위험', '험로', '노을'] },
+	{ date: '2026-12-05', start: '고급', line: ['급훈', '훈련', '연못', '못난이', '이것저것'] },
+	{ date: '2026-12-06', start: '길옆', line: ['옆쪽', '쪽박', '박빙', '빙산', '산기슭'] },
+	{ date: '2026-12-07', start: '가랑비', line: ['비구름'] },
 ];
 
 export function puzzleFor(day: number): KkeutPuzzle | null {

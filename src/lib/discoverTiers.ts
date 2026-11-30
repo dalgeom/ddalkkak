@@ -463,6 +463,9 @@ export const DISCOVER_TIERS: Readonly<Record<string, Tier>> = {
 	'club-needs-two': 1, // 11/23 새로 · 혼자서는 못 하고 둘 이상 있어야 하는 것
 	'club-plugs-in': 1, // 11/26 새로 · 콘센트에 꽂아 둬야만 작동하는 것
 	'club-wind-moves': 1, // 11/27 새로 · 바람을 받아 실려 움직이는 것
+	'club-sticky': 1, // 11/30 새로 · 끈적한 면으로 들러붙게 해서 붙이는 것
+	'club-swells-in-water': 1, // 11/30 새로 · 물에 담가 두면 물을 머금고 커지는 것
+	'club-squeeze-out': 1, // 11/30 새로 · 말랑한 통을 눌러 짜서 쓰는 것
 };
 
 /**

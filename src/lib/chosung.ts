@@ -108,7 +108,9 @@ export const CHOSUNG_BATCHES: { fromDay: number; counts: Record<string, number> 
 	// 11/27 묶음 — 알파카 · 비버 · 물소 · 갈치 · 스컹크 (새싹 채우기)
 	{ fromDay: 20784, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 74, snack: 71, movie: 80 } },
 	// 11/28 묶음 — 횡설수설 · 비몽사몽 · 일사천리 · 자급자족 · 이실직고 (새싹 채우기)
-	{ fromDay: 20785, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 80 } }
+	{ fromDay: 20785, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 80 } },
+	// 12/1 묶음 — 스타워즈 · 늑대소년 · 코코 · 집으로 · 쥬만지 (영화 새싹 채우기)
+	{ fromDay: 20788, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 85 } }
 ];
 
 const toWord = (slug: string) => ([word, hint, alts]: ChosungEntry) => ({ word, hint, alts: alts ?? [], category: slug });
