@@ -5,7 +5,7 @@
 	import PracticeShell from '$lib/components/PracticeShell.svelte';
 	import DailyNext from '$lib/components/DailyNext.svelte';
 
-	/* 미니 스도쿠 연습(11/25) — 오늘의 10문제 5번 칸과 같은 생성기, 날짜 대신 PRACTICE_BASE + k로 만든다.
+	/* 미니 스도쿠 연습(11/25) — 오늘의 10문제 5번 칸(11/24~12/1)과 같은 생성기, 날짜 대신 PRACTICE_BASE + k로 만든다.
 	   k가 짝수면 4×4, 홀수면 6×6. 해가 하나뿐인지는 practice.test.ts가 200판을 센다. */
 	let k = $state(0);
 	const data = $derived(sudokuAt(PRACTICE_BASE + k));
@@ -55,7 +55,7 @@
 			볼 수 있어요. 더 자세한 요령은 <a href="/read/sudoku-tips">스도쿠 요령 글</a>에 있어요.
 		</p>
 		<p class="note">
-			스도쿠는 오늘의 10문제에도 매일 한 판씩 나와요. 글자를 바로 놓는 <a href="/scramble">글자 섞기</a>, 그림이 숨긴 수를 찾는
+			스도쿠는 2026년 12월 1일까지 오늘의 10문제에도 한 판씩 나왔어요. 지금은 여기서 따로 풀 수 있어요. 글자를 바로 놓는 <a href="/scramble">글자 섞기</a>, 그림이 숨긴 수를 찾는
 			<a href="/equation">그림 방정식</a>도 따로 연습할 수 있어요.
 		</p>
 	</section>

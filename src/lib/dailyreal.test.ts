@@ -19,6 +19,7 @@ import {
 	TRIVIA_FIRST_DAY,
 	EASY_FIRST_DAY,
 	NEW_SET_DAY,
+	NO_SUDOKU_DAY,
 	cursorAt
 } from './game';
 
@@ -180,7 +181,8 @@ describe('오늘의 딸깍 — 실제 문제은행 검증', () => {
 	it('11/24(NEW_SET_DAY)부터 새 구성 — 칸 순서 · 보너스 · 1년 안 재출제 없음 · 전개도는 십자만', () => {
 		const stable = (day: number) =>
 			buildDailySetStable(PROBLEMS, TRIVIA, MATCH_TOTAL, day, (p) => fieldOfChip(p.chip), (t) => t.category ?? '기타', bankSizesAt, isOpener);
-		const slots = ['scramble', 'trivia', 'trivia', 'equation', 'sudoku', 'discover', 'discover', 'match', 'cube'];
+		// 12/2(NO_SUDOKU_DAY)부터 5번 마방진 칸이 상식으로 바뀐다
+		const slotsOf = (day: number) => ['scramble', 'trivia', 'trivia', 'equation', day >= NO_SUDOKU_DAY ? 'trivia' : 'sudoku', 'discover', 'discover', 'match', 'cube'];
 		const crossCount = Array.from({ length: CUBE_TOTAL }, (_, i) => i).filter(
 			(i) => problemAt(i).net.rows.map((r) => (r.match(/#/g) || []).length).join('-') === '1-4-1'
 		).length;
@@ -193,7 +195,7 @@ describe('오늘의 딸깍 — 실제 문제은행 검증', () => {
 		for (let day = NEW_SET_DAY; day < NEW_SET_DAY + 365; day++) {
 			const set = stable(day);
 			expect(set.length, `day ${day}`).toBe(DAILY_SIZE);
-			expect(set.slice(0, 9).map((p) => p.kind), `day ${day}`).toEqual(slots);
+			expect(set.slice(0, 9).map((p) => p.kind), `day ${day}`).toEqual(slotsOf(day));
 			expect(set[9].bonus, `day ${day}`).toBe(true);
 			expect(set[9].kind, `day ${day}`).not.toBe('cube');
 			expect(dailyKindOrder(day), `day ${day}`).toEqual(set.map((p) => p.kind));

@@ -310,11 +310,18 @@ export type DailyPick = { kind: DailyKind; index: number; bonus?: boolean };
  */
 export const NEW_SET_DAY = 20781;
 export const NEW_COUNTS = { discover: 2, trivia: 2, match: 1, cube: 1 } as const;
+/**
+ * 2026-12-02(KST, 20789)부터 5번 칸 미니 스도쿠를 뺀다 — 그 칸은 상식이 된다(상식 2 → 3).
+ * 왜: 사용자 「한 문제에 너무 오래 걸린다」(12/1). /sudoku 쪽이 「2~5분」이라 적고, 정답률 52%(n=27).
+ * 20788까지는 한 칸도 바뀌지 않는다(newSetFrozen.test.ts). 스도쿠는 놀이 /sudoku에 그대로 있다.
+ */
+export const NO_SUDOKU_DAY = 20789;
+export const NO_SUDOKU_COUNTS = { discover: 2, trivia: 3, match: 1, cube: 1 } as const;
 const NEW_BONUS: DailyKind[] = ['discover', 'trivia', 'match'];
 
 /** 그날 네 옛 유형의 정규 칸 수 */
 export function countsAt(d: number): Record<DailyKind, number> {
-	const base = d >= NEW_SET_DAY ? NEW_COUNTS : d >= CUBE_START_DAY ? DAILY_COUNTS : { ...DAILY_COUNTS_LEGACY, cube: 0 };
+	const base = d >= NO_SUDOKU_DAY ? NO_SUDOKU_COUNTS : d >= NEW_SET_DAY ? NEW_COUNTS : d >= CUBE_START_DAY ? DAILY_COUNTS : { ...DAILY_COUNTS_LEGACY, cube: 0 };
 	return { scramble: 0, equation: 0, sudoku: 0, ...base };
 }
 
@@ -327,9 +334,13 @@ export function bonusKindAt(d: number): DailyKind {
 
 /** 새 구성의 칸 순서(보너스 제외) */
 const NEW_SLOTS: DailyKind[] = ['scramble', 'trivia', 'trivia', 'equation', 'sudoku', 'discover', 'discover', 'match', 'cube'];
+/** 20789부터의 칸 순서 — 5번 칸이 상식 */
+const NO_SUDOKU_SLOTS: DailyKind[] = ['scramble', 'trivia', 'trivia', 'equation', 'trivia', 'discover', 'discover', 'match', 'cube'];
+const slotsAt = (d: number) => (d >= NO_SUDOKU_DAY ? NO_SUDOKU_SLOTS : NEW_SLOTS);
 
 /** 화면에 적는 그날 구성 한 줄 */
 export function compositionShort(d: number): string {
+	if (d >= NO_SUDOKU_DAY) return '글자 섞기 · 상식 3 · 그림 방정식 · 발견형 2 · 성냥 · 전개도 · 보너스 1';
 	return d >= NEW_SET_DAY
 		? '글자 섞기 · 상식 2 · 그림 방정식 · 미니 스도쿠 · 발견형 2 · 성냥 · 전개도 · 보너스 1'
 		: '발견형 3 · 상식 2 · 성냥 2 · 전개도 2 · 보너스 1';
@@ -427,7 +438,7 @@ function laneOrder(d: number, kinds: DailyKind[]): DailyKind[] {
  */
 export function dailyKindOrder(dayNum: number): DailyKind[] {
 	const d = Math.max(0, dayNum);
-	if (d >= NEW_SET_DAY) return [...NEW_SLOTS, bonusKindAt(d)];
+	if (d >= NEW_SET_DAY) return [...slotsAt(d), bonusKindAt(d)];
 	const kinds = dailyKinds(d);
 	const counts = countsAt(d);
 	const lanes = laneOrder(d, kinds).map((k) => Array.from({ length: counts[k] }, () => k));
@@ -607,10 +618,15 @@ export function cursorAt(kind: DailyKind, d: number): number {
 	for (let e = 0; e < d; e++) bonusUsed[bonusKindAt(e)] += 1;
 	const legacyDays = Math.min(d, CUBE_START_DAY);
 	const cubeDays = Math.max(0, Math.min(d, NEW_SET_DAY) - CUBE_START_DAY);
-	const newDays = Math.max(0, d - NEW_SET_DAY);
+	const newDays = Math.max(0, Math.min(d, NO_SUDOKU_DAY) - NEW_SET_DAY);
+	const noSudokuDays = Math.max(0, d - NO_SUDOKU_DAY);
 	const per = (o: Record<string, number>) => o[kind] ?? 0;
 	return (
-		per(DAILY_COUNTS_LEGACY) * legacyDays + per(DAILY_COUNTS) * cubeDays + per(NEW_COUNTS) * newDays + (bonusUsed[kind] ?? 0)
+		per(DAILY_COUNTS_LEGACY) * legacyDays +
+		per(DAILY_COUNTS) * cubeDays +
+		per(NEW_COUNTS) * newDays +
+		per(NO_SUDOKU_COUNTS) * noSudokuDays +
+		(bonusUsed[kind] ?? 0)
 	);
 }
 
@@ -865,7 +881,7 @@ export function buildDailySetStable<D, T>(
 		}
 	}
 	if (d >= NEW_SET_DAY) {
-		// 새 구성 — 칸 순서는 NEW_SLOTS. 새 세 유형은 날짜 번호가 곧 문제다(scramble · equation · sudoku.ts)
+		// 새 구성 — 칸 순서는 slotsAt(d). 새 세 유형은 날짜 번호가 곧 문제다(scramble · equation · sudoku.ts)
 		const take: Record<string, number[]> = {
 			discover: dAll.slice(0, counts.discover),
 			trivia: tAll.slice(0, counts.trivia),
@@ -876,7 +892,7 @@ export function buildDailySetStable<D, T>(
 			sudoku: [d]
 		};
 		const used: Record<string, number> = {};
-		const out: DailyPick[] = NEW_SLOTS.map((kind) => {
+		const out: DailyPick[] = slotsAt(d).map((kind) => {
 			const k = used[kind] ?? 0;
 			used[kind] = k + 1;
 			return { kind, index: take[kind][k] };

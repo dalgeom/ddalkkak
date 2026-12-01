@@ -107,7 +107,8 @@ export const NOTICE_ITEM: DayQueueItem = {
 	}
 };
 
-/** /api/day/<날짜>가 내려줄 것. v는 쿼리의 v 값(새 클라이언트는 '2') */
+/** /api/day/<날짜>가 내려줄 것. v는 쿼리의 v 값(새 클라이언트는 '2')
+ * 12/2(NO_SUDOKU_DAY)에 스도쿠 칸이 상식으로 바뀌었지만 v=2 클라이언트는 상식을 이미 그리므로 v를 올리지 않는다. */
 export function dayQueueForClient(day: number, v: string | null): DayQueueItem[] {
 	if (day >= NEW_SET_DAY && v !== '2') return [NOTICE_ITEM];
 	return assembleDayQueue(day);
