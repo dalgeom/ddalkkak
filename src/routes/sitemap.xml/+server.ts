@@ -10,6 +10,7 @@ import { KKEUT_FIRST_DAY, KKEUT_PUZZLES } from '$lib/data/kkeutPuzzles';
 import { CROSSWORD_FIRST_DAY, CROSSWORD_PUZZLES } from '$lib/data/crosswordPuzzles';
 import { ARTICLES } from '$lib/articles';
 import { FIX_LOG } from '$lib/fixLog';
+import { NOTICES } from '$lib/notices';
 import type { RequestHandler } from './$types';
 
 // 요청 시점에 오늘 기준 아카이브 30일을 나열한다(prerender 시 빌드 날짜에 고정됨).
@@ -74,6 +75,7 @@ const PAGES: Entry[] = [
 	{ path: '/archive', freq: 'daily', priority: '0.8' },
 	{ path: '/guide', freq: 'monthly', priority: '0.6' },
 	{ path: '/about', freq: 'monthly', priority: '0.4' },
+	{ path: '/news', freq: 'weekly', priority: '0.4', lastmod: NOTICES[0].date },
 	// 다듬은 기록(10/29) — 미리 풀기로 공개 전에 고친 것을 한 줄씩. 꾸준히 손보는 흔적이 HTML에 있다
 	{ path: '/news/fixes', freq: 'weekly', priority: '0.4', lastmod: FIX_LOG[0].date },
 	{ path: '/privacy', freq: 'monthly', priority: '0.3' },
