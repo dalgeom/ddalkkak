@@ -339,6 +339,15 @@
 			<p class="note">
 				{DUEL_LIMIT}수 제한이 없어요. 고수와 같은 컴퓨터가 끝까지 받아치니, 누가 먼저 이을 말이 없어지는지 겨뤄요. 내가 받아친 수가 기록으로 남아요.
 			</p>
+			<h2>자주 묻는 것</h2>
+			<p class="note"><b>사람 이름 · 땅 이름도 되나요?</b> 사전에 실린 명사면 받아요. 서울 · 부산 · 이순신은 되고, 사전에 없는 세종은 안 돼요.</p>
+			<p class="note"><b>외래어도 되나요?</b> 사전에 실린 외래어는 받아요 — 피아노 · 라디오 · 컴퓨터 · 텔레비전.</p>
+			<p class="note"><b>띄어 쓰면요?</b> 띄어 써도 붙여서 판정해요. 「면접 시험」이라고 쳐도 「면접시험」으로 봐요.</p>
+			<p class="note"><b>두음법칙은 거꾸로도 되나요?</b> 앞말이 「력」으로 끝나면 「역」으로 이을 수 있지만(경력 → 역사), 「역」으로 끝났다고 「력」으로 시작할 수는 없어요. 사전에 「력」으로 시작하는 말이 없어요.</p>
+			<h2>다른 방식의 끝말잇기</h2>
+			<p class="note">
+				쿵쿵따처럼 세 글자만 내거나, 끝 글자 대신 끝 두 글자를 잇는 방식도 있어요. 딸깍에서는 이 방식으로 놀 수 없고, 위 규칙 하나로만 판정해요.
+			</p>
 		</section>
 	{:else}
 		<div class="playing">
@@ -455,6 +464,8 @@
 	.kicker { font-size: 13px; font-weight: 800; color: var(--accent); }
 	.lead, .note { color: var(--muted); font-size: 15px; line-height: 1.6; }
 	.rules h2 + .note { margin-bottom: 14px; }
+.rules .note + .note { margin-top: 8px; }
+.rules .note + h2 { margin-top: 14px; }
 .goal { margin: 10px 0 0; text-align: center; font-size: 14px; }
 	.rules ul { padding-left: 18px; }
 	.rules li + li { margin-top: 4px; }

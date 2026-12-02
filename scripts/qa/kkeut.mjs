@@ -25,7 +25,7 @@ for (const [w, h] of [[390, 844], [320, 568]]) {
 	await b.ev(`localStorage.removeItem('ddal.kkeut.daily'); localStorage.removeItem('ddal.kkeut.tier'); localStorage.removeItem('ddal.kkeut.tries'); return 1;`);
 	await b.go(`/kkeut${q}`, 800);
 	ok(`${w} 사전 불러옴`, await until(`!document.querySelector('.tier')?.disabled`));
-	ok(`${w} 규칙 설명`, await b.ev(`return [...document.querySelectorAll('.rules h2')].map((h) => h.innerText).join('|') === '끝말잇기 규칙|오늘의 끝말잇기|대결 단계|진검승부';`));
+	ok(`${w} 규칙 설명`, await b.ev(`return [...document.querySelectorAll('.rules h2')].map((h) => h.innerText).join('|') === '끝말잇기 규칙|오늘의 끝말잇기|대결 단계|진검승부|자주 묻는 것|다른 방식의 끝말잇기';`));
 	// 해설 링크는 빌드 날짜 기준 어제가 첫날 이후일 때만 뜬다(11/6부터) — 뜨면 그 쪽이 실제로 열리는지
 	const ans = await b.ev(`return Promise.all([...document.querySelectorAll('a[href^="/kkeut/answer/"]')].map((a) => fetch(a.href).then((r) => a.getAttribute('href') + ' ' + r.status)));`);
 	ok(`${w} 어제 해설 링크가 열림`, ans.every((s) => s.endsWith(' 200')), ans.length ? ans.join(', ') : '링크 없음(빌드 날짜 기준 어제가 첫날 전)');
