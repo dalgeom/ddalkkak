@@ -45,6 +45,7 @@ export const KKEUT_PUZZLES: KkeutPuzzle[] = [
 	{ date: '2026-12-06', start: '길옆', line: ['옆쪽', '쪽박', '박빙', '빙산', '산기슭'] },
 	{ date: '2026-12-07', start: '가랑비', line: ['비구름'] },
 	{ date: '2026-12-08', start: '가마솥', line: ['솥뚜껑'] },
+	{ date: '2026-12-09', start: '각국', line: ['국그릇'] },
 ];
 
 export function puzzleFor(day: number): KkeutPuzzle | null {
