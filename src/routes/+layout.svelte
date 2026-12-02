@@ -7,6 +7,7 @@
 	import { logoClicks, focusMode } from '$lib/nav';
 	import TabBar from '$lib/components/TabBar.svelte';
 	import FeedbackSheet from '$lib/components/FeedbackSheet.svelte';
+	import SupportSheet from '$lib/components/SupportSheet.svelte';
 	import { freshNotices, loadSeen, seenTick, isReturning } from '$lib/notices';
 	import { captureInstallPrompt } from '$lib/pwa';
 	import { page } from '$app/state';
@@ -77,10 +78,14 @@
 
 <div class="wrap" class:focus={$focusMode}>
 	<header>
-		<a class="logo" href="/" onclick={() => logoClicks.update((n) => n + 1)}>
-			<span class="bulb" aria-hidden="true"></span>
-			<span class="name">딸깍</span>
-		</a>
+		<div class="brand">
+			<a class="logo" href="/" onclick={() => logoClicks.update((n) => n + 1)}>
+				<span class="bulb" aria-hidden="true"></span>
+				<span class="name">딸깍</span>
+			</a>
+			<!-- 서버비 보태기(12/2) — 집중 모드에선 자리는 두고 숨긴다(본문이 튀지 않게) -->
+			<div class="support" class:hide={$focusMode}><SupportSheet /></div>
+		</div>
 		<!-- v2(10/14): 오늘 · 놀이 · 기록. 휴대폰은 화면 아래 탭(TabBar), 넓은 화면은 여기 헤더에 같은 셋을 둔다.
 		     예전 헤더(무한 연습 · 초성 퀴즈 · 가이드)로는 성냥 새 놀이·상식·전개도가 안 보였다. -->
 		{#if !$focusMode}
@@ -265,6 +270,14 @@
 		align-items: center;
 		justify-content: space-between;
 		margin-bottom: 26px;
+	}
+	.brand {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.support.hide {
+		visibility: hidden;
 	}
 	.logo {
 		display: flex;
