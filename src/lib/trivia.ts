@@ -2641,7 +2641,7 @@ export const TRIVIA: Problem[] = [
 		category: '상식',
 		grade: '중등',
 		chip: '상식',
-		blocks: [{ kind: 'text', html: '국가가 근로자의 최소한의 생활을 보장하기 위해 시간당 지급해야 할 최소 임금을 정해 놓은 제도는?' }],
+		blocks: [{ kind: 'text', html: '근로자에게 한 시간 일한 값으로 이보다 적게 줄 수 없는 금액을 국가가 해마다 정해 두는 제도는?' }],
 		type: 'choice',
 		choices: ['최저임금제', '주 52시간제', '4대보험제도', '연차유급휴가제'],
 		answerIndex: 0,
