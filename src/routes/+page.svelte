@@ -53,6 +53,7 @@
 	import CubeNetFigure from '$lib/components/CubeNetFigure.svelte';
 	import CubeDie from '$lib/components/CubeDie.svelte';
 	import GameCards from '$lib/components/GameCards.svelte';
+	import MarkRow from '$lib/components/MarkRow.svelte';
 	import NewsBar from '$lib/components/NewsBar.svelte';
 	import NewsSheet from '$lib/components/NewsSheet.svelte';
 	import CubeFold from '$lib/components/CubeFold.svelte';
@@ -1581,8 +1582,8 @@
 	<div class="share-box" use:ctaTrack={'share'}>
 		<p class="share-label">{vsOutcome ? '친구에게 결과 돌려보내기' : '결과 공유 — 내 기록이 도전장으로 가요'}</p>
 		{#if gridRow}
-			<div class="grid-row" aria-label="문제별 결과">{gridRow}</div>
-			<p class="share-hint">이 줄과 링크만 전달돼요 · 정답은 안 담깁니다</p>
+			<div class="grid-row" aria-label="문제별 결과"><MarkRow {marks} pop /></div>
+			<p class="share-hint">이 기록과 링크만 전달돼요 · 정답은 안 담깁니다</p>
 		{/if}
 	<div class="share-btns" class:copy-first={복사우선}>
 		<button class="sh-btn" onclick={shareNative}>
@@ -2831,12 +2832,11 @@
 		flex-direction: row-reverse;
 	}
 	/* 열 칸이 한 덩이로 읽혀야 한다(game.ts shareGrid 주석). 두 줄로 접히면 궤적이
-	   안 보인다 — 390px에서 26px은 9+1로 접혔다. 이모지는 글자 크기의 1.46배쯤
-	   차지해서 화면 폭에 묶어 둔다. */
+	   안 보인다. 칸은 MarkRow가 그린다(12/3) — 1칸 1em + 사이 0.18em이라 열 칸이
+	   약 11.6em, 화면 폭에 묶어 둔다. */
 	.grid-row {
-		font-size: min(24px, 5.6vw);
+		font-size: min(28px, 6.6vw);
 		line-height: 1.3;
-		letter-spacing: 1px;
 		white-space: nowrap;
 		margin-bottom: 6px;
 	}

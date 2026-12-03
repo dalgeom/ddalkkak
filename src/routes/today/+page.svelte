@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import DayReview from '$lib/components/DayReview.svelte';
-	import { kstDayNumber, dayLabel, readDailyProgress, MARK_EMOJI, type Mark } from '$lib/game';
+	import { kstDayNumber, dayLabel, readDailyProgress, type Mark } from '$lib/game';
+	import MarkRow from '$lib/components/MarkRow.svelte';
 	import { assembleDayView, type DayView } from '$lib/dayview';
 
 	/**
@@ -54,7 +55,7 @@
 	</header>
 	<div class="mymarks" aria-label="내 결과">
 		<span class="mm-label">내 기록</span>
-		<span class="mm-marks">{#each marks as m, i (i)}{MARK_EMOJI[m]}{/each}</span>
+		<span class="mm-marks"><MarkRow {marks} /></span>
 	</div>
 
 	<DayReview {view} />
@@ -105,7 +106,6 @@
 	}
 	.mm-marks {
 		font-size: 15px;
-		letter-spacing: 2px;
 	}
 	.today-cta {
 		display: inline-flex;

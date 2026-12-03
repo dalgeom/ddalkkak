@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import {
-		kstDayNumber, formatDuration, puzzleNumber, MARK_EMOJI, SITE_START_DAY
+		kstDayNumber, formatDuration, puzzleNumber, SITE_START_DAY
 	} from '$lib/game';
+	import MarkRow from '$lib/components/MarkRow.svelte';
 	import {
 		readDayRecord, dayNumToDate, monthGrid, summarize,
 		type DayRecord, type RecordSummary, type MonthCell
@@ -234,7 +235,7 @@
 					<span>딸깍 #{puzzleNumber(picked.dayNum)}</span>
 				</div>
 				<div class="dmarks" aria-label="문제별 결과">
-					{#each picked.marks as m, i (i)}<span>{MARK_EMOJI[m]}</span>{/each}
+					<MarkRow marks={picked.marks} />
 				</div>
 				<div class="dstats">
 					<span><b>{picked.correct}</b> / {picked.total} 정답</span>
@@ -516,7 +517,6 @@
 	}
 	.dmarks {
 		font-size: 17px;
-		letter-spacing: 2px;
 		margin-bottom: 10px;
 	}
 	.dstats {
