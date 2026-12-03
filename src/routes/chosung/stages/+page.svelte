@@ -32,6 +32,24 @@
 
 <StageMap stages={data.stages} {progress} hrefOf={(no) => `/chosung/stages/${no}`} storageKey={CHOSUNG_STAGE_KEY} event="chstage" />
 
+<section class="about">
+	<h2>단계는 이렇게 나눴어요</h2>
+	<ul>
+		<li><b>새싹</b> 누구나 바로 떠올리는 낱말이에요.</li>
+		<li><b>쉬움</b> 조금만 생각하면 풀려요.</li>
+		<li><b>보통</b> 딸깍을 꾸준히 푸는 사람의 평균 실력이에요.</li>
+		<li><b>어려움</b> 매일 푸는 사람도 한참 고민해요.</li>
+	</ul>
+	<p>
+		힌트를 열면 그 낱말의 뜻풀이가 나와요. 같은 분야에서 초성이 같은 다른 낱말을 써도 정답으로 쳐요. 초성이 다른 낱말을
+		쓰면 「초성이 달라요」라고 알려 줘요. 통과한 판은 이 브라우저에만 저장돼요.
+	</p>
+	<p>
+		친구에게 초성 문제를 내고 싶다면 <a href="/chosung/show">초성 퀴즈 만들기</a>, 분야별로 골라 풀려면
+		<a href="/chosung">초성 퀴즈 전체</a>로 가요.
+	</p>
+</section>
+
 <OtherGames current="cho" />
 
 <style>
@@ -61,5 +79,28 @@
 	}
 	.lead b {
 		color: var(--accent-text);
+	}
+	.about {
+		margin-top: 22px;
+		font-size: 14.5px;
+		line-height: 1.7;
+		color: var(--muted);
+		word-break: keep-all;
+	}
+	.about h2 {
+		font-size: 16px;
+		font-weight: 800;
+		color: var(--text);
+	}
+	.about ul {
+		margin: 6px 0 8px;
+		padding-left: 18px;
+	}
+	.about p + p {
+		margin-top: 6px;
+	}
+	.about a {
+		color: var(--accent-text);
+		font-weight: 700;
 	}
 </style>

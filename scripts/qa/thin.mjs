@@ -4,8 +4,10 @@
 const BASE = process.env.QA_BASE || 'https://ddalkkak.app';
 const MIN = 200;
 const HUB = new Set(['/', '/archive']);
+// 사이트맵에는 없지만 색인되는 쪽(12/3 P1-2에서 90 · 173자로 찾음).
+const EXTRA = ['/matchstick/duel', '/chosung/stages'];
 const sm = await (await fetch(BASE + '/sitemap.xml?nocache=' + Date.now())).text();
-const pages = [...new Set([...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/^https?:\/\/[^/]+/, '') || '/'))];
+const pages = [...new Set([...[...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/^https?:\/\/[^/]+/, '') || '/'), ...EXTRA])];
 const rows = await Promise.all(pages.map(async (p) => {
 	const h = await (await fetch(BASE + p)).text();
 	const m = (h.match(/<main[\s\S]*?<\/main>/i)?.[0] ?? h)

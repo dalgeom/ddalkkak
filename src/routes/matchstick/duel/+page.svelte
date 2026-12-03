@@ -254,6 +254,18 @@
 			</div>
 		{/if}
 	</section>
+	{#if pos === 0}
+		<section class="howto">
+			<h2>대결은 이렇게 해요</h2>
+			<ul>
+				<li>옮길 성냥을 한 번 눌러 집고, 놓을 자리를 한 번 더 눌러요. 컴퓨터에서는 끌어다 놓아도 돼요.</li>
+				<li>5문제는 쉬운 문제 둘, 아무 난이도 둘, 어려운 문제 하나로 짜여요. 같은 링크를 연 친구는 똑같은 5문제를 받아요.</li>
+				<li>더 많이 맞힌 쪽이 이기고, 맞힌 수가 같으면 더 빨리 푼 쪽이 이겨요.</li>
+				<li>요령: 성냥이 적은 숫자 1 · 7 · 4(2 · 3 · 4개)와 가장 많은 8(7개)부터 보세요. 하나를 빼거나 더해 다른 숫자가 되는 짝이 거기 많아요.</li>
+			</ul>
+			<a href="/matchstick/guide">성냥개비 문제 푸는 법 더 보기 →</a>
+		</section>
+	{/if}
 {:else if phase === 'done'}
 	<section class="card result">
 		<span class="kicker">성냥개비 대결</span>
@@ -514,6 +526,26 @@
 		margin-top: 8px;
 		font-size: 12.5px;
 		color: var(--muted);
+	}
+	.howto {
+		margin-top: 22px;
+		font-size: 13.5px;
+		line-height: 1.7;
+		color: var(--muted);
+		word-break: keep-all;
+	}
+	.howto h2 {
+		font-size: 15px;
+		font-weight: 800;
+		color: var(--text);
+	}
+	.howto ul {
+		margin: 6px 0 8px;
+		padding-left: 18px;
+	}
+	.howto a {
+		color: var(--accent-text);
+		font-weight: 700;
 	}
 	.ghost {
 		display: block;
