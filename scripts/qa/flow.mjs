@@ -425,6 +425,24 @@ ok('타임어택 누르면 3·5·10분 펼침', m.opts === 3);
 ok('단계판 펼치기(10/21부터 100단계)', m.cells >= 100, 'cells=' + m.cells);
 ok('무한 연습 시작 → 판·힌트', m.board && m.hint);
 
+// 8a. 성냥 단계 결과 칸(12/3) — 🟩🟨⬜ 대신 MarkRow 얼굴. 다섯 문제 모두 정답 보기 → 별 0이라 진행 기록은 안 남는다
+await b.go('/matchstick', 2500);
+m = await b.ev(`
+	const w=(t)=>new Promise(r=>setTimeout(r,t));
+	const btn=(re)=>[...document.querySelectorAll('button')].find(b=>re.test(b.textContent));
+	btn(/[0-9]+단계 전체 보기/)?.click(); await w(300);
+	document.querySelector('.sgrid .stile')?.click(); await w(800);
+	let steps=0;
+	for (let i=0;i<5;i++) {
+		const rv=btn(/^정답 보기$/); if(!rv) break; rv.click(); await w(500);
+		const nx=btn(/다음 문제 →|단계 결과 보기 →/); if(!nx) break; nx.click(); await w(700); steps++;
+	}
+	const cells=[...document.querySelectorAll('.emoji-row .mark-row svg.cell')];
+	return { steps, n: cells.length, miss: cells.filter(c=>c.classList.contains('miss')).length, emoji: /[🟩🟨⬜]/u.test(document.querySelector('.emoji-row')?.textContent ?? '') };
+`);
+ok('성냥 단계 결과 칸 = 딸깍 얼굴 5개(모두 정답 보기 → miss)', m.steps === 5 && m.n === 5 && m.miss === 5 && !m.emoji, JSON.stringify(m));
+await b.shot(OUT + 'f-match-stage-result.jpg');
+
 // 8b. 성냥 정답 찾기(10/21) — 성냥 화면 입구 → 자판으로 식 넣기 → 답 · 다른 규칙 · 많이 찾는 식 · 주소로 열기
 await b.go('/matchstick', 2500);
 m = await b.ev(`

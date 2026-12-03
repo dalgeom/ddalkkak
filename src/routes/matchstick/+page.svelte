@@ -18,6 +18,7 @@
 		type StageProgress,
 		type StageResult
 	} from '$lib/matchStages';
+	import MarkRow from '$lib/components/MarkRow.svelte';
 	import { MATCH_KINDS } from '$lib/matchstickKinds';
 	import { MATCH_LEVELS, levelOf, type MatchLevel } from '$lib/matchstickLevels';
 	import { kstDayNumber } from '$lib/game';
@@ -693,7 +694,7 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		<h2>{mode.no}단계 {stars ? '통과!' : '아쉬워요'}</h2>
 		<div class="big-score">{stars ? '★'.repeat(stars) : '☆'}</div>
 		<div class="emoji-row">
-			{stageResults.map((r) => (r === 'clean' ? '🟩' : r === 'hinted' ? '🟨' : '⬜')).join(' ')}
+			<MarkRow marks={stageResults.map((r) => (r === 'revealed' ? 'miss' : r))} pop />
 		</div>
 		{#if !stars}<p class="best-line">5문제 중 3문제 이상 풀면 다음 단계가 열려요</p>{/if}
 		{#if stars && mode.no < STAGES.length}
