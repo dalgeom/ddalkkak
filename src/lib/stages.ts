@@ -63,7 +63,7 @@ export function legacyKeys(perTier: [Tier, number][]): string[] {
 export function isOpen(stages: StageMeta[], p: StageProgress, key: string): boolean {
 	const s = stages.find((x) => x.key === key);
 	if (!s) return false;
-	return s.inTier === 1 || (p[stageKey(s.tier, s.inTier - 1)] ?? 0) >= 1;
+	return s.inTier === 1 || (p[s.key] ?? 0) >= 1 || (p[stageKey(s.tier, s.inTier - 1)] ?? 0) >= 1;
 }
 
 /** 이어할 판 — tier를 주면 그 단계 안에서, 아니면 전체에서 아직 못 깬 첫 열린 판. 다 깼으면 마지막 판 */

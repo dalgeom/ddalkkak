@@ -34,7 +34,8 @@
 
 	onMount(() => {
 		progress = loadProgress(DISCOVER_STAGE_KEY, DISCOVER_LEGACY);
-		locked = !isOpen(data.stages, progress, data.key);
+		// 12/4: 진행 기록이 없는 첫 방문자(검색 · 링크로 판 주소에 바로 온 사람)는 잠그지 않는다
+		locked = Object.keys(progress).length > 0 && !isOpen(data.stages, progress, data.key);
 		if (!locked) track('dstage_start', { stage: data.key, tier: data.tier });
 	});
 

@@ -287,9 +287,22 @@ m = await b.ev(`
 	const second = document.querySelector('.tier .stile:nth-child(2)')?.className ?? '';
 	return { tiers, firsts, second };`);
 ok('상식 단계 지도 — 새싹 ~ 고수(10/21 고수 신설), 단계마다 첫 판 열림, 둘째 판 잠김', m.tiers.length === 5 && /새싹/.test(m.tiers[0]) && /고수/.test(m.tiers[4]) && m.firsts.every((t) => t === 'A') && /locked/.test(m.second), JSON.stringify(m));
+// 12/4: 검색 · 링크로 판 주소에 바로 온 첫 방문자(진행 기록 없음)에게는 잠금을 걸지 않는다
+await b.go('/trivia/stages/1-2', 2500);
+m = await b.ev(`return { h1: document.querySelector('h1')?.textContent.trim() ?? '', play: !!document.querySelector('.topbar') };`);
+ok('진행 기록 없이 판 주소로 오면 바로 풀 수 있음(상식)', m.play && !/잠긴 판/.test(m.h1), JSON.stringify(m));
+await b.ev(`localStorage.setItem('ddal.trivia.stages', JSON.stringify({ '2-1': 1 })); return 1;`);
 await b.go('/trivia/stages/1-2', 2500);
 m = await b.ev(`return document.querySelector('h1')?.textContent.trim() ?? '';`);
-ok('잠긴 판을 주소로 열면 앞 판 안내', /잠긴 판/.test(m), m);
+ok('진행 기록이 있으면 앞 판을 안 깬 판은 잠긴 판 안내', /잠긴 판/.test(m), m);
+await b.ev(`localStorage.setItem('ddal.trivia.stages', JSON.stringify({ '1-2': 1 })); return 1;`);
+await b.go('/trivia/stages/1-2', 2500);
+m = await b.ev(`return !!document.querySelector('.topbar');`);
+ok('이미 깬 판은 앞 판 기록이 없어도 열림', m === true, String(m));
+await b.go('/trivia/stages', 2500);
+m = await b.ev(`return document.querySelector('.tier .stile:nth-child(2)')?.tagName ?? '';`);
+ok('지도에서도 깬 판은 링크', m === 'A', m);
+await b.ev(`localStorage.removeItem('ddal.trivia.stages'); return 1;`);
 await b.go('/trivia/stages/1-1', 2500);
 m = await b.ev(`
 	for (let i = 0; i < 5; i++) {
@@ -342,6 +355,14 @@ await b.ev(`localStorage.removeItem('ddal.discover.stages'); return 1;`);
 await b.go('/discover/stages', 2500);
 m = await b.ev(`return { tiers: [...document.querySelectorAll('.tier h3')].map(h=>h.textContent.trim()), firsts: [...document.querySelectorAll('.tier')].map(t=>t.querySelector('.stile')?.tagName) };`);
 ok('발견형 단계 지도 — 새싹~고수 5단계, 단계마다 첫 판 열림', m.tiers.length === 5 && /고수/.test(m.tiers[4]) && m.firsts.every((t) => t === 'A'), JSON.stringify(m));
+await b.go('/discover/stages/1-2', 3000);
+m = await b.ev(`return { h1: document.querySelector('h1')?.textContent.trim() ?? '', play: !!document.querySelector('.topbar') };`);
+ok('진행 기록 없이 판 주소로 오면 바로 풀 수 있음(발견형)', m.play && !/잠긴 판/.test(m.h1), JSON.stringify(m));
+await b.ev(`localStorage.setItem('ddal.discover.stages', JSON.stringify({ '2-1': 1 })); return 1;`);
+await b.go('/discover/stages/1-2', 3000);
+m = await b.ev(`return document.querySelector('h1')?.textContent.trim() ?? '';`);
+ok('발견형도 진행 기록이 있으면 잠긴 판 안내', /잠긴 판/.test(m), m);
+await b.ev(`localStorage.removeItem('ddal.discover.stages'); return 1;`);
 await b.go('/discover/stages/1-1', 3000);
 m = await b.ev(`
 	const first = { chip: document.querySelector('.chiprow .lv')?.textContent.trim(), q: !!document.querySelector('.q'), answer: !!(document.querySelector('input[type=text]') || document.querySelector('.choice')), hint: document.querySelector('.hint-btn')?.textContent.trim() };

@@ -65,6 +65,9 @@ describe('단계 공통 규칙', () => {
 		expect(isOpen(TRIVIA_STAGES, {}, '1-2')).toBe(false);
 		expect(isOpen(TRIVIA_STAGES, {}, '2-1')).toBe(true);
 		expect(isOpen(TRIVIA_STAGES, { '1-1': 1 }, '1-2')).toBe(true);
+		// 12/4: 이미 깬 판은 앞 판 기록이 없어도 열린다(판 주소로 바로 와서 깬 사람)
+		expect(isOpen(TRIVIA_STAGES, { '1-2': 1 }, '1-2')).toBe(true);
+		expect(isOpen(TRIVIA_STAGES, { '1-2': 0 }, '1-2')).toBe(false);
 		expect(nextOpen(TRIVIA_STAGES, { '1-1': 3, '1-2': 1 })).toBe('1-3');
 		expect(nextOpen(TRIVIA_STAGES, {}, 2)).toBe('2-1');
 	});
