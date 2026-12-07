@@ -6280,7 +6280,7 @@ export const TRIVIA: Problem[] = [
 		grade: '어른',
 		tier: 5,
 		chip: '우주',
-		blocks: [{ kind: 'text', html: '1846년에 발견된 <b>해왕성</b>이 발견된 뒤 태양을 처음 한 바퀴 다 돈 해는?' }],
+		blocks: [{ kind: 'text', html: '1846년에 발견된 <b>해왕성</b>이 그 뒤 태양을 처음 한 바퀴 다 돈 해는?' }],
 		type: 'choice',
 		choices: ['1912년', '1946년', '2011년', '아직 못 돎'],
 		answerIndex: 2,
