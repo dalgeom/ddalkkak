@@ -16,6 +16,9 @@ const rows = await Promise.all(pages.map(async (p) => {
 }));
 const bad = rows.filter(([p, n]) => !HUB.has(p) && n < MIN).sort((a, b) => a[1] - b[1]);
 console.log(`쪽 ${rows.length}개 · 가장 얇은 쪽 ${Math.min(...rows.filter(([p]) => !HUB.has(p)).map(([, n]) => n))}자 · 기준 ${MIN}자`);
+// 600자 미만은 알림만(12/7) — 애드센스 준비 점검용 숫자. 실패로 세지 않는다
+const under600 = rows.filter(([p, n]) => !HUB.has(p) && n < 600).sort((a, b) => a[1] - b[1]);
+console.log(`600자 미만 ${under600.length}쪽${under600.length ? ' — ' + under600.slice(0, 10).map(([p, n]) => `${p} ${n}자`).join(' · ') : ''}`);
 for (const [p, n] of bad) console.log(`실패 ${p} — 본문 ${n}자`);
 if (!rows.length) { console.log('실패 사이트맵에서 쪽을 못 읽음'); process.exitCode = 1; }
 if (bad.length) process.exitCode = 1;
