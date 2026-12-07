@@ -340,6 +340,7 @@
 			낱말의 한 칸을 열 수 있어요. 연 칸은 결과에 노란 칸으로 남아요. 낱말은 모두 국립국어원 한국어기초사전에 실린 쉬운 명사에서 골랐고,
 			다 풀면 사전 뜻풀이를 함께 보여 드려요.
 		</p>
+		<p class="note">지난 판의 정답과 뜻풀이는 <a href="/crossword/answer">지난 낱말퍼즐 정답 모음</a>에서 날짜별로 볼 수 있어요.</p>
 	</section>
 
 	{#if toastMsg}<div class="toast" role="status">{toastMsg}</div>{/if}

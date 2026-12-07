@@ -348,6 +348,7 @@
 			<p class="note">
 				쿵쿵따처럼 세 글자만 내거나, 끝 글자 대신 끝 두 글자를 잇는 방식도 있어요. 딸깍에서는 이 방식으로 놀 수 없고, 위 규칙 하나로만 판정해요.
 			</p>
+			<p class="note">지난 퍼즐의 정답 길과 풀이는 <a href="/kkeut/answer">지난 끝말잇기 해설 모음</a>에서 날짜별로 볼 수 있어요.</p>
 		</section>
 	{:else}
 		<div class="playing">

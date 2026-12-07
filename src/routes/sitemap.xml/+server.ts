@@ -135,8 +135,13 @@ export const GET: RequestHandler = () => {
 		{ path: '/read', freq: 'weekly', priority: '0.7', lastmod: ARTICLES.map((a) => a.date).sort().at(-1) },
 		...ARTICLES.map((a) => ({ path: `/read/${a.slug}`, freq: 'monthly', priority: '0.7', lastmod: a.date }))
 	];
+	// 해설 목록 쪽(12/7) — 날마다 흩어진 해설 쪽을 묶는 허브, lastmod는 가장 최근 해설 날짜
+	const answerHubs: Entry[] = [
+		{ path: '/kkeut/answer', freq: 'weekly', priority: '0.6', lastmod: kkeutAnswers.at(-1)?.lastmod },
+		{ path: '/crossword/answer', freq: 'weekly', priority: '0.6', lastmod: crosswordAnswers.at(-1)?.lastmod }
+	];
 	const daily = new Set(['/', '/archive']);
-	const all: Entry[] = [...PAGES, ...triviaCats, ...discoverFields, ...matchKinds, ...matchAnswers, ...kkeutAnswers, ...crosswordAnswers, ...chosungCats, ...articles];
+	const all: Entry[] = [...PAGES, ...triviaCats, ...discoverFields, ...matchKinds, ...matchAnswers, ...answerHubs, ...kkeutAnswers, ...crosswordAnswers, ...chosungCats, ...articles];
 	for (const p of all) if (daily.has(p.path)) p.lastmod = todayIso;
 	const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

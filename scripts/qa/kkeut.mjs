@@ -29,6 +29,12 @@ for (const [w, h] of [[390, 844], [320, 568]]) {
 	// 해설 링크는 빌드 날짜 기준 어제가 첫날 이후일 때만 뜬다(11/6부터) — 뜨면 그 쪽이 실제로 열리는지
 	const ans = await b.ev(`return Promise.all([...document.querySelectorAll('a[href^="/kkeut/answer/"]')].map((a) => fetch(a.href).then((r) => a.getAttribute('href') + ' ' + r.status)));`);
 	ok(`${w} 어제 해설 링크가 열림`, ans.every((s) => s.endsWith(' 200')), ans.length ? ans.join(', ') : '링크 없음(빌드 날짜 기준 어제가 첫날 전)');
+	// 해설 목록 쪽(12/7) — 규칙 카드 링크가 열리고, 목록 줄의 첫 해설이 열리고, 오늘 날짜는 목록에 없다
+	const hub = await b.ev(`const r = await fetch('/kkeut/answer'); const t = await r.text(); const d = new DOMParser().parseFromString(t, 'text/html');
+		const rows = [...d.querySelectorAll('a[href^="/kkeut/answer/"]')]; const first = rows[0] ? (await fetch(rows[0].getAttribute('href'))).status : 0;
+		const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+		return { link: !!document.querySelector('.rules a[href="/kkeut/answer"]'), status: r.status, rows: rows.length, first, today: t.includes('/kkeut/answer/' + today) };`);
+	ok(`${w} 해설 목록 쪽`, hub.link && hub.status === 200 && hub.rows > 0 && hub.first === 200 && !hub.today, JSON.stringify(hub));
 
 	if (local) {
 		await click('풀어 보기');

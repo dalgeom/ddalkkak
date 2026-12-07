@@ -55,6 +55,7 @@
 		{#if data.prev}<a href="/kkeut/answer/{data.prev}">← {data.prev}</a>{/if}
 		{#if data.next}<a class="nx" href="/kkeut/answer/{data.next}">{data.next} →</a>{/if}
 	</nav>
+	<a class="all" href="/kkeut/answer">지난 끝말잇기 해설 전체 보기</a>
 	<p class="src">낱말과 뜻풀이: <a href="https://krdict.korean.go.kr" rel="noopener">한국어기초사전(국립국어원)</a>, CC BY-SA 2.0 KR</p>
 </article>
 
@@ -75,6 +76,7 @@
 	nav { display: flex; justify-content: space-between; }
 	nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--accent-text); }
 	.nx { margin-left: auto; }
+	.all { display: flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--accent-text); }
 	.src { margin-top: 24px; font-size: 12px; color: var(--muted-2); }
 	.src a { color: inherit; }
 </style>
