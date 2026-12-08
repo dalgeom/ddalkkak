@@ -10,10 +10,10 @@ const d = makeDict(j.words, j.easy);
 const quoted = (t: string) => [...t.matchAll(/「([가-힣]+)」/g)].map((m) => m[1]);
 
 describe('지난 끝말잇기 풀이 요령', () => {
-	it('11/05~12/06 서른두날치가 모두 있고, 날짜는 퍼즐에 있는 날이다', () => {
+	it('11/05~12/07 서른세날치가 모두 있고, 날짜는 퍼즐에 있는 날이다', () => {
 		const dates = new Set(KKEUT_PUZZLES.map((p) => p.date));
 		for (const k of Object.keys(KKEUT_NOTES)) expect(dates.has(k), k).toBe(true);
-		for (const p of KKEUT_PUZZLES.filter((p) => p.date >= '2026-11-05' && p.date <= '2026-12-06'))
+		for (const p of KKEUT_PUZZLES.filter((p) => p.date >= '2026-11-05' && p.date <= '2026-12-07'))
 			expect(KKEUT_NOTES[p.date]?.length ?? 0, p.date).toBeGreaterThanOrEqual(400);
 	});
 	it('「」에 든 낱말은 사전에 있거나 그날 오간 말이다(없는 말을 예로 들지 않게)', () => {

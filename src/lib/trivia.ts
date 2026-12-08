@@ -1577,7 +1577,7 @@ export const TRIVIA: Problem[] = [
 		category: '세계사',
 		grade: '어른',
 		chip: '세계사',
-		blocks: [{ kind: 'text', html: '1896년, 고대 올림픽의 발상지를 기려 근대 올림픽이 최초로 개최된 도시는?' }],
+		blocks: [{ kind: 'text', html: '1896년, 근대 올림픽이 처음으로 열린 도시는?' }],
 		type: 'choice',
 		choices: ['아테네', '파리', '로마', '런던'],
 		answerIndex: 0,
