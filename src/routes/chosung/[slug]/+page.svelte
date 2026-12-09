@@ -95,6 +95,36 @@
 		</section>
 	{/if}
 
+	{#if data.regions.length}
+		<section class="sec lens">
+			<h2 class="sh">대륙으로 풀어 보기</h2>
+			<p class="sub">
+				{data.count}개 나라를 대륙으로 나누면 {data.regions.map((r) => `${r.name} ${r.count}`).join(' · ')}입니다. 두 대륙에 걸친 나라는 수도가 있는
+				대륙으로 셉니다(튀르키예 아시아 · 러시아 유럽 · 이집트 아프리카). 위 목록에 안 나온 나라를 대륙마다 몇 개씩 골랐습니다.
+				{#each data.regions.filter((r) => !r.picks.length) as r (r.name)}
+					{r.name}는 {r.words.join(' · ')} {r.count === 2 ? '둘' : `${r.count}개`}로, 위 대표 · 글자 수 목록에 이미 나왔습니다.
+				{/each}
+			</p>
+			{#each data.regions.filter((r) => r.picks.length) as r (r.name)}
+				<h3 class="lh">{r.name} 나라 {r.count}개</h3>
+				<p class="sub">
+					첫 초성은 {r.top.join(' · ')}{r.top.length > 1 ? '이 각각' : '이'} {r.topCount}개로 가장 많습니다.
+				</p>
+				<ol class="list">
+					{#each r.picks as q (q.word)}
+						<li class="q">
+							<span class="cho">{q.cho}</span>
+							<details>
+								<summary>정답 보기</summary>
+								<p class="ans"><b>{shownWord(q.word)}</b> — {q.hint}</p>
+							</details>
+						</li>
+					{/each}
+				</ol>
+			{/each}
+		</section>
+	{/if}
+
 	{#if data.collisions.length}
 		<section class="sec">
 			<h2 class="sh">초성이 같은 {data.category.name}</h2>
