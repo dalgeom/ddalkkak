@@ -214,7 +214,7 @@
 	}
 </script>
 
-<div class="mboard" class:dragging>
+<div class="mboard" class:dragging class:picking={!!picked}>
 	{#if label}<span class="sr-only">{label}</span>{/if}
 	<svg
 		class="fit"
@@ -349,6 +349,13 @@
 		fill: #17231a;
 		stroke: #223528;
 		stroke-width: 1;
+	}
+	/* 성냥을 집거나 끄는 동안 놓을 수 있는 빈 자리를 점선으로 — 어디에 놓을지 안 보였다(12/9 미리 풀기) */
+	.mboard.picking .stick.ghost,
+	.mboard.dragging .stick.ghost {
+		stroke: rgba(58, 255, 98, 0.55);
+		stroke-width: 1.5;
+		stroke-dasharray: 4 3;
 	}
 	/* − 의 빈 세로 자리 — 아무것도 안 집었을 때는 숨긴다. 흐린 세로 획 때문에 언뜻 + 로 읽혔다(10/22 직접 풀어 봄).
 	   성냥을 집거나 끄는 동안에는 놓을 자리로 다시 보인다 */
