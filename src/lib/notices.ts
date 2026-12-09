@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-09-vocab-test',
+		date: '2026-12-09',
+		title: '어휘력 테스트 20문제가 생겼어요',
+		body: '금일 · 심심한 사과 · 사료처럼 자주 헷갈리는 낱말 20개의 뜻을 맞혀 보세요. 문제마다 표준국어대사전 뜻풀이와 짧은 설명이 붙고, 끝나면 점수와 틀린 낱말을 한눈에 볼 수 있어요.',
+		href: '/vocab-test',
+		cta: '어휘력 테스트 풀기'
+	},
+	{
 		id: '2026-12-02-no-sudoku',
 		date: '2026-12-02',
 		title: '오늘의 10문제에서 미니 스도쿠가 빠졌어요',

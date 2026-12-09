@@ -550,6 +550,20 @@ m = await b.ev(`
 ok('초성 전체 분야 풀기 → 입력칸', m.started);
 await b.shot(OUT + 'f-cho.jpg');
 
+// 11. 어휘력 테스트(12/9) — 20문제 끝까지 → 결과 · vocab_done
+await b.go('/vocab-test', 2000);
+m = await b.ev(`
+	window.__ev=[]; window.gtag=(...a)=>window.__ev.push(a[1]);
+	const w=()=>new Promise(r=>setTimeout(r,150));
+	const btn=t=>[...document.querySelectorAll('button')].find(x=>x.textContent.includes(t));
+	btn('테스트 시작').click(); await w();
+	let n=0;
+	for (let i=0;i<20;i++) { const c=document.querySelector('.choice'); if(!c) break; c.click(); await w(); (btn('다음 문제')||btn('결과 보기')).click(); await w(); n++; }
+	return { n, result: !!document.querySelector('.result'), score: document.querySelector('.result')?.textContent.match(/(\\d+)\\s*\\/\\s*20/)?.[0], ev: window.__ev };
+`);
+ok('어휘력 테스트 20문제 → 결과 · vocab_done', m.n === 20 && m.result && !!m.score && m.ev.includes('vocab_start') && m.ev.includes('vocab_done'), JSON.stringify(m));
+await b.shot(OUT + 'f-vocab.jpg');
+
 // 12. 탭 막대 이동
 for (const [tab, path] of [['놀이', '/games'], ['기록', '/record'], ['오늘', '/']]) {
 	const r = await b.ev(`const a=[...document.querySelectorAll('nav a')].find(a=>a.textContent.trim()==='${tab}'); a.click(); await new Promise(r=>setTimeout(r,1500)); return location.pathname;`);
