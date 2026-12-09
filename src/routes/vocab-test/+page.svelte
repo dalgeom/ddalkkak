@@ -150,6 +150,8 @@
 
 <style>
 	.proot {
+		width: 100%;
+		box-sizing: border-box;
 		max-width: 560px;
 		margin: 0 auto;
 		padding: 16px;

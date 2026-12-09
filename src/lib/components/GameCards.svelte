@@ -105,6 +105,16 @@
 			fresh: true
 		},
 		{
+			key: 'vocab',
+			name: '어휘력 테스트',
+			count: 0,
+			cnt: '20문제',
+			line: '안내문 속 낱말 뜻 맞히기',
+			href: '/vocab-test',
+			sub: [{ label: '바로 풀기', href: '/vocab-test' }],
+			fresh: true
+		},
+		{
 			key: 'trivia',
 			name: '상식 퀴즈',
 			count: counts.trivia,
@@ -179,6 +189,8 @@
 						<span class="tile">기</span><span class="tile">사</span><span class="tile">과</span><span class="arr">→</span><span class="tile on">?</span>
 					{:else if g.key === 'eq'}
 						<span class="eqv">🍎+🍎=6<br />🍎+🍌=<b>?</b></span>
+					{:else if g.key === 'vocab'}
+						<span class="tile">심</span><span class="tile">심</span><span class="tile">한</span><span class="arr">→</span><span class="tile on">?</span>
 					{:else if g.key === 'cube'}
 						<CubeDie view={[2, 3, 4]} size={52} />
 					{:else}
@@ -300,11 +312,13 @@
 		height: 14px;
 		font-size: 9px;
 	}
-	.vis.scr {
+	.vis.scr,
+	.vis.vocab {
 		gap: 3px;
 		white-space: nowrap;
 	}
-	.vis.scr .tile {
+	.vis.scr .tile,
+	.vis.vocab .tile {
 		width: 20px;
 		font-size: 13px;
 	}
