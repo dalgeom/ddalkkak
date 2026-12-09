@@ -158,6 +158,37 @@
 				</li>
 			{/each}
 		</ol>
+
+		<!-- 검색으로 들어온 사람에게 규칙과 푸는 법을 설명한다. 목록 아래에 두어 놀이를 막지 않는다. -->
+		<section class="about">
+			<h2 class="mh">그림 퍼즐은 이렇게 풀어요</h2>
+			<p class="mp long">
+				판 위의 성냥을 <b>눌러 집고</b>, 성냥이 없는 빈 자리를 눌러 놓습니다. 집었던 자리에 도로
+				놓으면 취소돼요. 문제마다 옮길 개수가 정해져 있고, 그 개수를 다 옮기기 전에는 판정하지
+				않으니 천천히 놓아 보세요. 화면의 「옮긴 성냥」 숫자로 몇 개를 옮겼는지 볼 수 있습니다.
+			</p>
+			<p class="mp long">
+				맞히면 몇 번 만에 풀었는지 알려 주고, 틀리면 「아직 아니에요!」와 함께 처음 배치로
+				돌아갑니다. 막히면 <b>힌트 보기</b>, 그래도 모르겠으면 <b>정답 보기</b>로 답 하나를 볼 수
+				있어요. 푼 문제에는 ✓ 표시가 남고, 기록은 이 기기에 저장됩니다.
+			</p>
+			<div class="qa">
+				<h3>정사각형 문제는 무엇을 세나요?</h3>
+				<p>
+					크기와 상관없이 판에 생긴 정사각형을 <b>모두</b> 셉니다. 작은 칸 넷이 모인 큰 사각형도
+					하나로 칩니다. 목표 개수와 정확히 같아야 하고, 어느 정사각형에도 속하지 않고 남는 성냥이
+					있으면 안 됩니다. 이 조건만 맞으면 답이 여럿이어도 모두 정답이에요.
+				</p>
+			</div>
+			<div class="qa">
+				<h3>모양 바꾸기 문제는 어떻게 맞나요?</h3>
+				<p>
+					강아지 돌려세우기와 한글 모양(ㅁ→ㄹ, ㄹ→ㅂ, ㅂ→ㅌ) 문제는 목표 그림과 <b>위치만 옮겨서</b>
+					겹치면 정답입니다. 돌리거나 뒤집은 모양은 다른 그림으로 봐요. 적힌 개수보다 적게 옮겨서는
+					풀리지 않게 만들었으니, 한 개로 될 것 같아도 정해진 개수를 다 써 보세요.
+				</p>
+			</div>
+		</section>
 	{:else}
 		<div class="topbar">
 			<button class="tback" onclick={() => (cur = null)}>← 목록</button>
@@ -227,6 +258,55 @@
 		font-size: 13px;
 		font-weight: 800;
 		color: var(--accent-text);
+	}
+	.about {
+		margin-top: 22px;
+		background: var(--panel);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius);
+		padding: 18px 16px;
+	}
+	.mh {
+		font-size: 16px;
+		font-weight: 800;
+		margin: 0 0 8px;
+	}
+	.mp.long {
+		font-size: 13.5px;
+		line-height: 1.8;
+		color: var(--muted);
+		margin: 0 0 12px;
+		word-break: keep-all;
+	}
+	.mp.long b {
+		color: var(--text);
+		font-weight: 700;
+	}
+	.about .qa {
+		background: var(--panel-2);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		padding: 13px 15px;
+		margin-bottom: 12px;
+	}
+	.about .qa:last-child {
+		margin-bottom: 0;
+	}
+	.about .qa h3 {
+		margin: 0 0 6px;
+		font-size: 13.5px;
+		font-weight: 800;
+		word-break: keep-all;
+	}
+	.about .qa p {
+		margin: 0;
+		font-size: 13px;
+		line-height: 1.8;
+		color: var(--muted);
+		word-break: keep-all;
+	}
+	.about .qa b {
+		color: var(--text);
 	}
 	.plist {
 		list-style: none;
