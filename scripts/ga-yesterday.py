@@ -318,6 +318,7 @@ NEW = [
     ("mduel_share", "성냥 대결 링크 보냄"),
     ("mduel_reply_open", "성냥 대결 답장 열어 봄"),
     ("mduel_rematch", "성냥 답장 보고 새 문제로 복수전"),
+    ("mduel_hint", "  └ 성냥 대결 힌트 씀(12/10~)"),
     ("msolve_in_match", "성냥 화면 → 정답 찾기 입구 누름(10/21~)"),
     ("msolve_in_guide", "  └ 푸는 법에서"),
     ("msolve_in_kind", "  └ 유형 쪽에서"),

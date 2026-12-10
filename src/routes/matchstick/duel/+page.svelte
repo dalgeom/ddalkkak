@@ -7,7 +7,7 @@
 	import { duelOutcome } from '$lib/duel';
 	import { MDUEL_SIZE } from '$lib/matchDuel';
 	import { formatDuration } from '$lib/game';
-	import { parseEq, cloneBoard, bit, judgeRule, type Board } from '$lib/matchstick';
+	import { parseEq, cloneBoard, bit, judgeRule, moveHints, type Board } from '$lib/matchstick';
 
 	/**
 	 * 성냥 대결(2026-10-20) — 같은 5문제(하나 옮기기)로 친구와 맞힌 수 · 시간을 겨룬다(matchDuel.ts).
@@ -15,7 +15,8 @@
 	 * 답장(&a=&b=)이면 문제 대신 결과 비교를 보여 주고 「새 문제로 복수전」으로 잇는다 — 상식 대결과 같다.
 	 *
 	 * 첫 화면에 1번 판을 바로 둔다(상식 대결 10/16). 성냥을 처음 누르는 순간이 시작이고 시간도 그때부터 잰다.
-	 * 힌트는 없다(같은 조건으로 겨룬다). 막히면 「넘기기」 — 정답을 보여 주고 다음 문제로 간다.
+	 * 힌트는 한 문제에 한 번, 성냥을 빼는 곳만 알려 주고 결과 시간에 10초를 더한다(12/10 의견 「너무 어려워요」 — 친구도 같은 조건).
+	 * 막히면 「넘기기」 — 정답을 보여 주고 다음 문제로 간다.
 	 */
 	let { data } = $props();
 
@@ -26,6 +27,10 @@
 	let score = $derived(results.filter((r) => r === 'win').length);
 	let startedAt = 0;
 	let secs = $state(0);
+	/** 힌트 벌점(초) — 결과 시간에 더한다 */
+	let penalty = 0;
+	let hintText = $state('');
+	let hintUsed = $state(false);
 
 	let orig = $state<Board | null>(null);
 	let cur = $state<Board | null>(null);
@@ -55,6 +60,8 @@
 		picked = null;
 		settled = false;
 		feedback = '';
+		hintText = '';
+		hintUsed = false;
 	}
 	load();
 
@@ -108,6 +115,15 @@
 		}, 420);
 	}
 
+	function hint() {
+		if (phase !== 'play' || settled || hintUsed) return;
+		begin();
+		hintUsed = true;
+		hintText = moveHints(item)[0];
+		penalty += 10;
+		track('mduel_hint');
+	}
+
 	function skip() {
 		if (settled) return;
 		begin();
@@ -131,7 +147,7 @@
 			load();
 			return;
 		}
-		secs = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+		secs = Math.max(1, Math.round((Date.now() - startedAt) / 1000) + penalty);
 		phase = 'done';
 		track('mduel_finish', { score, vs: !!data.vs, outcome: outcome ?? 'solo' });
 		window.scrollTo({ top: 0 });
@@ -247,9 +263,13 @@
 		{#if feedback}
 			<p class="verdict" class:right={settled && results.at(-1) === 'win'} role="alert" aria-live="assertive">{feedback}</p>
 		{/if}
+		{#if hintText && !settled}
+			<p class="hint">{hintText}</p>
+		{/if}
 		{#if !settled}
 			<div class="controls">
 				<button class="ghost" onclick={() => cur && orig && ((cur = cloneBoard(orig)), (picked = null))}>처음부터</button>
+				<button class="ghost" onclick={hint} disabled={hintUsed}>힌트 (+10초)</button>
 				<button class="ghost" onclick={skip}>넘기기</button>
 			</div>
 		{/if}
@@ -261,7 +281,11 @@
 				<li>옮길 성냥을 한 번 눌러 집고, 놓을 자리를 한 번 더 눌러요. 컴퓨터에서는 끌어다 놓아도 돼요.</li>
 				<li>5문제는 쉬운 문제 둘, 아무 난이도 둘, 어려운 문제 하나로 짜여요. 같은 링크를 연 친구는 똑같은 5문제를 받아요.</li>
 				<li>더 많이 맞힌 쪽이 이기고, 맞힌 수가 같으면 더 빨리 푼 쪽이 이겨요.</li>
-				<li>요령: 성냥이 적은 숫자 1 · 7 · 4(2 · 3 · 4개)와 가장 많은 8(7개)부터 보세요. 하나를 빼거나 더해 다른 숫자가 되는 짝이 거기 많아요.</li>
+				<li>시간은 처음 성냥을 누르거나 힌트 · 넘기기를 누른 순간부터 재요.</li>
+				<li>막히면 「힌트」 — 한 문제에 한 번, 성냥을 빼는 곳을 알려 주고 결과 시간에 10초를 더해요.</li>
+				<li>「넘기기」는 정답을 보여 주고 못 맞힌 문제로 세요. 맞힌 수가 먼저라, 10초를 내고 힌트로 맞히는 편이 대개 유리해요.</li>
+				<li>친구도 똑같이 힌트를 쓸 수 있어요. 결과를 보내고 친구가 답장을 보내 오면, 그 화면의 「새 문제로 복수전」으로 다시 겨뤄요.</li>
+				<li>요령: 성냥이 적은 숫자 1 · 7 · 4(2 · 3 · 4개)와 가장 많은 8(7개)부터 보세요. 하나를 빼거나 더해 다른 숫자가 되는 짝이 거기 많아요. 예를 들어 9에서 하나를 빼면 3이나 5, 6에 하나를 더하면 8이 돼요.</li>
 			</ul>
 			<a href="/matchstick/guide">성냥개비 문제 푸는 법 더 보기 →</a>
 		</section>
@@ -372,6 +396,12 @@
 	}
 	.rule b {
 		color: var(--text);
+	}
+	.hint {
+		margin-top: 12px;
+		font-size: 15px;
+		font-weight: 700;
+		color: var(--accent-text);
 	}
 	.verdict {
 		margin-top: 14px;

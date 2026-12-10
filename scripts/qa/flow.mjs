@@ -255,6 +255,19 @@ await b.go('/matchstick/duel?s=4242&n=3&t=60&a=4&b=50', 2500);
 m = await b.ev(`return { h1: document.querySelector('h1')?.textContent.trim(), sides: [...document.querySelectorAll('.board-vs .side')].map(s=>s.textContent.replace(/\\s+/g,' ').trim()), cta: document.querySelector('.cta')?.textContent.trim(), boards: document.querySelectorAll('.mboard').length };`);
 ok('성냥 대결 답장 = 나 4 · 친구 3 · 내가 이김 · 한 판 더(판 없음)', /내가 이겼어요/.test(m.h1 ?? '') && /나 4/.test(m.sides[0] ?? '') && /친구 3/.test(m.sides[1] ?? '') && /한 판 더/.test(m.cta ?? '') && m.boards === 0, JSON.stringify(m));
 await b.shot(OUT + 'f-mduel-reply.jpg');
+// 5e-2. 성냥 대결 힌트(12/10) — 한 문제 한 번 · 빼는 곳 안내 · 결과 시간 +10초
+await b.go('/matchstick/duel?s=4242&n=3&t=60', 2500);
+m = await b.ev(`
+	const hb = () => [...document.querySelectorAll('button')].find(x=>/^힌트/.test(x.textContent.trim()));
+	hb()?.click(); await new Promise(r=>setTimeout(r,300));
+	const a = { hint: document.querySelector('.hint')?.textContent.trim() ?? '', disabled: !!hb()?.disabled };
+	for (let i = 0; i < 5; i++) { [...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='넘기기')?.click(); await new Promise(r=>setTimeout(r,1900)); }
+	await new Promise(r=>setTimeout(r,300));
+	const t = document.querySelector('.result .time')?.textContent ?? '';
+	const mm = t.match(/(\\d+)분/), ss = t.match(/(\\d+)초/);
+	return { a, t, sec: (mm ? +mm[1] * 60 : 0) + (ss ? +ss[1] : 0) };`);
+ok('성냥 대결 힌트 → 성냥을 빼는 곳 · 버튼 잠김', /성냥을 빼는 곳/.test(m.a.hint) && m.a.disabled, JSON.stringify(m.a));
+ok('성냥 대결 힌트 쓰고 넘기기 5번 → 결과 시간 15초 이상(+10초)', m.sec >= 15, JSON.stringify({ t: m.t, sec: m.sec }));
 
 // 5f. 성냥을 마우스로 끌어 옮기기(10/20 — 여울게임터 운영자 메일 지적). 실제 마우스 이벤트로 켜진 성냥 → 빈 자리
 await b.go('/matchstick/duel?s=4242', 2500);
