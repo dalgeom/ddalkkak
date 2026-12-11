@@ -7,7 +7,7 @@
 	 * 그래서 띠를 걷고 맨 아래에 「오늘의 10문제」와 다른 놀이를 함께 둔다. 초성으로 들어온 사람의
 	 * 2%만 홈까지 갔던 것처럼(10/14 점검) 유형끼리 이어지는 길이 없었다.
 	 */
-	let { current = '' }: { current?: 'match' | 'cho' | 'kkeut' | 'trivia' | 'discover' | 'cube' | '' } = $props();
+	let { current = '' }: { current?: 'match' | 'cho' | 'kkeut' | 'trivia' | 'discover' | 'cube' | 'stack' | 'bee' | 'hide' | '' } = $props();
 
 	const ALL = [
 		{ key: 'match', name: '성냥개비', href: '/matchstick' },
@@ -16,7 +16,11 @@
 		{ key: 'kkeut', name: '끝말잇기', href: '/kkeut' },
 		{ key: 'trivia', name: '상식 퀴즈', href: '/trivia' },
 		{ key: 'discover', name: '발견형', href: '/discover' },
-		{ key: 'cube', name: '전개도', href: '/cubenet' }
+		{ key: 'cube', name: '전개도', href: '/cubenet' },
+		// 새 놀이 셋(12/10)
+		{ key: 'stack', name: '쌓기나무', href: '/stack' },
+		{ key: 'bee', name: '꿀벌 배달', href: '/bee' },
+		{ key: 'hide', name: '동물 숨바꼭질', href: '/hide' }
 	];
 	let others = $derived(ALL.filter((g) => g.key !== current));
 </script>

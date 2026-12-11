@@ -1,0 +1,101 @@
+<script lang="ts">
+	import { isoSvg, STACK_Q, threeViews, type StackProblem } from '$lib/stack';
+
+	/** 쌓기나무 한 문제(오늘의 10문제 5번 칸, 12/15부터) — 다른 10문제 카드처럼 틀려도 다시 답할 수 있다 */
+	let {
+		data,
+		judged,
+		onwrong,
+		onsolve
+	}: { data: StackProblem; judged: boolean; onwrong: () => void; onsolve: () => void } = $props();
+
+	let value = $state('');
+
+	function submit() {
+		if (judged || !value.trim()) return;
+		if (Number(value.trim()) === data.ans) onsolve();
+		else onwrong();
+	}
+</script>
+
+<div class="qtext">{STACK_Q[data.ask]}</div>
+<p class="note">보이지 않는 뒤쪽에 숨은 나무는 없어요.</p>
+<div class="fig">
+	{#if data.kind === 'iso'}{@html isoSvg(data.H)}{:else}{@html threeViews(data)}{/if}
+</div>
+{#if !judged}
+	<div class="row">
+		<input
+			class="in"
+			bind:value
+			inputmode="numeric"
+			placeholder="답(개수)"
+			autocomplete="off"
+			onkeydown={(e) => e.key === 'Enter' && submit()}
+		/>
+		<button class="go" disabled={!value.trim()} onclick={submit}>확인</button>
+	</div>
+{/if}
+
+<style>
+	.qtext {
+		margin-top: 14px;
+		font-size: 17px;
+		font-weight: 700;
+		line-height: 1.5;
+		word-break: keep-all;
+	}
+	.note {
+		margin: 6px 0 0;
+		font-size: 13.5px;
+		color: var(--muted);
+	}
+	.fig {
+		display: flex;
+		justify-content: center;
+		align-items: flex-end;
+		gap: 14px;
+		flex-wrap: wrap;
+		margin: 14px 0;
+	}
+	.fig :global(figure) {
+		margin: 0;
+		text-align: center;
+	}
+	.fig :global(figcaption) {
+		font-size: 12px;
+		color: var(--muted);
+		margin-top: 4px;
+		line-height: 1.35;
+	}
+	.row {
+		display: flex;
+		gap: 8px;
+	}
+	.in {
+		flex: 1;
+		min-width: 0;
+		padding: 12px;
+		font-size: 17px;
+		font-family: inherit;
+		border-radius: 12px;
+		border: 1px solid var(--border-strong);
+		background: var(--panel);
+		color: var(--text);
+	}
+	.go {
+		padding: 0 20px;
+		min-height: 48px;
+		border-radius: 12px;
+		border: 0;
+		font-family: inherit;
+		font-weight: 800;
+		font-size: 16px;
+		background: var(--accent);
+		color: #fff;
+		cursor: pointer;
+	}
+	.go:disabled {
+		opacity: 0.5;
+	}
+</style>

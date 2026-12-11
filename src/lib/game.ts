@@ -296,7 +296,7 @@ export const DAILY_COUNTS_LEGACY = { discover: 3, trivia: 3, match: 3 } as const
 export const DAILY_COUNTS = { discover: 3, trivia: 2, match: 2, cube: 2 } as const;
 export const DAILY_SIZE = 10;
 
-export type DailyKind = 'discover' | 'trivia' | 'match' | 'cube' | 'scramble' | 'equation' | 'sudoku';
+export type DailyKind = 'discover' | 'trivia' | 'match' | 'cube' | 'scramble' | 'equation' | 'sudoku' | 'stack';
 export type DailyPick = { kind: DailyKind; index: number; bonus?: boolean };
 
 /**
@@ -317,12 +317,19 @@ export const NEW_COUNTS = { discover: 2, trivia: 2, match: 1, cube: 1 } as const
  */
 export const NO_SUDOKU_DAY = 20789;
 export const NO_SUDOKU_COUNTS = { discover: 2, trivia: 3, match: 1, cube: 1 } as const;
+/**
+ * 2026-12-15(KST, 20802)부터 5번 칸 상식을 쌓기나무로 바꾼다(상식 3 → 2).
+ * 왜: 사용자 「쌓기나무는 '오늘의 10문제'에 포함」(12/10). 20801까지는 한 칸도 바뀌지 않는다(noSudokuFrozen.test.ts).
+ * 쌓기나무는 날짜 번호로 바로 만든다(stack.ts stackDaily) — 은행 · 커서가 없다.
+ */
+export const STACK_DAY = 20802;
+export const STACK_COUNTS = { discover: 2, trivia: 2, match: 1, cube: 1 } as const;
 const NEW_BONUS: DailyKind[] = ['discover', 'trivia', 'match'];
 
 /** 그날 네 옛 유형의 정규 칸 수 */
 export function countsAt(d: number): Record<DailyKind, number> {
-	const base = d >= NO_SUDOKU_DAY ? NO_SUDOKU_COUNTS : d >= NEW_SET_DAY ? NEW_COUNTS : d >= CUBE_START_DAY ? DAILY_COUNTS : { ...DAILY_COUNTS_LEGACY, cube: 0 };
-	return { scramble: 0, equation: 0, sudoku: 0, ...base };
+	const base = d >= STACK_DAY ? STACK_COUNTS : d >= NO_SUDOKU_DAY ? NO_SUDOKU_COUNTS : d >= NEW_SET_DAY ? NEW_COUNTS : d >= CUBE_START_DAY ? DAILY_COUNTS : { ...DAILY_COUNTS_LEGACY, cube: 0 };
+	return { scramble: 0, equation: 0, sudoku: 0, stack: 0, ...base };
 }
 
 /** 그날 보너스 유형 */
@@ -336,10 +343,13 @@ export function bonusKindAt(d: number): DailyKind {
 const NEW_SLOTS: DailyKind[] = ['scramble', 'trivia', 'trivia', 'equation', 'sudoku', 'discover', 'discover', 'match', 'cube'];
 /** 20789부터의 칸 순서 — 5번 칸이 상식 */
 const NO_SUDOKU_SLOTS: DailyKind[] = ['scramble', 'trivia', 'trivia', 'equation', 'trivia', 'discover', 'discover', 'match', 'cube'];
-const slotsAt = (d: number) => (d >= NO_SUDOKU_DAY ? NO_SUDOKU_SLOTS : NEW_SLOTS);
+/** 20802부터의 칸 순서 — 5번 칸이 쌓기나무 */
+const STACK_SLOTS: DailyKind[] = ['scramble', 'trivia', 'trivia', 'equation', 'stack', 'discover', 'discover', 'match', 'cube'];
+const slotsAt = (d: number) => (d >= STACK_DAY ? STACK_SLOTS : d >= NO_SUDOKU_DAY ? NO_SUDOKU_SLOTS : NEW_SLOTS);
 
 /** 화면에 적는 그날 구성 한 줄 */
 export function compositionShort(d: number): string {
+	if (d >= STACK_DAY) return '글자 섞기 · 상식 2 · 그림 방정식 · 쌓기나무 · 발견형 2 · 성냥 · 전개도 · 보너스 1';
 	if (d >= NO_SUDOKU_DAY) return '글자 섞기 · 상식 3 · 그림 방정식 · 발견형 2 · 성냥 · 전개도 · 보너스 1';
 	return d >= NEW_SET_DAY
 		? '글자 섞기 · 상식 2 · 그림 방정식 · 미니 스도쿠 · 발견형 2 · 성냥 · 전개도 · 보너스 1'
@@ -535,8 +545,8 @@ export function buildDailySet<D, T>(
 	const kinds = dailyKinds(d);
 	const counts: Record<DailyKind, number> =
 		d >= CUBE_START_DAY
-			? { ...DAILY_COUNTS, scramble: 0, equation: 0, sudoku: 0 }
-			: { ...DAILY_COUNTS_LEGACY, cube: 0, scramble: 0, equation: 0, sudoku: 0 };
+			? { ...DAILY_COUNTS, scramble: 0, equation: 0, sudoku: 0, stack: 0 }
+			: { ...DAILY_COUNTS_LEGACY, cube: 0, scramble: 0, equation: 0, sudoku: 0, stack: 0 };
 
 	// 보너스는 유형을 하루씩 돌아가며 붙는다
 	const bonusKind = kinds[d % kinds.length];
@@ -577,7 +587,8 @@ export function buildDailySet<D, T>(
 		cube: cAll,
 		scramble: [],
 		equation: [],
-		sudoku: []
+		sudoku: [],
+		stack: []
 	};
 
 	const extra = picked[bonusKind][counts[bonusKind]];
@@ -619,13 +630,15 @@ export function cursorAt(kind: DailyKind, d: number): number {
 	const legacyDays = Math.min(d, CUBE_START_DAY);
 	const cubeDays = Math.max(0, Math.min(d, NEW_SET_DAY) - CUBE_START_DAY);
 	const newDays = Math.max(0, Math.min(d, NO_SUDOKU_DAY) - NEW_SET_DAY);
-	const noSudokuDays = Math.max(0, d - NO_SUDOKU_DAY);
+	const noSudokuDays = Math.max(0, Math.min(d, STACK_DAY) - NO_SUDOKU_DAY);
+	const stackDays = Math.max(0, d - STACK_DAY);
 	const per = (o: Record<string, number>) => o[kind] ?? 0;
 	return (
 		per(DAILY_COUNTS_LEGACY) * legacyDays +
 		per(DAILY_COUNTS) * cubeDays +
 		per(NEW_COUNTS) * newDays +
 		per(NO_SUDOKU_COUNTS) * noSudokuDays +
+		per(STACK_COUNTS) * stackDays +
 		(bonusUsed[kind] ?? 0)
 	);
 }
@@ -889,7 +902,8 @@ export function buildDailySetStable<D, T>(
 			cube: [newSetCube(d)],
 			scramble: [d],
 			equation: [d],
-			sudoku: [d]
+			sudoku: [d],
+			stack: [d]
 		};
 		const used: Record<string, number> = {};
 		const out: DailyPick[] = slotsAt(d).map((kind) => {
@@ -919,7 +933,8 @@ export function buildDailySetStable<D, T>(
 		cube: cAll,
 		scramble: [],
 		equation: [],
-		sudoku: []
+		sudoku: [],
+		stack: []
 	};
 	const extra = picked[bonusKind][counts[bonusKind]];
 	const bonus: DailyPick | null =
@@ -1047,14 +1062,22 @@ export function shareMessage(o: {
 }
 
 /** elapsedMs는 화면을 보고 있던 시간의 누적치. 이 기능 이전에 푼 날에는 없다(undefined). */
-export type DailyProgress = { pos: number; marks: Mark[]; done: boolean; elapsedMs?: number; set?: 2 };
+export type DailyProgress = { pos: number; marks: Mark[]; done: boolean; elapsedMs?: number; set?: 2 | 3 };
+
+/** 그날 진행 기록에 다는 구성 표시 — 20802(STACK_DAY)부터 3, 11/24(NEW_SET_DAY)부터 2 */
+const setAt = (dayNum: number): 2 | 3 | undefined =>
+	dayNum >= STACK_DAY ? 3 : dayNum >= NEW_SET_DAY ? 2 : undefined;
 
 /**
  * 11/24(NEW_SET_DAY)부터의 진행은 set:2를 달고 저장한다. 새 구성 전에 열어 둔 탭(옛 JS)은
  * /api/day에서 안내 한 칸만 받아 그걸 풀면 「1/1 완주」를 남긴다. set:2가 없는 기록은 빈 것으로 본다.
+ * 20802(STACK_DAY)부터는 set:3만 유효하다 — 쌓기나무를 못 그리는 옛 JS(v=2)의 기록을 버린다.
+ * 20781~20801은 2와 3 둘 다 유효하다(새 JS가 지난날을 열어도 기존 기록이 살아 있게).
  */
 export function isStaleProgress(dayNum: number, raw: unknown): boolean {
-	return dayNum >= NEW_SET_DAY && (raw as { set?: unknown } | null)?.set !== 2;
+	if (dayNum < NEW_SET_DAY) return false;
+	const set = (raw as { set?: unknown } | null)?.set;
+	return dayNum >= STACK_DAY ? set !== 3 : set !== 2 && set !== 3;
 }
 
 export function dailyProgressKey(dayNum: number): string {
@@ -1069,7 +1092,7 @@ export function readDailyProgress(dayNum: number): DailyProgress {
 		if (!raw || typeof raw.pos !== 'number' || !Array.isArray(raw.marks)) return empty;
 		if (isStaleProgress(dayNum, raw)) return empty;
 		const p: DailyProgress = { pos: raw.pos, marks: raw.marks, done: !!raw.done };
-		if (raw.set === 2) p.set = 2;
+		if (raw.set === 2 || raw.set === 3) p.set = raw.set;
 		if (typeof raw.elapsedMs === 'number' && Number.isFinite(raw.elapsedMs) && raw.elapsedMs >= 0) {
 			p.elapsedMs = raw.elapsedMs;
 		}
@@ -1155,7 +1178,8 @@ export function hasPlayedBefore(todayNum: number): boolean {
 export function writeDailyProgress(dayNum: number, p: DailyProgress): void {
 	if (typeof localStorage === 'undefined') return;
 	try {
-		const v = dayNum >= NEW_SET_DAY ? { ...p, set: 2 } : p;
+		const set = setAt(dayNum);
+		const v = set ? { ...p, set } : p;
 		localStorage.setItem(dailyProgressKey(dayNum), JSON.stringify(v));
 	} catch {
 		/* 저장 실패는 무시 — 진행은 메모리로 이어진다 */

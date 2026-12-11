@@ -6,6 +6,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { parseEq } from '$lib/matchstick';
 	import type { DayView } from '$lib/dayview';
+	import { isoSvg, stackExplain, STACK_Q, threeViews } from '$lib/stack';
 
 	/**
 	 * 하루치 문제의 읽기 전용 화면. 아카이브(지난 문제)와 /today(오늘 다시 보기)가 같이 쓴다.
@@ -20,7 +21,9 @@
 	let scrambleReveal = $state<boolean[]>([]);
 	let equationReveal = $state<boolean[]>([]);
 	let sudokuReveal = $state<boolean[]>([]);
+	let stackReveal = $state<boolean[]>([]);
 	$effect(() => {
+		stackReveal = view.stack.map(() => false);
 		matchReveal = view.match.map(() => false);
 		cubeReveal = view.cube.map(() => false);
 		scrambleReveal = view.scramble.map(() => false);
@@ -71,6 +74,30 @@
 		{/each}
 	</div>
 </section>
+
+{#if view.stack.length}
+	<section class="grp">
+		<div class="grp-h"><Icon name="hint" size={16} /><h2>오늘의 쌓기나무</h2></div>
+		<div class="grid">
+			{#each view.stack as s, i (i)}
+				<article class="mv">
+					<div class="st-fig">
+						{#if s.kind === 'iso'}{@html isoSvg(s.H)}{:else}{@html threeViews(s)}{/if}
+					</div>
+					<div class="mv-cap">{STACK_Q[s.ask]}</div>
+					{#if stackReveal[i]}
+						<div class="mv-answer">
+							<div class="mv-answer-head"><Icon name="correct" size={15} /><span>정답 {s.ans}개</span></div>
+							<div class="st-x">{@html stackExplain(s)}</div>
+						</div>
+					{:else}
+						<button class="mv-reveal" onclick={() => (stackReveal[i] = true)}>정답 보기</button>
+					{/if}
+				</article>
+			{/each}
+		</div>
+	</section>
+{/if}
 
 {#if view.equation.length}
 	<section class="grp">
@@ -314,6 +341,38 @@
 		gap: 4px;
 		font-size: 18px;
 		text-align: center;
+	}
+	.st-fig,
+	.st-x :global(.fig) {
+		display: flex;
+		justify-content: center;
+		align-items: flex-end;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+	.st-fig :global(svg),
+	.st-x :global(svg) {
+		max-width: 100%;
+		height: auto;
+	}
+	.st-fig :global(figure),
+	.st-x :global(figure) {
+		margin: 0;
+		text-align: center;
+	}
+	.st-fig :global(figcaption),
+	.st-x :global(figcaption) {
+		font-size: 11px;
+		color: var(--muted);
+		line-height: 1.3;
+	}
+	.st-x {
+		font-size: var(--fs-2xs);
+		color: var(--muted);
+		line-height: 1.6;
+	}
+	.st-x :global(p) {
+		margin: 2px 0 6px;
 	}
 	.eq-steps {
 		margin: 0;

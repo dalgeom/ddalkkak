@@ -9,7 +9,7 @@
 	let { variant = 'bottom' }: { variant?: 'bottom' | 'top' } = $props();
 
 	// 끝말잇기(11/3)가 빠져 /kkeut에서는 아무 탭도 켜지지 않았다(11/11 점검)
-	const PLAY = ['/games', '/play', '/matchstick', '/chosung', '/kkeut', '/trivia', '/cubenet', '/discover', '/guide'];
+	const PLAY = ['/games', '/play', '/matchstick', '/chosung', '/kkeut', '/trivia', '/cubenet', '/discover', '/guide', '/stack', '/bee', '/hide'];
 	let path = $derived(page.url.pathname);
 	let tab = $derived(
 		path === '/' || path.startsWith('/today')

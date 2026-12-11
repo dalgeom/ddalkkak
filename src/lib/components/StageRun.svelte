@@ -33,7 +33,7 @@
 		/** 10/20 줄번호 기록을 열쇠로 옮길 표(stages.ts legacyKeys) */
 		legacy?: string[];
 		count: number;
-		otherKey: 'match' | 'cho' | 'trivia' | 'discover' | 'cube';
+		otherKey: 'match' | 'cho' | 'trivia' | 'discover' | 'cube' | 'stack' | 'bee' | 'hide';
 		card: Snippet<[number, (ok: boolean) => void]>;
 	} = $props();
 
@@ -54,7 +54,10 @@
 	let tierEnd = $derived(stars > 0 && isTierEnd(current.stages, current.key));
 	const ALT: Record<string, { href: string; label: string }> = {
 		'/chosung/stages': { href: '/trivia/stages', label: '상식 퀴즈' },
-		'/cubenet/stages': { href: '/discover/stages', label: '규칙 찾기 퍼즐' }
+		'/cubenet/stages': { href: '/discover/stages', label: '규칙 찾기 퍼즐' },
+		'/stack': { href: '/discover/stages', label: '규칙 찾기 퍼즐' },
+		'/bee': { href: '/stack', label: '쌓기나무' },
+		'/hide': { href: '/bee', label: '꿀벌 배달' }
 	};
 	let alt = $derived(ALT[base] ?? null);
 

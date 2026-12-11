@@ -7,7 +7,7 @@
  */
 import { PROBLEMS, fieldOfChip, type Problem } from './problems';
 import { TRIVIA } from './trivia';
-import { buildDailySetStable, MATCH_TOTAL, NEW_SET_DAY } from './game';
+import { buildDailySetStable, MATCH_TOTAL, NEW_SET_DAY, STACK_DAY } from './game';
 import { bankSizesAt } from './bankHistory';
 import { isOpener } from './opener';
 import { problemAt, type CubeNetProblem } from './cubenet';
@@ -15,6 +15,7 @@ import matchData from './data/matchstick-problems.json';
 import { scrambleAt, type Scramble } from './scramble';
 import { equationAt, type Equation } from './equation';
 import { sudokuAt, type Sudoku } from './sudoku';
+import { stackDaily, type StackProblem } from './stack';
 
 export type Eq = { displayed: string; solution: string };
 
@@ -27,6 +28,8 @@ export type DayView = {
 	scramble: Scramble[];
 	equation: Equation[];
 	sudoku: Sudoku[];
+	/** 12/15(STACK_DAY)부터 — 그 전 날은 빈 배열 */
+	stack: StackProblem[];
 	bonus:
 		| { kind: 'discover' | 'trivia'; problem: Problem }
 		| { kind: 'match'; eq: Eq }
@@ -36,7 +39,7 @@ export type DayView = {
 
 /** 홈의 데일리 큐 한 칸. 순서가 곧 출제 순서라 배열 그대로 쓴다. */
 export type DayQueueItem = {
-	kind: 'discover' | 'trivia' | 'match' | 'cube' | 'scramble' | 'equation' | 'sudoku';
+	kind: 'discover' | 'trivia' | 'match' | 'cube' | 'scramble' | 'equation' | 'sudoku' | 'stack';
 	bonus: boolean;
 	index: number;
 	problem?: Problem;
@@ -45,6 +48,7 @@ export type DayQueueItem = {
 	scramble?: Scramble;
 	equation?: Equation;
 	sudoku?: Sudoku;
+	stack?: StackProblem;
 };
 
 /**
@@ -81,7 +85,8 @@ export function assembleDayQueue(day: number): DayQueueItem[] {
 		cube: p.kind === 'cube' ? problemAt(p.index) : undefined,
 		scramble: p.kind === 'scramble' ? scrambleAt(p.index) : undefined,
 		equation: p.kind === 'equation' ? equationAt(p.index) : undefined,
-		sudoku: p.kind === 'sudoku' ? sudokuAt(p.index) : undefined
+		sudoku: p.kind === 'sudoku' ? sudokuAt(p.index) : undefined,
+		stack: p.kind === 'stack' ? stackDaily(p.index) : undefined
 	}));
 }
 
@@ -107,10 +112,11 @@ export const NOTICE_ITEM: DayQueueItem = {
 	}
 };
 
-/** /api/day/<날짜>가 내려줄 것. v는 쿼리의 v 값(새 클라이언트는 '2')
- * 12/2(NO_SUDOKU_DAY)에 스도쿠 칸이 상식으로 바뀌었지만 v=2 클라이언트는 상식을 이미 그리므로 v를 올리지 않는다. */
+/** /api/day/<날짜>가 내려줄 것. v는 쿼리의 v 값(새 클라이언트는 '3')
+ * 12/2(NO_SUDOKU_DAY)에 스도쿠 칸이 상식으로 바뀌었지만 v=2 클라이언트는 상식을 이미 그리므로 v를 올리지 않았다.
+ * 12/15(STACK_DAY)부터 5번 칸이 쌓기나무라 v=3만 그릴 수 있다. v=3은 그 앞날도 그린다. */
 export function dayQueueForClient(day: number, v: string | null): DayQueueItem[] {
-	if (day >= NEW_SET_DAY && v !== '2') return [NOTICE_ITEM];
+	if (day >= STACK_DAY ? v !== '3' : day >= NEW_SET_DAY && v !== '2' && v !== '3') return [NOTICE_ITEM];
 	return assembleDayQueue(day);
 }
 
@@ -124,6 +130,7 @@ export function assembleDayView(day: number): DayView {
 	const scramble: Scramble[] = [];
 	const equation: Equation[] = [];
 	const sudoku: Sudoku[] = [];
+	const stack: StackProblem[] = [];
 	let bonus: DayView['bonus'] = null;
 	for (const p of picks) {
 		if (p.bonus) {
@@ -139,8 +146,9 @@ export function assembleDayView(day: number): DayView {
 		else if (p.kind === 'scramble') scramble.push(p.scramble!);
 		else if (p.kind === 'equation') equation.push(p.equation!);
 		else if (p.kind === 'sudoku') sudoku.push(p.sudoku!);
+		else if (p.kind === 'stack') stack.push(p.stack!);
 		else match.push(p.eq!);
 	}
 
-	return { discover, trivia, match, cube, scramble, equation, sudoku, bonus };
+	return { discover, trivia, match, cube, scramble, equation, sudoku, stack, bonus };
 }

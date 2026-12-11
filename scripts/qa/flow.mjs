@@ -24,7 +24,7 @@ let m = await b.ev(`
 	const dbl = [...document.querySelectorAll('section')].filter(s=>{const c=getComputedStyle(s);const inner=s.querySelector(':scope > * ');return c.borderTopWidth!=='0px' && inner && getComputedStyle(inner).borderTopWidth!=='0px' && getComputedStyle(inner).backgroundColor===c.backgroundColor;}).length;
 	return { cards, sheet, bar, tabs, dbl, start: document.querySelector('.cta')?.textContent.trim() };
 `);
-ok('메인 놀이 카드 12장 모두 링크(12/9 어휘력 테스트)', m.cards.length === 12 && m.cards.every(Boolean) && m.cards.includes('/vocab-test'), m.cards.join(' '));
+ok('메인 놀이 카드 15장 모두 링크(12/11 쌓기나무 · 꿀벌 배달 · 동물 숨바꼭질)', m.cards.length === 15 && m.cards.every(Boolean) && ['/vocab-test', '/stack', '/bee', '/hide'].every((h) => m.cards.includes(h)), m.cards.join(' '));
 ok('처음 온 사람에게 새 소식 시트 안 뜸', !m.sheet);
 ok('하단 탭 오늘·놀이·기록', m.tabs.length >= 3, m.tabs.join(' '));
 ok('메인 카드 속 카드 없음', m.dbl === 0, 'dbl=' + m.dbl);

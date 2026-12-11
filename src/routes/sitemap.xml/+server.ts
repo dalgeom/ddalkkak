@@ -48,6 +48,9 @@ const PAGES: Entry[] = [
 	{ path: '/chosung', freq: 'daily', priority: '0.9', lastmod: '2026-11-11' },
 	{ path: '/cubenet', freq: 'daily', priority: '0.8', lastmod: '2026-11-11' },
 	{ path: '/kkeut', freq: 'daily', priority: '0.8', lastmod: '2026-11-11' },
+	{ path: '/stack', freq: 'weekly', priority: '0.8', lastmod: '2026-12-11' },
+	{ path: '/bee', freq: 'weekly', priority: '0.8', lastmod: '2026-12-11' },
+	{ path: '/hide', freq: 'weekly', priority: '0.8', lastmod: '2026-12-11' },
 	{ path: '/crossword', freq: 'daily', priority: '0.8', lastmod: '2026-11-17' },
 	// 놀이 탭 연습 세 쪽(11/25) — 오늘의 10문제에만 있던 스도쿠 · 글자 섞기 · 그림 방정식을 따로 푸는 쪽
 	{ path: '/sudoku', freq: 'weekly', priority: '0.8', lastmod: '2026-11-25' },

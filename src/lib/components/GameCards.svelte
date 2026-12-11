@@ -3,6 +3,10 @@
 	import CubeDie from '$lib/components/CubeDie.svelte';
 	import { parseEq } from '$lib/matchstick';
 	import { KKEUT_WORDS } from '$lib/data/kkeutMeta';
+	import { isoSvg } from '$lib/stack';
+	import { STACK_STAGES } from '$lib/stackStages';
+	import { BEE_STAGES } from '$lib/beeStages';
+	import { HIDE_STAGES } from '$lib/hideStages';
 
 	/**
 	 * 놀이 카드(v2, 2026-10-14) — 메인 「놀이 고르기」와 /games가 같은 카드를 쓴다.
@@ -19,6 +23,7 @@
 	} = $props();
 
 	const demo = parseEq('8 - 0 = 8');
+	const stackDemo = isoSvg([[1, 2], [1, 1]], 16);
 
 	let games = $derived([
 		{
@@ -151,6 +156,37 @@
 				{ label: '푸는 법', href: '/cubenet/guide' }
 			]
 		},
+		// 새 놀이 셋(12/10) — 쌓기나무는 오늘의 10문제 5번 칸에도 나온다
+		{
+			key: 'stack',
+			name: '쌓기나무',
+			count: STACK_STAGES.length,
+			unit: '판',
+			line: '그림 보고 쌓기나무 세기',
+			href: '/stack',
+			sub: [{ label: '단계 도전', href: '/stack' }],
+			fresh: true
+		},
+		{
+			key: 'bee',
+			name: '꿀벌 배달',
+			count: BEE_STAGES.length,
+			unit: '판',
+			line: '잎을 놓아 꿀 배달 길 잇기',
+			href: '/bee',
+			sub: [{ label: '단계 도전', href: '/bee' }],
+			fresh: true
+		},
+		{
+			key: 'hide',
+			name: '동물 숨바꼭질',
+			count: HIDE_STAGES.length,
+			unit: '판',
+			line: '숨은 동물 자리 기억하기',
+			href: '/hide',
+			sub: [{ label: '단계 도전', href: '/hide' }],
+			fresh: true
+		},
 		{
 			key: 'mix',
 			name: '무한 연습',
@@ -191,6 +227,12 @@
 						<span class="eqv">🍎+🍎=6<br />🍎+🍌=<b>?</b></span>
 					{:else if g.key === 'vocab'}
 						<span class="tile">심</span><span class="tile">심</span><span class="tile">한</span><span class="arr">→</span><span class="tile on">?</span>
+					{:else if g.key === 'stack'}
+						{@html stackDemo}
+					{:else if g.key === 'bee'}
+						<span class="eqv">🐝 → 🍃<br />↓ 🐻</span>
+					{:else if g.key === 'hide'}
+						<span class="eqv">🌿🐰🌿<br />🦔🌿🌿</span>
 					{:else if g.key === 'cube'}
 						<CubeDie view={[2, 3, 4]} size={52} />
 					{:else}
@@ -388,6 +430,13 @@
 	}
 	.rr b {
 		color: var(--accent-2);
+	}
+	.vis.stack :global(svg) {
+		height: 64px;
+		width: auto;
+	}
+	.vis.stack :global(text) {
+		display: none;
 	}
 	.inf {
 		font-size: 34px;

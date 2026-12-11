@@ -11,6 +11,7 @@ import {
 	DAILY_SIZE,
 	MATCH_TOTAL,
 	CUBE_START_DAY,
+	STACK_DAY,
 	DAILY_COUNTS,
 	DAILY_COUNTS_LEGACY,
 	dailyKinds,
@@ -181,8 +182,8 @@ describe('오늘의 딸깍 — 실제 문제은행 검증', () => {
 	it('11/24(NEW_SET_DAY)부터 새 구성 — 칸 순서 · 보너스 · 1년 안 재출제 없음 · 전개도는 십자만', () => {
 		const stable = (day: number) =>
 			buildDailySetStable(PROBLEMS, TRIVIA, MATCH_TOTAL, day, (p) => fieldOfChip(p.chip), (t) => t.category ?? '기타', bankSizesAt, isOpener);
-		// 12/2(NO_SUDOKU_DAY)부터 5번 마방진 칸이 상식으로 바뀐다
-		const slotsOf = (day: number) => ['scramble', 'trivia', 'trivia', 'equation', day >= NO_SUDOKU_DAY ? 'trivia' : 'sudoku', 'discover', 'discover', 'match', 'cube'];
+		// 12/2(NO_SUDOKU_DAY)부터 5번 마방진 칸이 상식으로, 12/15(STACK_DAY)부터 쌓기나무로 바뀐다
+		const slotsOf = (day: number) => ['scramble', 'trivia', 'trivia', 'equation', day >= STACK_DAY ? 'stack' : day >= NO_SUDOKU_DAY ? 'trivia' : 'sudoku', 'discover', 'discover', 'match', 'cube'];
 		const crossCount = Array.from({ length: CUBE_TOTAL }, (_, i) => i).filter(
 			(i) => problemAt(i).net.rows.map((r) => (r.match(/#/g) || []).length).join('-') === '1-4-1'
 		).length;

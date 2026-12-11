@@ -33,6 +33,8 @@
 	import PickChips from '$lib/components/PickChips.svelte';
 	import ScrambleCard from '$lib/components/ScrambleCard.svelte';
 	import EquationCard from '$lib/components/EquationCard.svelte';
+	import StackDayCard from '$lib/components/StackDayCard.svelte';
+	import { stackDaily, stackExplain, type StackProblem } from '$lib/stack';
 	import SudokuCard from '$lib/components/SudokuCard.svelte';
 	import type { Scramble } from '$lib/scramble';
 	import type { Equation } from '$lib/equation';
@@ -111,6 +113,8 @@
 		scramble?: Scramble;
 		equation?: Equation;
 		sudoku?: Sudoku;
+		/** 12/15부터 5번 칸 */
+		stack?: StackProblem;
 	};
 	let queue = $state<Item[]>([]);
 	let pos = $state(0);
@@ -245,7 +249,8 @@
 		cube: '전개도',
 		scramble: '글자 섞기',
 		equation: '그림 방정식',
-		sudoku: '스도쿠'
+		sudoku: '스도쿠',
+		stack: '쌓기나무'
 	};
 	// 랜딩 소개용 — 문제은행을 랜딩에서 받지 않으려고 개수는 상수로 둔다(레이아웃 서버 로드와 같은 값)
 	/* 개수는 레이아웃 서버 로드가 실제 문제은행에서 세어 내려준다.
@@ -283,6 +288,7 @@
 			scramble: { label: '글자 섞기', ok: 0, total: 0 },
 			equation: { label: '그림 방정식', ok: 0, total: 0 },
 			sudoku: { label: '스도쿠', ok: 0, total: 0 },
+			stack: { label: '쌓기나무', ok: 0, total: 0 },
 			bonus: { label: '보너스', ok: 0, total: 0 }
 		};
 		// 배치 순서는 그날 구성만 알면 복원된다(다 풀고 새로고침하면 queue가 비어 있다)
@@ -340,8 +346,8 @@
 		 * 길을 하나만 두지 않는다.
 		 */
 		try {
-			// ?v=2: 새 구성을 그릴 줄 아는 화면이라는 표시 — 없으면 서버가 옛 탭에 안내 한 칸만 준다
-			const r = await fetch(`/api/day/${dayNum}?v=2`);
+			// ?v=3: 쌓기나무 칸(12/15~)까지 그릴 줄 아는 화면이라는 표시 — 없으면 서버가 옛 탭에 안내 한 칸만 준다
+			const r = await fetch(`/api/day/${dayNum}?v=3`);
 			if (r.ok) {
 				const q = await r.json();
 				if (Array.isArray(q) && q.length) {
@@ -390,7 +396,8 @@
 			cube: pick.kind === 'cube' ? cn.problemAt(pick.index) : undefined,
 			scramble: pick.kind === 'scramble' ? sc.scrambleAt(pick.index) : undefined,
 			equation: pick.kind === 'equation' ? eqn.equationAt(pick.index) : undefined,
-			sudoku: pick.kind === 'sudoku' ? sd.sudokuAt(pick.index) : undefined
+			sudoku: pick.kind === 'sudoku' ? sd.sudokuAt(pick.index) : undefined,
+			stack: pick.kind === 'stack' ? stackDaily(pick.index) : undefined
 		}));
 	}
 
@@ -1300,6 +1307,8 @@
 					<ScrambleCard data={current.scramble} {judged} onwrong={cardWrong} onsolve={cardSolved} />
 				{:else if current.equation}
 					<EquationCard data={current.equation} {judged} onwrong={cardWrong} onsolve={cardSolved} />
+				{:else if current.stack}
+					<StackDayCard data={current.stack} {judged} onwrong={cardWrong} onsolve={cardSolved} />
 				{:else if current.sudoku}
 					<SudokuCard data={current.sudoku} {judged} onwrong={cardWrong} onsolve={cardSolved} />
 				{:else if current.problem}
@@ -1433,6 +1442,8 @@
 						정답은 <b>{current.scramble.word}</b> ({current.scramble.category}). {current.scramble.hint}
 					{:else if current.equation}
 						{#each current.equation.steps as s, k (k)}<span class="eqstep">{s}</span>{/each}
+					{:else if current.stack}
+						<div class="stackx">{@html stackExplain(current.stack)}</div>
 					{:else if current.sudoku}
 						{@const fs = firstStep(current.sudoku)}
 						{#if fs}<span class="eqstep"
@@ -1482,7 +1493,7 @@
 					<button class="ghost" disabled={!mPicked} onclick={resetBoard}>처음부터</button>
 					<button class="ghost" onclick={giveUp}>모르겠어요</button>
 				</div>
-			{:else if current.cube || current.scramble || current.equation || current.sudoku || current.problem?.type === 'choice'}
+			{:else if current.cube || current.scramble || current.equation || current.stack || current.sudoku || current.problem?.type === 'choice'}
 				<!-- 보기를 눌러 답하는 유형에는 제출 버튼이 필요 없다 -->
 				<button class="ghost wide" onclick={giveUp}>모르겠어요</button>
 			{:else}
@@ -2498,6 +2509,27 @@
 	.eqstep {
 		display: block;
 		margin-top: 4px;
+	}
+	.stackx :global(p) {
+		margin: 4px 0;
+	}
+	.stackx :global(.fig) {
+		display: flex;
+		justify-content: center;
+		align-items: flex-end;
+		gap: 14px;
+		flex-wrap: wrap;
+		margin: 10px 0;
+	}
+	.stackx :global(figure) {
+		margin: 0;
+		text-align: center;
+	}
+	.stackx :global(figcaption) {
+		font-size: 12px;
+		color: var(--muted);
+		margin-top: 4px;
+		line-height: 1.35;
 	}
 	.oppair {
 		font-weight: 700;
