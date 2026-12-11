@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ctaTrack } from '$lib/analytics';
-	import { kstDayNumber, readDailyProgress } from '$lib/game';
+	import { compositionShort, kstDayNumber, readDailyProgress } from '$lib/game';
 
 	/**
 	 * 「오늘의 10문제로 이어 가기」 카드(2026-10-15 성장 작업 — 활성율).
@@ -28,7 +28,7 @@
 	<a class="dnext" href="/" use:ctaTrack={'next'}>
 		<span class="dn-k">오늘의 10문제</span>
 		<b class="dn-t">{view === 'resume' ? '풀던 오늘의 10문제를 이어서 풀어요' : pitch}</b>
-		<span class="dn-s">글자 섞기 · 상식 3 · 그림 방정식 · 발견형 2 · 성냥 · 전개도 · 보너스</span>
+		<span class="dn-s">{compositionShort(kstDayNumber(Date.now()))}</span>
 		<span class="dn-go">{view === 'resume' ? '이어 풀기' : '바로 시작'} <span aria-hidden="true">→</span></span>
 	</a>
 {/if}
