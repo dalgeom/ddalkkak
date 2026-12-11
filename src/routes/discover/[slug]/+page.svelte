@@ -1,6 +1,7 @@
 <script lang="ts">
 	import OtherGames from '$lib/components/OtherGames.svelte';
 	import Fold from '$lib/components/Fold.svelte';
+	import PlayRecord from '$lib/components/PlayRecord.svelte';
 	import ProblemView from '$lib/components/ProblemView.svelte';
 	import type { PageData } from './$types';
 	import { ctaTrack } from '$lib/analytics';
@@ -46,6 +47,8 @@
 			<p class="deep">{para}</p>
 		{/each}
 	</section>
+
+	<PlayRecord group="d:{data.field.name}" />
 
 	<section class="sec">
 		<h2 class="sh">{data.field.name}에 들어 있는 유형</h2>

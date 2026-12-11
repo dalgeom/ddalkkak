@@ -8,6 +8,7 @@
 	import CubeDie from '$lib/components/CubeDie.svelte';
 	import CubeFold from '$lib/components/CubeFold.svelte';
 	import AdSlot from '$lib/components/AdSlot.svelte';
+	import PlayRecord from '$lib/components/PlayRecord.svelte';
 	import { track } from '$lib/analytics';
 	import { playHistory } from '$lib/playHistory.svelte';
 
@@ -210,6 +211,8 @@
 			하나라도 통과 못 하면 그 문제는 버립니다.
 		</p>
 	</section>
+
+	<PlayRecord group="cube" />
 
 	<section class="sec">
 		<h2>빨리 푸는 요령</h2>

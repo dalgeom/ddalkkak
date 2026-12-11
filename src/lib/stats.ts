@@ -54,6 +54,56 @@ export function accuracyOf(t: Tally, minSample = MIN_SAMPLE): number | null {
 	return Math.round((t.ok / t.n) * 100);
 }
 
+/** 묶음(분야) 하나의 합 — 문제 수 · 풀이 횟수 · 맞힌 수 */
+export type GroupTally = { problems: number; n: number; ok: number };
+export type Snapshot = { total: Tally; groups: Record<string, GroupTally> };
+
+/**
+ * 문제별 집계를 묶음별 합으로 모은다. classify가 null을 주는 id(은행에 없는 것 · 배포 확인용)는 뺀다.
+ * total은 묶음에 들어간 것만 합한 값이라 늘 groups 합과 같다.
+ */
+export function aggregateSnapshot(rows: { id: string; tally: Tally }[], classify: (id: string) => string | null): Snapshot {
+	const groups: Record<string, GroupTally> = {};
+	const total: Tally = { n: 0, ok: 0 };
+	for (const { id, tally } of rows) {
+		const g = classify(id);
+		if (!g || tally.n <= 0) continue;
+		const cur = (groups[g] ??= { problems: 0, n: 0, ok: 0 });
+		cur.problems++;
+		cur.n += tally.n;
+		cur.ok += tally.ok;
+		total.n += tally.n;
+		total.ok += tally.ok;
+	}
+	return { total, groups };
+}
+
+/** 이름이 prefix로 시작하는 묶음들의 합 — 발견형 전체 · 상식 전체 평균에 쓴다 */
+export function sumGroups(groups: Record<string, GroupTally>, prefix: string): Tally {
+	const t: Tally = { n: 0, ok: 0 };
+	for (const [k, g] of Object.entries(groups)) {
+		if (!k.startsWith(prefix)) continue;
+		t.n += g.n;
+		t.ok += g.ok;
+	}
+	return t;
+}
+
+/**
+ * 한 분야(part)를 같은 묶음의 나머지(whole − part)와 견준다.
+ * 차이가 표준오차 두 배 이상일 때만 'high' · 'low', 오차 안이거나 어느 쪽이든 표본이 모자라면 null.
+ */
+export function compareToGroup(part: Tally, whole: Tally, minSample = MIN_SAMPLE): 'high' | 'low' | null {
+	const rest = { n: whole.n - part.n, ok: whole.ok - part.ok };
+	if (part.n < minSample || rest.n < minSample) return null;
+	const p1 = part.ok / part.n;
+	const p2 = rest.ok / rest.n;
+	const se = Math.sqrt((p1 * (1 - p1)) / part.n + (p2 * (1 - p2)) / rest.n);
+	const diff = p1 - p2;
+	if (se === 0 || Math.abs(diff) < 2 * se) return null;
+	return diff > 0 ? 'high' : 'low';
+}
+
 /** 정답률을 사람 말로. 낮을수록 자랑거리라 그 결을 살린다. */
 export function accuracyLabel(pct: number): string {
 	if (pct <= 20) return `이 문제, 정답률 ${pct}% — 다섯 명 중 한 명도 못 맞힙니다`;

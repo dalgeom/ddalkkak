@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ctaTrack, track } from '$lib/analytics';
 	import DailyNext from '$lib/components/DailyNext.svelte';
+	import PlayRecord from '$lib/components/PlayRecord.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
@@ -594,6 +595,8 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 				{/each}
 			</div>
 		</section>
+
+		<PlayRecord group="match" card />
 
 		<OtherGames current="match" />
 	</div>

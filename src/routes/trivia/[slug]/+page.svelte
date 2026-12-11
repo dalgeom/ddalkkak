@@ -1,6 +1,7 @@
 <script lang="ts">
 	import OtherGames from '$lib/components/OtherGames.svelte';
 	import Fold from '$lib/components/Fold.svelte';
+	import PlayRecord from '$lib/components/PlayRecord.svelte';
 	import Figure from '$lib/components/Figure.svelte';
 	import type { PageData } from './$types';
 	import { ctaTrack } from '$lib/analytics';
@@ -48,6 +49,8 @@
 			<p class="deep">{para}</p>
 		{/each}
 	</section>
+
+	<PlayRecord group="t:{data.category.name}" />
 
 	{#if data.category.proverbs}
 		{@const sameCount = data.category.proverbs.filter((p) => p[3] === 'same').length}
