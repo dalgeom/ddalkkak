@@ -76,6 +76,8 @@ const PAGES: Entry[] = [
 	{ path: '/trivia/show', freq: 'monthly', priority: '0.7', lastmod: '2026-11-04' },
 	{ path: '/matchstick/make', freq: 'monthly', priority: '0.7', lastmod: '2026-11-04' },
 	{ path: '/print', freq: 'monthly', priority: '0.7', lastmod: '2026-11-04' },
+	// 낱말퍼즐 만들기(12/11) — 낱말을 넣으면 판을 짜는 도구. 짜는 법 · 쓰는 법 글이 HTML에 있다
+	{ path: '/crossword/make', freq: 'monthly', priority: '0.7', lastmod: '2026-12-11' },
 	{ path: '/kkeut/words', freq: 'monthly', priority: '0.7', lastmod: '2026-11-16' },
 	{ path: '/chosung/find', freq: 'monthly', priority: '0.7', lastmod: '2026-11-05' },
 	{ path: '/cubenet/guide', freq: 'monthly', priority: '0.8' },

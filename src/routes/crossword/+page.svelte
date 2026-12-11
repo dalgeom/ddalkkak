@@ -341,6 +341,7 @@
 			다 풀면 사전 뜻풀이를 함께 보여 드려요.
 		</p>
 		<p class="note">지난 판의 정답과 뜻풀이는 <a href="/crossword/answer">지난 낱말퍼즐 정답 모음</a>에서 날짜별로 볼 수 있어요.</p>
+		<p class="note">내 낱말로 퍼즐을 내고 싶다면 <a href="/crossword/make">낱말퍼즐 만들기</a>에서 판을 짜고 A4로 인쇄할 수 있어요.</p>
 	</section>
 
 	{#if toastMsg}<div class="toast" role="status">{toastMsg}</div>{/if}

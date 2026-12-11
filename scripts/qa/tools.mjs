@@ -87,7 +87,7 @@ for (const [w, h] of [[390, 844], [320, 568]]) {
 	await b.send('Emulation.setEmulatedMedia', { media: '' });
 	ok(`${w} 인쇄할 때 학습지만 보임`, pr.sheet && pr.app === 0, JSON.stringify(pr));
 
-	// 도구 모음 — 도구 카드 10개, 링크가 모두 열리고, 홈에서 들어가는 길이 있다
+	// 도구 모음 — 도구 카드 11개(12/11 낱말퍼즐 만들기), 링크가 모두 열리고, 홈에서 들어가는 길이 있다
 	await b.go('/chosung/animal', 800);
 	ok(`${w} 동물 분야 쪽에 「초성으로 동물 이름 찾기」 입구`, await b.ev(`return !!document.querySelector('a.show[href="/chosung/find?c=animal"]');`));
 	// 11/18 글자 수로 풀어 보기 — 절이 있고, 정답은 접혀 있어 안 보이고, 넘치지 않는다(사자성어는 절 없음)
@@ -108,7 +108,7 @@ for (const [w, h] of [[390, 844], [320, 568]]) {
 	ok(`${w} 사자성어 쪽엔 글자 수 절 없음`, await b.ev(`return !document.querySelector('section.lens');`));
 	await b.go('/tools', 800);
 	const tl = await b.ev(`const a = [...document.querySelectorAll('.tl a')]; const st = await Promise.all(a.map(x => fetch(x.href).then(r => r.status))); return { n: a.length, bad: st.filter(s => s !== 200).length, ld: !!document.querySelector('script[type="application/ld+json"]') };`);
-	ok(`${w} 도구 모음 — 카드 10개 · 링크 모두 200 · JSON-LD`, tl.n === 10 && tl.bad === 0 && tl.ld, JSON.stringify(tl));
+	ok(`${w} 도구 모음 — 카드 11개 · 링크 모두 200 · JSON-LD`, tl.n === 11 && tl.bad === 0 && tl.ld, JSON.stringify(tl));
 	ok(`${w} 도구 모음 가로 넘침 없음`, (await over()) <= 0);
 	await b.shot(`${OUT}tools-hub-${w}.jpg`);
 	await b.go('/', 800);
