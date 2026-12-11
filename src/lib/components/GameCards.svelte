@@ -164,7 +164,10 @@
 			unit: '판',
 			line: '그림 보고 쌓기나무 세기',
 			href: '/stack',
-			sub: [{ label: '단계 도전', href: '/stack' }],
+			sub: [
+				{ label: '단계 도전', href: '/stack' },
+				{ label: '공간지각 테스트', href: '/space-test' }
+			],
 			fresh: true
 		},
 		{

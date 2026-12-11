@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-11-space-test',
+		date: '2026-12-11',
+		title: '공간지각 테스트 10문제가 생겼어요',
+		body: '쌓기나무 개수 세기 5문제와 전개도 접기 5문제를 번갈아 풀어 보세요. 3~5분이면 끝나고, 문제마다 푸는 요령을 해설로 보여 드려요. 끝나면 점수와 단계를 알려 드려요.',
+		href: '/space-test',
+		cta: '공간지각 테스트 풀기'
+	},
+	{
 		id: '2026-12-11-three-plays',
 		date: '2026-12-11',
 		title: '새 놀이 셋 — 쌓기나무 · 꿀벌 배달 · 동물 숨바꼭질',

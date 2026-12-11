@@ -577,6 +577,25 @@ m = await b.ev(`
 ok('어휘력 테스트 20문제 → 결과 · vocab_done', m.n === 20 && m.result && !!m.score && m.ev.includes('vocab_start') && m.ev.includes('vocab_done'), JSON.stringify(m));
 await b.shot(OUT + 'f-vocab.jpg');
 
+// 11-2. 공간지각 테스트(12/11) — 쌓기나무 · 전개도 10문제 끝까지 → 결과 · space_done
+await b.go('/space-test', 2000);
+m = await b.ev(`
+	window.__ev=[]; window.gtag=(...a)=>window.__ev.push(a[1]);
+	const w=()=>new Promise(r=>setTimeout(r,200));
+	const btn=t=>[...document.querySelectorAll('button')].find(x=>x.textContent.trim()===t||x.textContent.includes(t));
+	btn('테스트 시작').click(); await w();
+	let n=0;
+	for (let i=0;i<10;i++) {
+		const opt=document.querySelector('.opt:not([disabled])');
+		if (opt) { opt.click(); await w(); const o2=document.querySelector('.opt:not([disabled])'); if (o2 && !btn('다음 문제') && !btn('결과 보기')) { o2.click(); await w(); } }
+		else { const k=[...document.querySelectorAll('.pad button')].find(x=>x.textContent==='5'); if(!k) break; k.click(); await w(); document.querySelector('.pad .go').click(); await w(); }
+		const nx=btn('다음 문제')||btn('결과 보기'); if(!nx) break; nx.click(); await w(); n++;
+	}
+	return { n, result: !!document.querySelector('.result'), score: document.querySelector('.result')?.textContent.match(/(\\d+)\\s*\\/\\s*10/)?.[0], ev: window.__ev };
+`);
+ok('공간지각 테스트 10문제 → 결과 · space_done', m.n === 10 && m.result && !!m.score && m.ev.includes('space_start') && m.ev.includes('space_done'), JSON.stringify(m));
+await b.shot(OUT + 'f-space.jpg');
+
 // 12. 탭 막대 이동
 for (const [tab, path] of [['놀이', '/games'], ['기록', '/record'], ['오늘', '/']]) {
 	const r = await b.ev(`const a=[...document.querySelectorAll('nav a')].find(a=>a.textContent.trim()==='${tab}'); a.click(); await new Promise(r=>setTimeout(r,1500)); return location.pathname;`);
