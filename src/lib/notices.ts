@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-14-reaction-test',
+		date: '2026-12-14',
+		title: '반응속도 테스트가 생겼어요',
+		body: '빨간 판이 초록으로 바뀌는 순간 눌러 보세요. 다섯 번 재서 평균과 가장 빠른 기록을 ms로 보여 드려요. 1분이면 끝나요.',
+		href: '/reaction-test',
+		cta: '반응속도 재 보기'
+	},
+	{
 		id: '2026-12-11-space-test',
 		date: '2026-12-11',
 		title: '공간지각 테스트 10문제가 생겼어요',

@@ -120,6 +120,16 @@
 			fresh: true
 		},
 		{
+			key: 'react',
+			name: '반응속도 테스트',
+			count: 0,
+			cnt: '5번 재기',
+			line: '초록이 뜨면 바로 누르기',
+			href: '/reaction-test',
+			sub: [{ label: '바로 재기', href: '/reaction-test' }],
+			fresh: true
+		},
+		{
 			key: 'trivia',
 			name: '상식 퀴즈',
 			count: counts.trivia,
@@ -230,6 +240,8 @@
 						<span class="eqv">🍎+🍎=6<br />🍎+🍌=<b>?</b></span>
 					{:else if g.key === 'vocab'}
 						<span class="tile">심</span><span class="tile">심</span><span class="tile">한</span><span class="arr">→</span><span class="tile on">?</span>
+					{:else if g.key === 'react'}
+						<span class="eqv">🔴 → 🟢<br />👆 ms</span>
 					{:else if g.key === 'stack'}
 						{@html stackDemo}
 					{:else if g.key === 'bee'}

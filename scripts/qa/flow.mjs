@@ -24,7 +24,7 @@ let m = await b.ev(`
 	const dbl = [...document.querySelectorAll('section')].filter(s=>{const c=getComputedStyle(s);const inner=s.querySelector(':scope > * ');return c.borderTopWidth!=='0px' && inner && getComputedStyle(inner).borderTopWidth!=='0px' && getComputedStyle(inner).backgroundColor===c.backgroundColor;}).length;
 	return { cards, sheet, bar, tabs, dbl, start: document.querySelector('.cta')?.textContent.trim() };
 `);
-ok('메인 놀이 카드 15장 모두 링크(12/11 쌓기나무 · 꿀벌 배달 · 동물 숨바꼭질)', m.cards.length === 15 && m.cards.every(Boolean) && ['/vocab-test', '/stack', '/bee', '/hide'].every((h) => m.cards.includes(h)), m.cards.join(' '));
+ok('메인 놀이 카드 16장 모두 링크(12/11 쌓기나무 · 꿀벌 배달 · 동물 숨바꼭질 · 12/14 반응속도)', m.cards.length === 16 && m.cards.every(Boolean) && ['/vocab-test', '/stack', '/bee', '/hide', '/reaction-test'].every((h) => m.cards.includes(h)), m.cards.join(' '));
 ok('처음 온 사람에게 새 소식 시트 안 뜸', !m.sheet);
 ok('하단 탭 오늘·놀이·기록', m.tabs.length >= 3, m.tabs.join(' '));
 ok('메인 카드 속 카드 없음', m.dbl === 0, 'dbl=' + m.dbl);
@@ -595,6 +595,35 @@ m = await b.ev(`
 `);
 ok('공간지각 테스트 10문제 → 결과 · space_done', m.n === 10 && m.result && !!m.score && m.ev.includes('space_start') && m.ev.includes('space_done'), JSON.stringify(m));
 await b.shot(OUT + 'f-space.jpg');
+
+// 11-3. 반응속도 테스트(12/14) — 빨강일 때 누르면 「너무 빨라요」 · 회차 그대로(양성 대조), 그다음 5회 → 결과 · reaction_done
+await b.go('/reaction-test', 2000);
+m = await b.ev(`
+	window.__ev=[]; window.gtag=(...a)=>window.__ev.push(a[1]);
+	const w=(t=100)=>new Promise(r=>setTimeout(r,t));
+	const pad=()=>document.querySelector('button.pad');
+	const tap=()=>pad().dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,button:0,pointerType:'mouse'}));
+	const no=()=>document.querySelector('.tno')?.textContent.trim();
+	[...document.querySelectorAll('button')].find(x=>x.textContent.includes('테스트 시작')).click(); await w();
+	const waitTxt=pad()?.textContent||'';
+	const no0=no(); tap(); await w();
+	const early=pad()?.textContent.includes('너무 빨라요'); const no1=no();
+	tap(); await w(); // 다시 대기
+	const ms=[]; let laps=0;
+	for (let i=0;i<5;i++) {
+		const t0=performance.now();
+		while (!pad()?.textContent.includes('지금!') && performance.now()-t0<5000) await w(20);
+		if (!pad()?.textContent.includes('지금!')) break;
+		await w(60); tap(); await w(); laps++;
+		const s=pad()?.textContent.match(/(\\d+)ms/); if (s) { ms.push(+s[1]); tap(); await w(); }
+	}
+	const res=document.querySelector('.result');
+	const rows=[...document.querySelectorAll('.review li')].map(x=>+(x.textContent.match(/(\\d+)ms/)||[])[1]);
+	return { waitTxt, no0, early, no1, laps, ms, rows, result: !!res, avg: res?.querySelector('.score b')?.textContent, ev: window.__ev };
+`);
+ok('반응속도: 빨강일 때 누르면 「너무 빨라요」 · 회차 그대로', m.waitTxt.includes('기다리세요') && m.early && m.no0 === '1 / 5' && m.no1 === '1 / 5', JSON.stringify(m));
+ok('반응속도 5회 → 결과 · ms 0~2000 · reaction_start · reaction_done', m.laps === 5 && m.result && m.rows.length === 5 && m.rows.every((t) => t > 0 && t < 2000) && m.ev.includes('reaction_start') && m.ev.includes('reaction_done'), JSON.stringify(m));
+await b.shot(OUT + 'f-reaction.jpg');
 
 // 12. 탭 막대 이동
 for (const [tab, path] of [['놀이', '/games'], ['기록', '/record'], ['오늘', '/']]) {
