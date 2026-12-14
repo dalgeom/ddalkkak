@@ -55,6 +55,10 @@ export const KKEUT_PUZZLES: KkeutPuzzle[] = [
 	{ date: '2026-12-16', start: '강물', line: ['물결무늬'] },
 	{ date: '2026-12-17', start: '강낭콩', line: ['콩기름'] },
 	{ date: '2026-12-18', start: '공책', line: ['책값', '값어치', '치읓'] },
+	{ date: '2026-12-19', start: '겨드랑', line: ['낭비벽', '벽돌', '돌기둥', '둥우리', '리듬'] },
+	{ date: '2026-12-20', start: '보완', line: ['완벽', '벽화', '화물칸', '칸막이', '이야기꾼'] },
+	{ date: '2026-12-21', start: '가게', line: ['게으름'] },
+	{ date: '2026-12-22', start: '가로', line: ['로션'] },
 ];
 
 export function puzzleFor(day: number): KkeutPuzzle | null {
