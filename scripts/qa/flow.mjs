@@ -166,6 +166,24 @@ await b.ev(`localStorage.clear(); return 1;`);
 await b.go('/', 3500);
 m = await b.ev(chipProbe);
 ok('오늘의 10문제 1번(글자 섞기) 카드에는 칩 줄이 없다', /^1 \/ 10 · 글자 섞기/.test(m.top ?? '') && !m.row, JSON.stringify(m));
+// 4b-2. 글자 섞기 음절 칩 누르기(12/14) — 자판 없이 글자를 눌러 채운다. 진짜 마우스로 눌러 입력칸에 초점이 안 가는지 본다
+const tapSel = async (sel) => {
+	const p = await b.ev(`const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 };`);
+	if (!p) return false;
+	for (const type of ['mousePressed', 'mouseReleased']) await b.send('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', buttons: 1, clickCount: 1 });
+	await sleep(300);
+	return true;
+};
+const scrState = `const c = document.querySelector('.chips button.chip'); const i = document.querySelector('input.in');
+	return { chip: c?.textContent.trim() ?? null, chipOff: c?.disabled ?? null, val: i?.value ?? null, go: document.querySelector('button.go')?.disabled ?? null, erase: !!document.querySelector('button.erase'), focusIn: document.activeElement === i };`;
+const s0 = await b.ev(scrState);
+const t1 = await tapSel('.chips button.chip');
+const s1 = await b.ev(scrState);
+const t2 = await tapSel('button.erase');
+const s2 = await b.ev(scrState);
+ok('글자 섞기 칩을 누르기 전 확인 버튼은 꺼져 있다', s0.chip !== null && s0.go === true && s0.val === '', JSON.stringify(s0));
+ok('글자 섞기 칩을 누르면 입력칸에 그 글자 · 칩은 쓴 상태 · 확인 켜짐 · 자판 안 뜸(입력칸 초점 없음)', t1 && s1.val === s0.chip && s1.chipOff === true && s1.go === false && !s1.focusIn, JSON.stringify(s1));
+ok('지우기를 누르면 입력칸이 비고 칩이 되살아난다', t2 && s2.val === '' && s2.chipOff === false && s2.go === true, JSON.stringify(s2));
 await b.go('/games', 2000); // 풀던 화면에서 심으면 떠날 때 앱이 진행을 덮어쓴다
 await b.ev(`localStorage.clear(); const d = Math.floor((Date.now() + 9 * 3600000) / 86400000);
 	localStorage.setItem('ddal.day.' + d, JSON.stringify({ pos: 5, marks: [false, false, false, false, false], set: 2, done: false })); return 1;`);
