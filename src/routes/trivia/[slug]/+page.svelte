@@ -14,6 +14,17 @@
 	const desc = $derived(
 		`${data.category.title} ${data.count}문제. ${data.category.desc}`
 	);
+	const crumbLd = $derived(
+		JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: '딸깍', item: 'https://ddalkkak.app/' },
+				{ '@type': 'ListItem', position: 2, name: '상식 퀴즈', item: 'https://ddalkkak.app/trivia' },
+				{ '@type': 'ListItem', position: 3, name: data.category.name, item: url }
+			]
+		})
+	);
 </script>
 
 <svelte:head>
@@ -23,6 +34,7 @@
 	<meta property="og:title" content="{heading} — 정답·해설 포함 | 딸깍 퍼즐" />
 	<meta property="og:description" content={data.category.intro} />
 	<meta property="og:url" content={url} />
+	{@html `<script type="application/ld+json">${crumbLd}</` + `script>`}
 </svelte:head>
 
 <article>

@@ -10,6 +10,17 @@
 	const url = $derived(`https://ddalkkak.app/chosung/${data.category.slug}`);
 	const findable = $derived(FIELDS.some((f) => f.slug === data.category.slug));
 	const heading = $derived(`${data.category.title} ${data.count}문제`);
+	const crumbLd = $derived(
+		JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: '딸깍', item: 'https://ddalkkak.app/' },
+				{ '@type': 'ListItem', position: 2, name: '초성 퀴즈', item: 'https://ddalkkak.app/chosung' },
+				{ '@type': 'ListItem', position: 3, name: data.category.name, item: url }
+			]
+		})
+	);
 </script>
 
 <svelte:head>
@@ -19,6 +30,7 @@
 	<meta property="og:title" content="{heading} — 초성 보고 바로 풀기, 막히면 힌트 | 딸깍" />
 	<meta property="og:description" content={data.category.intro} />
 	<meta property="og:url" content={url} />
+	{@html `<script type="application/ld+json">${crumbLd}</` + `script>`}
 </svelte:head>
 
 <article>
