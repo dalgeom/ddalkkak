@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-15-memory-test',
+		date: '2026-12-15',
+		title: '기억력 테스트가 생겼어요',
+		body: '숫자가 한 자리씩 나왔다 사라져요. 본 순서대로 누르면 한 자리씩 길어져요. 나는 몇 자리까지 기억할까요?',
+		href: '/memory-test',
+		cta: '기억력 재 보기'
+	},
+	{
 		id: '2026-12-14-reaction-test',
 		date: '2026-12-14',
 		title: '반응속도 테스트가 생겼어요',

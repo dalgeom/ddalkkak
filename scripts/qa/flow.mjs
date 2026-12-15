@@ -24,7 +24,7 @@ let m = await b.ev(`
 	const dbl = [...document.querySelectorAll('section')].filter(s=>{const c=getComputedStyle(s);const inner=s.querySelector(':scope > * ');return c.borderTopWidth!=='0px' && inner && getComputedStyle(inner).borderTopWidth!=='0px' && getComputedStyle(inner).backgroundColor===c.backgroundColor;}).length;
 	return { cards, sheet, bar, tabs, dbl, start: document.querySelector('.cta')?.textContent.trim() };
 `);
-ok('메인 놀이 카드 16장 모두 링크(12/11 쌓기나무 · 꿀벌 배달 · 동물 숨바꼭질 · 12/14 반응속도)', m.cards.length === 16 && m.cards.every(Boolean) && ['/vocab-test', '/stack', '/bee', '/hide', '/reaction-test'].every((h) => m.cards.includes(h)), m.cards.join(' '));
+ok('메인 놀이 카드 17장 모두 링크(12/11 쌓기나무 · 꿀벌 배달 · 동물 숨바꼭질 · 12/14 반응속도 · 12/15 기억력)', m.cards.length === 17 && m.cards.every(Boolean) && ['/vocab-test', '/stack', '/bee', '/hide', '/reaction-test', '/memory-test'].every((h) => m.cards.includes(h)), m.cards.join(' '));
 ok('처음 온 사람에게 새 소식 시트 안 뜸', !m.sheet);
 ok('하단 탭 오늘·놀이·기록', m.tabs.length >= 3, m.tabs.join(' '));
 ok('메인 카드 속 카드 없음', m.dbl === 0, 'dbl=' + m.dbl);
@@ -186,7 +186,7 @@ ok('글자 섞기 칩을 누르면 입력칸에 그 글자 · 칩은 쓴 상태 
 ok('지우기를 누르면 입력칸이 비고 칩이 되살아난다', t2 && s2.val === '' && s2.chipOff === false && s2.go === true, JSON.stringify(s2));
 await b.go('/games', 2000); // 풀던 화면에서 심으면 떠날 때 앱이 진행을 덮어쓴다
 await b.ev(`localStorage.clear(); const d = Math.floor((Date.now() + 9 * 3600000) / 86400000);
-	localStorage.setItem('ddal.day.' + d, JSON.stringify({ pos: 5, marks: [false, false, false, false, false], set: 2, done: false })); return 1;`);
+	localStorage.setItem('ddal.day.' + d, JSON.stringify({ pos: 5, marks: [false, false, false, false, false], set: 3, done: false })); return 1;`);
 await b.go('/', 3500);
 m = await b.ev(chipProbe);
 ok('오늘의 10문제 6번(발견형) 카드에 단계 칩 · 분야 칩이 나란히', /^6 \/ 10/.test(m.top ?? '') && /^(새싹|쉬움|보통|어려움|고수)$/.test(m.tier ?? '') && !!m.cat, JSON.stringify(m));
@@ -642,6 +642,32 @@ m = await b.ev(`
 ok('반응속도: 빨강일 때 누르면 「너무 빨라요」 · 회차 그대로', m.waitTxt.includes('기다리세요') && m.early && m.no0 === '1 / 5' && m.no1 === '1 / 5', JSON.stringify(m));
 ok('반응속도 5회 → 결과 · ms 0~2000 · reaction_start · reaction_done', m.laps === 5 && m.result && m.rows.length === 5 && m.rows.every((t) => t > 0 && t < 2000) && m.ev.includes('reaction_start') && m.ev.includes('reaction_done'), JSON.stringify(m));
 await b.shot(OUT + 'f-reaction.jpg');
+
+// 11-4. 기억력 테스트(12/15) — 본 숫자를 그대로 누르면 한 자리 늘고(양성 대조), 같은 길이에서 두 번 틀리면 끝 · memory_done
+await b.go('/memory-test', 2000);
+m = await b.ev(`
+	window.__ev=[]; window.gtag=(...a)=>window.__ev.push(a[1]);
+	const w=(t=100)=>new Promise(r=>setTimeout(r,t));
+	const btn=(t)=>[...document.querySelectorAll('button')].find(x=>x.textContent.trim()===t);
+	const no=()=>document.querySelector('.tno')?.textContent.trim();
+	const watch=async()=>{ const seen={}; const t0=performance.now();
+		while (!document.querySelector('.pad') && performance.now()-t0<20000) {
+			const f=document.querySelector('.flash')?.textContent.trim(); const h=document.querySelector('.hint')?.textContent.match(/(\\d+) \\/ (\\d+)/);
+			if (f && h) seen[+h[1]-1]=f; await w(40); }
+		return Object.keys(seen).sort((a,b)=>a-b).map(k=>seen[k]).join(''); };
+	const type=async(s)=>{ for (const d of s) { btn(d).click(); await w(30); } await w(); };
+	[...document.querySelectorAll('button')].find(x=>x.textContent.includes('테스트 시작')).click();
+	await w(); const no0=no(); const d1=await watch(); await type(d1);
+	const right=document.querySelector('.verdict')?.textContent.trim(); const no1=no();
+	btn('다음 판').click(); const d2=await watch(); const wrong1=[...d2].map(c=>c==='0'?'1':'0').join(''); await type(wrong1);
+	const no2=no(); const v2=document.querySelector('.verdict')?.textContent.trim();
+	btn('다음 판').click(); const d3=await watch(); await type([...d3].map(c=>c==='0'?'1':'0').join(''));
+	const res=document.querySelector('.result');
+	return { no0, d1, right, no1, d2, v2, no2, d3, result: !!res, span: res?.querySelector('.score b')?.textContent, rows: document.querySelectorAll('.review li').length, ev: window.__ev };
+`);
+ok('기억력: 3자리 맞히면 「맞았어요」 · 4자리로 늚', m.no0 === '3자리 · 기회 2번' && m.d1.length === 3 && m.right === '맞았어요!' && m.no1 === '4자리 · 기회 2번', JSON.stringify(m));
+ok('기억력: 한 번 틀리면 같은 4자리 · 두 번 틀리면 결과 3자리 · memory_start · memory_done', m.d2.length === 4 && m.v2 === '아쉬워요' && m.no2 === '4자리 · 기회 1번' && m.d3.length === 4 && m.result && m.span === '3' && m.rows === 3 && m.ev.includes('memory_start') && m.ev.includes('memory_done'), JSON.stringify(m));
+await b.shot(OUT + 'f-memory.jpg');
 
 // 12. 탭 막대 이동
 for (const [tab, path] of [['놀이', '/games'], ['기록', '/record'], ['오늘', '/']]) {

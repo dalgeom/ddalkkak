@@ -130,6 +130,16 @@
 			fresh: true
 		},
 		{
+			key: 'memory',
+			name: '기억력 테스트',
+			count: 0,
+			cnt: '숫자 기억 폭',
+			line: '나왔다 사라진 숫자 순서대로',
+			href: '/memory-test',
+			sub: [{ label: '바로 하기', href: '/memory-test' }],
+			fresh: true
+		},
+		{
 			key: 'trivia',
 			name: '상식 퀴즈',
 			count: counts.trivia,
@@ -242,6 +252,8 @@
 						<span class="tile">심</span><span class="tile">심</span><span class="tile">한</span><span class="arr">→</span><span class="tile on">?</span>
 					{:else if g.key === 'react'}
 						<span class="eqv">🔴 → 🟢<br />👆 ms</span>
+					{:else if g.key === 'memory'}
+						<span class="eqv">3 · 8 · 1 · 5<br />🧠 → ?</span>
 					{:else if g.key === 'stack'}
 						{@html stackDemo}
 					{:else if g.key === 'bee'}
