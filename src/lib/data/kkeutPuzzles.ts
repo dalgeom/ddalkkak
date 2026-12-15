@@ -59,6 +59,7 @@ export const KKEUT_PUZZLES: KkeutPuzzle[] = [
 	{ date: '2026-12-20', start: '보완', line: ['완벽', '벽화', '화물칸', '칸막이', '이야기꾼'] },
 	{ date: '2026-12-21', start: '가게', line: ['게으름'] },
 	{ date: '2026-12-22', start: '가로', line: ['로션'] },
+	{ date: '2026-12-23', start: '가을철', line: ['철칙'] },
 ];
 
 export function puzzleFor(day: number): KkeutPuzzle | null {
