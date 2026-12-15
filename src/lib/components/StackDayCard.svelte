@@ -19,7 +19,7 @@
 </script>
 
 <div class="qtext">{STACK_Q[data.ask]}</div>
-<p class="note">보이지 않는 뒤쪽에 숨은 나무는 없어요.</p>
+<p class="note">보이지 않는 뒤쪽에 숨은 나무는 없고, 위에 놓인 나무 밑에는 늘 받침 나무가 있어요.</p>
 <div class="fig">
 	{#if data.kind === 'iso'}{@html isoSvg(data.H)}{:else}{@html threeViews(data)}{/if}
 </div>
