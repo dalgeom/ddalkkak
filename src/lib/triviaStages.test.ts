@@ -4,9 +4,9 @@ import { TRIVIA } from './trivia';
 import { starsByScore, isOpen, nextOpen, isTierEnd, loadProgress, buildTierStages, STAGE_SIZE } from './stages';
 
 describe('상식 단계 도전', () => {
-	it('새싹 23 · 쉬움 25 · 보통 23 · 어려움 21 · 고수 27(11/10 수도 · 11/11 국기 분야 · 11/11 · 11/13 · 11/14 · 11/16 · 11/17 고수 5문제씩 · 11/18 순우리말 분야로 새싹 1 · 쉬움 2 · 보통 1 · 11/18 단계 채우기로 어려움 1 · 11/19 단계 채우기로 어려움 1 · 11/23 단계 채우기로 어려움 1 · 11/25 · 11/26 · 11/27 · 11/30 · 12/7 고수 5문제 늘었다), 판마다 5문제, 겹침 없음', () => {
+	it('새싹 24 · 쉬움 26 · 보통 24 · 어려움 22 · 고수 27(11/10 수도 · 11/11 국기 분야 · 11/11 · 11/13 · 11/14 · 11/16 · 11/17 고수 5문제씩 · 11/18 순우리말 분야로 새싹 1 · 쉬움 2 · 보통 1 · 11/18 단계 채우기로 어려움 1 · 11/19 단계 채우기로 어려움 1 · 11/23 단계 채우기로 어려움 1 · 11/25 · 11/26 · 11/27 · 11/30 · 12/7 고수 5문제 늘었다 · 12/15 신조어 분야로 새싹 · 쉬움 · 보통 · 어려움 1씩), 판마다 5문제, 겹침 없음', () => {
 		const per = [1, 2, 3, 4, 5].map((t) => TRIVIA_STAGES.filter((s) => s.tier === t).length);
-		expect(per).toEqual([23, 25, 23, 21, 27]);
+		expect(per).toEqual([24, 26, 24, 22, 27]);
 		const all = TRIVIA_STAGES.flatMap((s) => s.ids);
 		expect(TRIVIA_STAGES.every((s) => s.ids.length === STAGE_SIZE)).toBe(true);
 		expect(new Set(all).size).toBe(all.length);
@@ -72,8 +72,8 @@ describe('단계 공통 규칙', () => {
 		expect(nextOpen(TRIVIA_STAGES, {}, 2)).toBe('2-1');
 	});
 	it('단계 끝 판 — 그 단계에 뒤 판이 없으면 끝', () => {
-		expect(isTierEnd(TRIVIA_STAGES, '1-23')).toBe(true);
-		expect(isTierEnd(TRIVIA_STAGES, '1-22')).toBe(false);
+		expect(isTierEnd(TRIVIA_STAGES, '1-24')).toBe(true);
+		expect(isTierEnd(TRIVIA_STAGES, '1-23')).toBe(false);
 	});
 });
 

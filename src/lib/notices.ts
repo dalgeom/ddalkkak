@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-15-trivia-neologism',
+		date: '2026-12-15',
+		title: '상식 퀴즈에 신조어 분야가 생겼어요',
+		body: '오운완 · 점메추 · 킹받다 · 갓생 · 아보하는 무슨 뜻일까요? 초등부터 어른까지 학년별 신조어 20문제를 해설과 함께 풀어 보세요.',
+		href: '/play?filter=trivia&field=neologism',
+		cta: '신조어 퀴즈 풀러 가기'
+	},
+	{
 		id: '2026-12-15-memory-test',
 		date: '2026-12-15',
 		title: '기억력 테스트가 생겼어요',

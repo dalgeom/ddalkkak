@@ -27,7 +27,8 @@ export const TRIVIA_FIELDS: [slug: string, name: string][] = [
 	['movie-drama', '영화드라마'],
 	['capital', '수도'],
 	['flag', '국기'],
-	['pure-korean', '순우리말']
+	['pure-korean', '순우리말'],
+	['neologism', '신조어']
 ];
 
 export function fieldName(slug: string | null): string | null {
