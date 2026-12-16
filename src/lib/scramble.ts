@@ -14,7 +14,7 @@ import { CHOSUNG_TIERS } from './chosungTiers';
 export type Scramble = { word: string; letters: string[]; category: string; hint: string; alts: string[] };
 
 const POOL_DAY = 20780;
-const SKIP = new Set(['idiom', 'movie']);
+const SKIP = new Set(['idiom', 'movie', 'proverb']);
 
 function rng(seed: number) {
 	let s = seed >>> 0;

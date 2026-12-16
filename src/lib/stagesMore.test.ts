@@ -19,10 +19,10 @@ describe('초성 단계', () => {
 		}
 		expect([1, 2, 3, 4].map((t) => CHOSUNG_STAGES.filter((s) => s.tier === t).length)).toMatchInlineSnapshot(`
 			[
-			  36,
-			  31,
-			  34,
-			  15,
+			  39,
+			  35,
+			  37,
+			  16,
 			]
 		`);
 		expect(CHOSUNG_STAGES[0].ids).toMatchInlineSnapshot(`

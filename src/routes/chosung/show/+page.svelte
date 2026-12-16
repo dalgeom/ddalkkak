@@ -3,7 +3,7 @@
 	import { pushState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { track } from '$lib/analytics';
-	import { CHOSUNG_WORDS, chosungOf, categoryBySlug, shownWord, type ChosungWord } from '$lib/chosung';
+	import { CHOSUNG_WORDS, chosungOf, categoryBySlug, shownWord, shownCho, type ChosungWord } from '$lib/chosung';
 	import { CHOSUNG_TIERS } from '$lib/chosungTiers';
 	import OtherGames from '$lib/components/OtherGames.svelte';
 
@@ -255,7 +255,7 @@
 
 		{#if cur}
 			<button class="board" onclick={forward} aria-label="다음 단계로">
-				<span class="cho" class:long={cur.word.length >= 5}>{chosungOf(cur.word)}</span>
+				<span class="cho" class:long={cur.word.length >= 5} class:xlong={cur.word.length >= 8}>{shownCho(cur.word)}</span>
 				<span class="meta">{cur.word.length}글자 · {categoryBySlug(cur.category)?.name}</span>
 				<span class="hint" class:show={step >= 1}>{cur.hint}</span>
 				<span class="answer" class:show={step >= 2}>{shownWord(cur.word)}</span>
@@ -462,6 +462,13 @@
 	}
 	.cho.long {
 		font-size: min(15vw, 24vh);
+	}
+	/* 8글자 이상(속담) — 띄어 쓴 자리에서 줄이 갈린다 */
+	.cho.xlong {
+		font-size: min(9vw, 14vh);
+		white-space: normal;
+		word-break: keep-all;
+		max-width: 94%;
 	}
 	.meta {
 		font-size: min(4.5vw, 3.2vh);

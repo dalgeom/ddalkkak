@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { CHOSUNG_CATEGORIES } from '$lib/data/chosung';
-import { CHOSUNG_WORDS, categoryBySlug, chosungOf, collisionsOf } from '$lib/chosung';
+import { CHOSUNG_WORDS, categoryBySlug, chosungOf, collisionsOf, shownCho } from '$lib/chosung';
 import { COUNTRY_REGION, REGION_ORDER } from '$lib/data/countryRegions';
 import type { EntryGenerator } from './$types';
 
@@ -13,7 +13,8 @@ const NOUN: Record<string, string> = {
 	'fruit-vegetable': '과일·채소 이름',
 	country: '나라 이름',
 	snack: '과자 이름',
-	movie: '영화 제목'
+	movie: '영화 제목',
+	proverb: '속담'
 };
 
 export const entries: EntryGenerator = () => CHOSUNG_CATEGORIES.map((c) => ({ slug: c.slug }));
@@ -27,7 +28,7 @@ export function load({ params }) {
 	const items = c.featured.map((w) => {
 		const x = CHOSUNG_WORDS.find((y) => y.category === c.slug && y.word === w);
 		if (!x) throw new Error(`${c.slug}의 featured에 없는 낱말: ${w}`);
-		return { cho: chosungOf(x.word), word: x.word, hint: x.hint, why: c.featuredWhy[w] ?? '' };
+		return { cho: shownCho(x.word), word: x.word, hint: x.hint, why: c.featuredWhy[w] ?? '' };
 	});
 
 	// 글자 수 구성 — 분야마다 다르다(사자성어는 전부 넷)
@@ -39,8 +40,10 @@ export function load({ params }) {
 	// 대표를 뺀 표본이 3개 이상인 글자 수만, 앞에서 8개. 보일 글자 수가 둘 미만이면(사자성어) 절을 뺀다.
 	// 상한 8을 올리지 말 것 — 나라 · 과자 · 영화는 이미 쪽에 실리는 낱말이 절반을 넘는다.
 	// 나라: 쪽에 실리는 낱말 54/68(대표 10 · 글자 수 32 · 대륙 12), 게임에만 14 — 대륙 상한 3도 올리지 말 것.
+	// 속담은 상한 4: 쪽에 실리는 낱말 30/51(대표 10 · 글자 수 20), 게임에만 21 (12/16).
 	const rest = CHOSUNG_WORDS.filter((x) => x.category === c.slug && !c.featured.includes(x.word));
-	const nums = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟'];
+	const cap = c.slug === 'proverb' ? 4 : 8;
+	const nums = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
 	const lens = [...new Set(rest.map((x) => x.word.length))]
 		.sort((a, b) => a - b)
 		.map((len) => ({ len, all: rest.filter((x) => x.word.length === len) }))
@@ -48,7 +51,7 @@ export function load({ params }) {
 		.map((g) => ({
 			len: g.len,
 			label: `${nums[g.len] ?? g.len} 글자 ${NOUN[c.slug] ?? `${c.name} 이름`}`,
-			words: g.all.slice(0, 8).map((x) => ({ cho: chosungOf(x.word), word: x.word, hint: x.hint }))
+			words: g.all.slice(0, cap).map((x) => ({ cho: shownCho(x.word), word: x.word, hint: x.hint }))
 		}));
 	const byLength = lens.length >= 2 ? lens : [];
 

@@ -7,7 +7,7 @@
 	import { track } from '$lib/analytics';
 	import { kstDayNumber } from '$lib/game';
 	import { CHOSUNG_CATEGORIES } from '$lib/data/chosung';
-	import { CHOSUNG_WORDS, chosungOf, isCorrect, categoryBySlug, shownWord } from '$lib/chosung';
+	import { CHOSUNG_WORDS, chosungOf, isCorrect, categoryBySlug, shownWord, shownCho } from '$lib/chosung';
 	import PushPrompt from '$lib/components/PushPrompt.svelte';
 	import DailyNext from '$lib/components/DailyNext.svelte';
 
@@ -46,6 +46,10 @@
 
 	let cur = $derived(idx >= 0 ? CHOSUNG_WORDS[idx] : null);
 	let curCat = $derived(cur ? categoryBySlug(cur.category) : null);
+	// 칸은 어절마다 묶는다 — 긴 속담이 한 낱말 가운데서 줄이 갈리지 않게(12/16)
+	let tileWords = $derived(
+		cur ? (status === 'no' ? shownCho(cur.word) : shownWord(cur.word).replace(',', '')).split(' ') : []
+	);
 
 	function load() {
 		try {
@@ -261,8 +265,8 @@
 
 		<div class="card">
 			<!-- 맞히거나 정답을 보면 칸이 낱말로 바뀐다 — 끝나도 초성만 남아 있었다(11/12 점검) -->
-			<div class="tiles" class:shaking>
-				{#each [...(status === 'no' ? chosungOf(cur.word) : shownWord(cur.word).replace(',', ''))] as ch, i (i)}{#if ch === ' '}<span class="gap"></span>{:else}<span class="tile" class:open={status !== 'no'}>{ch}</span>{/if}{/each}
+			<div class="tiles" class:shaking class:small={cur.word.length >= 8}>
+				{#each tileWords as w, j (j)}<span class="word">{#each [...w] as ch, i (i)}<span class="tile" class:open={status !== 'no'}>{ch}</span>{/each}</span>{/each}
 			</div>
 
 			{#if hintOpen || status !== 'no'}
@@ -279,7 +283,7 @@
 						autocomplete="off"
 						autocapitalize="off"
 						spellcheck="false"
-						placeholder="{curCat?.name} 이름 입력"
+						placeholder={cur.category === 'proverb' ? '속담 입력' : `${curCat?.name} 이름 입력`}
 						aria-label="정답 입력"
 					/>
 					<button class="btn" type="submit">확인</button>
@@ -335,8 +339,15 @@
 		display: flex;
 		justify-content: center;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 8px 20px;
 		margin: 8px 0 16px;
+	}
+	.word {
+		display: inline-flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		max-width: 100%;
+		gap: 8px;
 	}
 	.tile {
 		width: 54px;
@@ -351,8 +362,18 @@
 		font-weight: 800;
 		color: var(--text);
 	}
-	.gap {
-		width: 12px;
+	/* 8글자 이상(속담) — 칸을 줄여 한 어절이 360px 안에 든다 */
+	.small {
+		column-gap: 14px;
+	}
+	.small .word {
+		gap: 5px;
+	}
+	.small .tile {
+		width: 38px;
+		height: 44px;
+		font-size: 21px;
+		border-radius: 10px;
 	}
 	.tile.open {
 		border-color: var(--accent);

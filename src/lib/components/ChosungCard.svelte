@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { browser } from '$app/environment';
-	import { chosungOf, isCorrect, categoryBySlug, shownWord, type ChosungWord } from '$lib/chosung';
+	import { chosungOf, isCorrect, categoryBySlug, shownWord, shownCho, type ChosungWord } from '$lib/chosung';
 	import { track } from '$lib/analytics';
 
 	/**
@@ -47,7 +47,7 @@
 </script>
 
 <p class="cat">{cat}</p>
-<div class="cho" aria-label="초성 {chosungOf(word.word).split('').join(' ')}">{chosungOf(word.word)}</div>
+<div class="cho" class:long={word.word.length >= 7} aria-label="초성 {shownCho(word.word).split('').join(' ')}">{shownCho(word.word)}</div>
 
 {#if hintOpen || result}
 	<p class="hint"><span>힌트</span>{word.hint}</p>
@@ -90,6 +90,12 @@
 		letter-spacing: 10px;
 		color: var(--accent-text);
 		line-height: 1.2;
+	}
+	/* 7글자 이상(긴 영화 · 속담) — 52px로는 360px를 넘는다. 속담은 띄어 쓴 자리에서 줄이 갈린다 */
+	.cho.long {
+		font-size: 34px;
+		letter-spacing: 4px;
+		word-break: keep-all;
 	}
 	.hint-btn {
 		display: block;

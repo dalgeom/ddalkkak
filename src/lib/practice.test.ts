@@ -32,7 +32,7 @@ describe('연습 판', () => {
 
 	it('글자 섞기 연습 풀 — 크기 · 분야', () => {
 		expect(SCRAMBLE_PRACTICE.length).toBeGreaterThanOrEqual(60);
-		expect(SCRAMBLE_PRACTICE.filter((w) => w.category === 'idiom' || w.category === 'movie')).toEqual([]);
+		expect(SCRAMBLE_PRACTICE.filter((w) => w.category === 'idiom' || w.category === 'movie' || w.category === 'proverb')).toEqual([]);
 		expect(new Set(SCRAMBLE_PRACTICE.map((w) => w.word)).size).toBe(SCRAMBLE_PRACTICE.length);
 	});
 

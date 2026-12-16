@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CHOSUNG_CATEGORIES } from './data/chosung';
-import { chosungOf } from './chosung';
+import { chosungOf, shownWord } from './chosung';
 import { MATCH_KINDS, kindOf } from './matchstickKinds';
 import { MATCH_LEVELS, levelOf } from './matchstickLevels';
 import { parseEq, isSolved } from './matchstick';
@@ -207,6 +207,19 @@ describe('성냥개비 두 번째 글의 수치', () => {
 		expect(ws.filter((w) => w.includes('의')).sort()).toEqual(['왕의남자', '서울의봄', '살인의추억', '반지의제왕'].sort());
 		expect(ending('movie', '량').sort()).toEqual(['명량', '노량'].sort());
 	});
+
+	it('속담: 51개 · 어절 셋 25 · 둘 7 · 넷 이상 19 · 여섯 글자 16 · 여덟 이상 23 · 「다」 23 · ㄱ 9 · ㅅ ㅂ 8 · 떡 4', () => {
+		const ws = words('proverb');
+		expect(ws.length).toBe(51);
+		const eo = (w: string) => shownWord(w).split(' ').length;
+		expect([2, 3].map((n) => ws.filter((w) => eo(w) === n).length)).toEqual([7, 25]);
+		expect(ws.filter((w) => eo(w) >= 4).length).toBe(19);
+		expect(byLen('proverb', 6).length).toBe(16);
+		expect(ws.filter((w) => w.length >= 8).length).toBe(23);
+		expect(ending('proverb', '다').length).toBe(23);
+		expect(['ㄱ', 'ㅅ', 'ㅂ'].map((k) => ws.filter((w) => chosungOf(w)[0] === k).length)).toEqual([9, 8, 8]);
+		expect(ws.filter((w) => w.includes('떡')).sort()).toEqual(['누워서떡먹기', '그림의떡', '미운놈떡하나더준다', '남의떡이더커보인다'].sort());
+	});
 });
 
 // 위 검사는 데이터만 센다. 글이 그 숫자를 실제로 말하고 있는지도 묶어 둔다 —
@@ -222,6 +235,7 @@ describe('글이 위 수치를 그대로 적고 있다', () => {
 		[guide('idiom'), ['79개는', 'ㅇ인 것이 21개']],
 		[guide('snack'), ['71개 가운데 세 글자가 38개', '7개(', '9개(', '든 과자가 15개']],
 		[guide('movie'), ['85개', '두 글자가 18개', '네 글자가 28개', '다섯 글자 이상이 20개', 'ㅇ이 16개', 'ㄱ이 12개']],
+		[guide('proverb'), ['속담 51개는 낱말이 셋인 것이 25개', '둘인 것이 7개', '넷 이상인 것이 19개', '여섯 글자가 16개', '여덟 글자 이상인 긴 속담이 23개', '51개 가운데 23개가 「다」로 끝나요', 'ㄱ이 9개', 'ㅅ과 ㅂ이 8개씩', '「떡」이 든 속담도 4개']],
 		[extra('self'), ['293문제', '36번씩', '21번', '190개', '103개']],
 		[extra('transfer'), ['237문제', '106번', '43번', '46번', '38번씩', '171문제', '98번', '73번', '66번']],
 		[extra('operator'), ['211문제 중 152문제', '59문제', '71번', '23번', '22번', '13번', '10번']],

@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-17-chosung-proverb',
+		date: '2026-12-17',
+		title: '초성 퀴즈에 속담 51개가 생겼어요',
+		body: 'ㄴㅇㅅ ㄸ ㅁㄱ는 무슨 속담일까요? 누워서 떡 먹기부터 열 글자짜리 긴 속담까지, 띄어 쓴 초성을 보고 맞혀 보세요.',
+		href: '/chosung?c=proverb',
+		cta: '속담 초성 퀴즈 풀러 가기'
+	},
+	{
 		id: '2026-12-15-trivia-neologism',
 		date: '2026-12-15',
 		title: '상식 퀴즈에 신조어 분야가 생겼어요',

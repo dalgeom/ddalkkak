@@ -6,7 +6,7 @@
 	import OtherGames from '$lib/components/OtherGames.svelte';
 	import PrintSheet from '$lib/components/PrintSheet.svelte';
 	import { CHOSUNG_CATEGORIES } from '$lib/data/chosung';
-	import { CHOSUNG_WORDS, chosungOf, type ChosungWord } from '$lib/chosung';
+	import { CHOSUNG_WORDS, chosungOf, shownCho, shownWord, type ChosungWord } from '$lib/chosung';
 	import { CHOSUNG_TIERS } from '$lib/chosungTiers';
 	import { MAKE_RULES, makeProblems, type Made, type MakeRule } from '$lib/matchMake';
 	import { RULE_LABEL, parseCells, pretty } from '$lib/matchSolve';
@@ -154,7 +154,7 @@
 			{#each cho as w, i (w.word)}
 				<li class="p-i">
 					<span class="p-q">{i + 1}. <small>{catName(w.category)}</small> {w.hint}</span>
-					<span class="p-cho">{chosungOf(w.word)}</span>
+					<span class="p-cho">{shownCho(w.word)}</span>
 					<span class="p-line">답 ______________</span>
 				</li>
 			{/each}
@@ -176,7 +176,7 @@
 		{#if kind === 'cho'}
 			<ol class="p-ans">
 				{#each cho as w, i (w.word)}
-					<li>{i + 1}. {chosungOf(w.word)} → <b>{w.word}</b></li>
+					<li>{i + 1}. {shownCho(w.word)} → <b>{shownWord(w.word)}</b></li>
 				{/each}
 			</ol>
 		{:else}
