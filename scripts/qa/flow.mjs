@@ -24,7 +24,7 @@ let m = await b.ev(`
 	const dbl = [...document.querySelectorAll('section')].filter(s=>{const c=getComputedStyle(s);const inner=s.querySelector(':scope > * ');return c.borderTopWidth!=='0px' && inner && getComputedStyle(inner).borderTopWidth!=='0px' && getComputedStyle(inner).backgroundColor===c.backgroundColor;}).length;
 	return { cards, sheet, bar, tabs, dbl, start: document.querySelector('.cta')?.textContent.trim() };
 `);
-ok('메인 놀이 카드 17장 모두 링크(12/11 쌓기나무 · 꿀벌 배달 · 동물 숨바꼭질 · 12/14 반응속도 · 12/15 기억력)', m.cards.length === 17 && m.cards.every(Boolean) && ['/vocab-test', '/stack', '/bee', '/hide', '/reaction-test', '/memory-test'].every((h) => m.cards.includes(h)), m.cards.join(' '));
+ok('메인 놀이 카드 18장 모두 링크(12/11 쌓기나무 · 꿀벌 배달 · 동물 숨바꼭질 · 12/14 반응속도 · 12/15 기억력 · 12/16 미로)', m.cards.length === 18 && m.cards.every(Boolean) && ['/vocab-test', '/stack', '/bee', '/hide', '/reaction-test', '/memory-test', '/maze'].every((h) => m.cards.includes(h)), m.cards.join(' '));
 ok('처음 온 사람에게 새 소식 시트 안 뜸', !m.sheet);
 ok('하단 탭 오늘·놀이·기록', m.tabs.length >= 3, m.tabs.join(' '));
 ok('메인 카드 속 카드 없음', m.dbl === 0, 'dbl=' + m.dbl);
@@ -668,6 +668,35 @@ m = await b.ev(`
 ok('기억력: 3자리 맞히면 「맞았어요」 · 4자리로 늚', m.no0 === '3자리 · 기회 2번' && m.d1.length === 3 && m.right === '맞았어요!' && m.no1 === '4자리 · 기회 2번', JSON.stringify(m));
 ok('기억력: 한 번 틀리면 같은 4자리 · 두 번 틀리면 결과 3자리 · memory_start · memory_done', m.d2.length === 4 && m.v2 === '아쉬워요' && m.no2 === '4자리 · 기회 1번' && m.d3.length === 4 && m.result && m.span === '3' && m.rows === 3 && m.ev.includes('memory_start') && m.ev.includes('memory_done'), JSON.stringify(m));
 await b.shot(OUT + 'f-memory.jpg');
+
+// 11-5. 미로찾기(12/16) — 길 보기의 정답 길을 방향 버튼으로 따라가면 도착(양성 대조) · 벽 쪽 버튼은 안 움직임 · maze_done
+await b.go('/maze', 2000);
+m = await b.ev(`
+	window.__ev=[]; window.gtag=(...a)=>window.__ev.push(a[1]);
+	const w=(t=60)=>new Promise(r=>setTimeout(r,t));
+	const key=(l)=>document.querySelector('.key[aria-label="'+l+'"]');
+	const stepsNow=()=>+(document.querySelector('.tno')?.textContent.match(/(\\d+)걸음/)?.[1] ?? -1);
+	[...document.querySelectorAll('button')].find(x=>x.textContent.includes('1단계')).click();
+	await w(300);
+	const n=7; const wd=document.querySelector('.wall').getAttribute('d');
+	key('위').click(); key('왼쪽').click(); await w(); const edge=stepsNow();
+	[...document.querySelectorAll('.key')].find(x=>x.textContent.includes('길 보기')).click(); await w();
+	const cells=document.querySelector('.way').getAttribute('points').trim().split(' ').map(p=>{const [x,y]=p.split(',').map(Number); return [Math.floor(y), Math.floor(x)];});
+	const seg={ '오른쪽':(r,c)=>'M'+(c+1)+' '+r+'v1', '아래':(r,c)=>'M'+c+' '+(r+1)+'h1', '왼쪽':(r,c)=>'M'+c+' '+r+'v1', '위':(r,c)=>'M'+c+' '+r+'h1' };
+	const has=(s)=>(wd+'M').includes(s+'M');
+	let wall=null;
+	for (let i=0;i<cells.length-1;i++) {
+		const [r,c]=cells[i], [r2,c2]=cells[i+1];
+		if (!wall) { for (const [l,f] of Object.entries(seg)) { if (has(f(r,c))) { const s0=stepsNow(); const me0=document.querySelector('.me').getAttribute('cx')+','+document.querySelector('.me').getAttribute('cy'); key(l).click(); await w(); wall={ l, moved: stepsNow()!==s0 || (document.querySelector('.me').getAttribute('cx')+','+document.querySelector('.me').getAttribute('cy'))!==me0 }; break; } } }
+		key(r2>r?'아래':r2<r?'위':c2>c?'오른쪽':'왼쪽').click(); await w(30);
+	}
+	await w(300);
+	const res=document.querySelector('.result');
+	return { edge, len: cells.length, first: cells[0], last: cells[cells.length-1], wall, result: !!res, sec: res?.querySelector('.score b')?.textContent, sub: res?.querySelector('.sub')?.textContent, ev: window.__ev };
+`);
+ok('미로: 바깥 벽 쪽(위 · 왼쪽) 누르면 그대로 0걸음 · 안쪽 벽 쪽 버튼도 안 움직임', m.edge === 0 && m.wall && m.wall.moved === false, JSON.stringify(m));
+ok('미로: 정답 길을 버튼으로 따라가면 도착 · 걸음 수 = 길 길이 · maze_start · maze_done', m.result && m.first.join() === '0,0' && m.last.join() === '6,6' && m.sub?.includes(m.len - 1 + '걸음') && m.ev.includes('maze_start') && m.ev.includes('maze_done'), JSON.stringify(m));
+await b.shot(OUT + 'f-maze.jpg');
 
 // 12. 탭 막대 이동
 for (const [tab, path] of [['놀이', '/games'], ['기록', '/record'], ['오늘', '/']]) {

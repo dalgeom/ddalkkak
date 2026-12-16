@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-16-maze',
+		date: '2026-12-16',
+		title: '새 놀이 — 미로찾기',
+		body: '판마다 새로 만들어지는 미로예요. 7×7부터 15×15까지 다섯 단계, 방향 버튼이나 손가락으로 길을 따라 깃발까지 가 보세요.',
+		href: '/maze',
+		cta: '미로찾기 하러 가기'
+	},
+	{
 		id: '2026-12-17-chosung-proverb',
 		date: '2026-12-17',
 		title: '초성 퀴즈에 속담 51개가 생겼어요',

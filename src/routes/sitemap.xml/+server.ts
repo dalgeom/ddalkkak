@@ -73,6 +73,8 @@ const PAGES: Entry[] = [
 	{ path: '/reaction-test', freq: 'monthly', priority: '0.7', lastmod: '2026-12-14' },
 	// 기억력 테스트 숫자 기억 폭(12/15) — 「기억력테스트」 검색 입구. 7±2 · 끊어 외기 설명 글이 HTML에 있다
 	{ path: '/memory-test', freq: 'monthly', priority: '0.7', lastmod: '2026-12-15' },
+	// 미로찾기(12/16) — 「미로찾기」 검색 입구. 만드는 법 · 오른손 법칙 · 요령 설명 글이 HTML에 있다
+	{ path: '/maze', freq: 'monthly', priority: '0.7', lastmod: '2026-12-16' },
 	// 초성 퀴즈 띄우기(10/26) — 수업 · 모임 진행 도구. 진행 요령 글이 HTML에 있다
 	{ path: '/chosung/show', freq: 'monthly', priority: '0.7', lastmod: '2026-10-26' },
 	// 도구 모음(11/4) — 띄우기 · 만들기 · 학습지 · 찾기를 쓰임새별로 묶은 쪽과 그 도구들. 쪽마다 쓰는 법 글이 HTML에 있다

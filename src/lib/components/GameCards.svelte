@@ -140,6 +140,16 @@
 			fresh: true
 		},
 		{
+			key: 'maze',
+			name: '미로찾기',
+			count: 0,
+			cnt: '5단계',
+			line: '판마다 새 미로, 깃발까지',
+			href: '/maze',
+			sub: [{ label: '바로 하기', href: '/maze' }],
+			fresh: true
+		},
+		{
 			key: 'trivia',
 			name: '상식 퀴즈',
 			count: counts.trivia,
@@ -254,6 +264,8 @@
 						<span class="eqv">🔴 → 🟢<br />👆 ms</span>
 					{:else if g.key === 'memory'}
 						<span class="eqv">3 · 8 · 1 · 5<br />🧠 → ?</span>
+					{:else if g.key === 'maze'}
+						<span class="eqv">● ┐ ┘<br />└ ┐ 🏁</span>
 					{:else if g.key === 'stack'}
 						{@html stackDemo}
 					{:else if g.key === 'bee'}
