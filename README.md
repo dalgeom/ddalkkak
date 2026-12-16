@@ -3,6 +3,12 @@
 숨은 규칙을 발견하는 순간 머릿속에서 나는 소리, **딸깍**.
 라운드당 3문제, 힌트 사다리, 점수·연속 기록, 결과 공유를 갖춘 두뇌 퍼즐 웹게임.
 
+**바로 하기** — [딸깍 ddalkkak.app](https://ddalkkak.app/?utm_source=github&utm_medium=readme&utm_campaign=readme) ·
+[미로찾기](https://ddalkkak.app/maze?utm_source=github&utm_medium=readme&utm_campaign=readme) ·
+[초성 퀴즈 속담](https://ddalkkak.app/chosung/proverb?utm_source=github&utm_medium=readme&utm_campaign=readme) ·
+[오늘의 끝말잇기](https://ddalkkak.app/kkeut?utm_source=github&utm_medium=readme&utm_campaign=readme) ·
+[오늘의 낱말퍼즐](https://ddalkkak.app/crossword?utm_source=github&utm_medium=readme&utm_campaign=readme)
+
 ## 스택
 
 - SvelteKit (Svelte 5) + TypeScript + Vite
