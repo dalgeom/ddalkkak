@@ -24,7 +24,7 @@ let m = await b.ev(`
 	const dbl = [...document.querySelectorAll('section')].filter(s=>{const c=getComputedStyle(s);const inner=s.querySelector(':scope > * ');return c.borderTopWidth!=='0px' && inner && getComputedStyle(inner).borderTopWidth!=='0px' && getComputedStyle(inner).backgroundColor===c.backgroundColor;}).length;
 	return { cards, sheet, bar, tabs, dbl, start: document.querySelector('.cta')?.textContent.trim() };
 `);
-ok('메인 놀이 카드 18장 모두 링크(12/11 쌓기나무 · 꿀벌 배달 · 동물 숨바꼭질 · 12/14 반응속도 · 12/15 기억력 · 12/16 미로)', m.cards.length === 18 && m.cards.every(Boolean) && ['/vocab-test', '/stack', '/bee', '/hide', '/reaction-test', '/memory-test', '/maze'].every((h) => m.cards.includes(h)), m.cards.join(' '));
+ok('메인 놀이 카드 19장 모두 링크(12/11 쌓기나무 · 꿀벌 배달 · 동물 숨바꼭질 · 12/14 반응속도 · 12/15 기억력 · 12/16 미로 · 12/17 틀린그림찾기)', m.cards.length === 19 && m.cards.every(Boolean) && ['/vocab-test', '/stack', '/bee', '/hide', '/reaction-test', '/memory-test', '/maze', '/spot-difference'].every((h) => m.cards.includes(h)), m.cards.join(' '));
 ok('처음 온 사람에게 새 소식 시트 안 뜸', !m.sheet);
 ok('하단 탭 오늘·놀이·기록', m.tabs.length >= 3, m.tabs.join(' '));
 ok('메인 카드 속 카드 없음', m.dbl === 0, 'dbl=' + m.dbl);
@@ -697,6 +697,55 @@ m = await b.ev(`
 ok('미로: 바깥 벽 쪽(위 · 왼쪽) 누르면 그대로 0걸음 · 안쪽 벽 쪽 버튼도 안 움직임', m.edge === 0 && m.wall && m.wall.moved === false, JSON.stringify(m));
 ok('미로: 정답 길을 버튼으로 따라가면 도착 · 걸음 수 = 길 길이 · maze_start · maze_done', m.result && m.first.join() === '0,0' && m.last.join() === '6,6' && m.sub?.includes(m.len - 1 + '걸음') && m.ev.includes('maze_start') && m.ev.includes('maze_done'), JSON.stringify(m));
 await b.shot(OUT + 'f-maze.jpg');
+// 11-5b. 미로 최고 기록(12/17) — 위 판은 길 보기를 썼으니 기록 없음(음성) · 벽으로 BFS해 길 보기 없이 풀면 새 최고 기록(양성)
+m = await b.ev(`
+	const w=(t=60)=>new Promise(r=>setTimeout(r,t));
+	const neg={ note: document.querySelector('.result .best')?.textContent.trim(), saved: localStorage.getItem('ddal.maze.best') };
+	[...document.querySelectorAll('.result button')].find(x=>x.textContent.includes('같은 단계')).click();
+	await w(300);
+	const n=7; const wd=document.querySelector('.wall').getAttribute('d')+'M';
+	const has=(s)=>wd.includes(s+'M');
+	const mv=[['오른쪽',0,1,(r,c)=>'M'+(c+1)+' '+r+'v1'],['아래',1,0,(r,c)=>'M'+c+' '+(r+1)+'h1'],['왼쪽',0,-1,(r,c)=>'M'+c+' '+r+'v1'],['위',-1,0,(r,c)=>'M'+c+' '+r+'h1']];
+	const prev=new Map([[0,null]]); const q=[0];
+	for (let h=0;h<q.length;h++) { const cur=q[h], r=Math.floor(cur/n), c=cur%n;
+		for (const [l,dr,dc,f] of mv) { const r2=r+dr, c2=c+dc; if (r2<0||r2>=n||c2<0||c2>=n||has(f(r,c))) continue; const nx=r2*n+c2; if (!prev.has(nx)) { prev.set(nx,[cur,l]); q.push(nx); } } }
+	const keys=[]; for (let x=n*n-1; prev.get(x); x=prev.get(x)[0]) keys.unshift(prev.get(x)[1]);
+	for (const l of keys) { document.querySelector('.key[aria-label="'+l+'"]').click(); await w(30); }
+	await w(300);
+	const pos={ note: document.querySelector('.result .best')?.textContent.trim(), saved: localStorage.getItem('ddal.maze.best'), moves: keys.length };
+	return { neg, pos };
+`);
+ok('미로: 길 보기를 쓴 판은 기록 없음(음성) — 「기록에 안 들어가요」 · 저장 없음', m.neg.note?.includes('기록에 안 들어가요') && !m.neg.saved, JSON.stringify(m.neg));
+ok('미로: 길 보기 없이 풀면 「새 최고 기록」 · 1단계 값 저장(양성)', m.pos.moves > 0 && m.pos.note?.includes('새 최고 기록') && JSON.parse(m.pos.saved || '{}')[1] > 0, JSON.stringify(m.pos));
+await b.go('/maze', 2000);
+m = await b.ev(`return [...document.querySelectorAll('button')].find(x=>x.textContent.includes('1단계'))?.textContent;`);
+ok('미로: 표지 1단계 버튼에 「최고 n초」', /최고 \d+초/.test(m || ''), m);
+
+// 11-6. 틀린그림찾기(12/17) — 두 그림을 비교해 다른 도형 자리를 누르면 하나씩 찾음(양성 대조) · 같은 도형 자리를 누르면 안 세어지고 헛짚음 · spot_done
+await b.go('/spot-difference', 2000);
+m = await b.ev(`
+	window.__ev=[]; window.gtag=(...a)=>window.__ev.push(a[1]);
+	const w=(t=60)=>new Promise(r=>setTimeout(r,t));
+	[...document.querySelectorAll('button')].find(x=>x.textContent.includes('쉬움')).click();
+	await w(300);
+	const [s1,s2]=document.querySelectorAll('.board svg');
+	const sig=(g)=>g ? g.dataset.k+'|'+g.dataset.c : 'gone';
+	const at=(svg,i)=>svg.querySelector('g[data-i="'+i+'"]');
+	const ids=[...s1.querySelectorAll('g[data-i]')].map(g=>g.dataset.i);
+	const diff=ids.filter(i=>sig(at(s1,i))!==sig(at(s2,i)));
+	const same=ids.find(i=>!diff.includes(i));
+	const press=(svg,i)=>{ const r=at(s1,i).getBoundingClientRect(); const box=s1.getBoundingClientRect(), b2=svg.getBoundingClientRect(); svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b2.left+(r.left+r.width/2-box.left),clientY:b2.top+(r.top+r.height/2-box.top)})); };
+	const cnt=()=>document.querySelector('.tno')?.textContent;
+	press(s2,same); await w(); const afterSame=cnt();
+	press(s2,diff[0]); await w(); const afterOne=cnt();
+	for (const i of diff.slice(1)) { press(s1,i); await w(); }
+	await w(300);
+	const res=document.querySelector('.result');
+	return { diff: diff.length, afterSame, afterOne, result: !!res, sub: res?.querySelector('.sub')?.textContent, ev: window.__ev };
+`);
+ok('틀린그림찾기: 같은 도형 자리 누르면 찾음 0 · 헛짚음 1, 다른 곳 누르면 찾음 1', m.diff === 3 && m.afterSame?.includes('찾음 0/3') && m.afterSame?.includes('헛짚음 1') && m.afterOne?.includes('찾음 1/3'), JSON.stringify(m));
+ok('틀린그림찾기: 다른 곳 셋을 위 · 아래 그림에서 누르면 끝 · spot_start · spot_done', m.result && m.sub?.includes('헛짚음 1') && m.ev.includes('spot_start') && m.ev.includes('spot_done'), JSON.stringify(m));
+await b.shot(OUT + 'f-spot.jpg');
 
 // 12. 탭 막대 이동
 for (const [tab, path] of [['놀이', '/games'], ['기록', '/record'], ['오늘', '/']]) {

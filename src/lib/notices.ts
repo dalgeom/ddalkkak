@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-17-spot-difference',
+		date: '2026-12-17',
+		title: '새 놀이 — 틀린그림찾기',
+		body: '위아래 두 그림에서 다른 곳을 찾아 눌러요. 판마다 새 그림이 만들어지고, 쉬움 3곳 · 보통 5곳 · 어려움 7곳 세 단계예요.',
+		href: '/spot-difference',
+		cta: '틀린그림찾기 하러 가기'
+	},
+	{
 		id: '2026-12-16-maze',
 		date: '2026-12-16',
 		title: '새 놀이 — 미로찾기',

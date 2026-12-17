@@ -75,6 +75,8 @@ const PAGES: Entry[] = [
 	{ path: '/memory-test', freq: 'monthly', priority: '0.7', lastmod: '2026-12-15' },
 	// 미로찾기(12/16) — 「미로찾기」 검색 입구. 만드는 법 · 오른손 법칙 · 요령 설명 글이 HTML에 있다
 	{ path: '/maze', freq: 'monthly', priority: '0.7', lastmod: '2026-12-16' },
+	// 틀린그림찾기(12/17) — 「틀린그림찾기」 검색 입구. 만드는 법 · 변화맹 · 찾는 요령 설명 글이 HTML에 있다
+	{ path: '/spot-difference', freq: 'monthly', priority: '0.7', lastmod: '2026-12-17' },
 	// 초성 퀴즈 띄우기(10/26) — 수업 · 모임 진행 도구. 진행 요령 글이 HTML에 있다
 	{ path: '/chosung/show', freq: 'monthly', priority: '0.7', lastmod: '2026-10-26' },
 	// 도구 모음(11/4) — 띄우기 · 만들기 · 학습지 · 찾기를 쓰임새별로 묶은 쪽과 그 도구들. 쪽마다 쓰는 법 글이 HTML에 있다

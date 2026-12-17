@@ -150,6 +150,16 @@
 			fresh: true
 		},
 		{
+			key: 'spot',
+			name: '틀린그림찾기',
+			count: 0,
+			cnt: '3단계',
+			line: '판마다 새 그림, 다른 곳 찾기',
+			href: '/spot-difference',
+			sub: [{ label: '바로 하기', href: '/spot-difference' }],
+			fresh: true
+		},
+		{
 			key: 'trivia',
 			name: '상식 퀴즈',
 			count: counts.trivia,
@@ -266,6 +276,8 @@
 						<span class="eqv">3 · 8 · 1 · 5<br />🧠 → ?</span>
 					{:else if g.key === 'maze'}
 						<span class="eqv">● ┐ ┘<br />└ ┐ 🏁</span>
+					{:else if g.key === 'spot'}
+						<span class="eqv">● ▲ ■<br />● ★ ■</span>
 					{:else if g.key === 'stack'}
 						{@html stackDemo}
 					{:else if g.key === 'bee'}
