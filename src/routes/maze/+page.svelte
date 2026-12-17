@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { track } from '$lib/analytics';
 
 	/**
@@ -31,6 +31,18 @@
 	let sec = $state(0);
 	let t0 = 0;
 	let tick: ReturnType<typeof setInterval> | undefined;
+
+	// 단계별 최고 기록(초) — 이 기기에만, 길 보기를 쓴 판은 빼고(12/17)
+	const BEST_KEY = 'ddal.maze.best';
+	let best = $state<Record<number, number>>({});
+	let isNew = $state(false);
+	onMount(() => {
+		try {
+			best = JSON.parse(localStorage.getItem(BEST_KEY) || '{}');
+		} catch {
+			best = {};
+		}
+	});
 
 	let here = $derived(path[path.length - 1]);
 
@@ -134,7 +146,18 @@
 		stopTick();
 		sec = Math.max(1, Math.round((Date.now() - t0) / 1000));
 		phase = 'done';
-		track('maze_done', { level: level + 1, sec, steps, way: usedWay ? 1 : 0 });
+		isNew = false;
+		const lv = level + 1;
+		if (!usedWay && (!best[lv] || sec < best[lv])) {
+			best = { ...best, [lv]: sec };
+			isNew = true;
+			try {
+				localStorage.setItem(BEST_KEY, JSON.stringify(best));
+			} catch {
+				/* 저장 못 해도 판은 끝난다 */
+			}
+		}
+		track('maze_done', { level: lv, sec, steps, way: usedWay ? 1 : 0, best: isNew ? 1 : 0 });
 	}
 
 	function cellAt(e: PointerEvent) {
@@ -219,7 +242,7 @@
 			</p>
 			<div class="levels">
 				{#each SIZES as s, i (s)}
-					<button class="btn lv" onclick={() => begin(i)}>{i + 1}단계 <small>{s}×{s}</small></button>
+					<button class="btn lv" onclick={() => begin(i)}>{i + 1}단계 <small>{s}×{s}{best[i + 1] ? ` · 최고 ${best[i + 1]}초` : ''}</small></button>
 				{/each}
 			</div>
 		</header>
@@ -235,7 +258,7 @@
 			<p class="mp long">
 				1단계 7×7에서 5단계 15×15까지 다섯 크기가 있어요. 칸이 늘면 막다른 길도 많아지고 정답 길도
 				길어져요. 막히면 <b>길 보기</b>로 정답 길을 켤 수 있고, 지나온 길을 거꾸로 밟으면 그만큼 지워져요.
-				걸린 시간과 걸음 수는 어디에도 남기지 않으니 몇 번이든 다시 해도 돼요.
+				최고 기록은 이 기기(브라우저)에만 남고 서버로 보내지 않아요. 길 보기를 쓴 판은 기록에 안 들어가니 몇 번이든 다시 해도 돼요.
 			</p>
 			<div class="qa">
 				<h3>벽만 짚고 가도 나갈 수 있나요?</h3>
@@ -311,6 +334,9 @@
 				<p class="score"><b>{sec}</b>초</p>
 				<p class="sub">{level + 1}단계 {n}×{n} · {steps}걸음{usedWay ? ' · 길 보기 씀' : ''}</p>
 				<h2 class="ptitle">도착했어요!</h2>
+				<p class="best">
+					{#if usedWay}길 보기를 쓴 판은 기록에 안 들어가요.{:else if isNew}새 최고 기록이에요!{:else}이 단계 최고 기록은 {best[level + 1]}초예요.{/if}
+				</p>
 				{#if level < SIZES.length - 1}
 					<button class="btn wide" onclick={() => begin(level + 1)}
 						>{level + 2}단계 {SIZES[level + 1]}×{SIZES[level + 1]} 하기</button
@@ -538,6 +564,12 @@
 		margin: 8px 0 10px;
 		font-size: 19px;
 		font-weight: 900;
+	}
+	.best {
+		margin: -4px 0 14px;
+		font-size: 14px;
+		font-weight: 700;
+		color: var(--accent-text);
 	}
 	.btn {
 		background: var(--accent);
