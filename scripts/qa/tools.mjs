@@ -74,7 +74,7 @@ for (const [w, h] of [[390, 844], [320, 568]]) {
 	// 학습지 — 초성 20문제가 바로 나오고, 인쇄 쪽에 문제 장 · 답 장이 같은 수로 실린다
 	await b.go('/print', 800);
 	await until(`document.querySelectorAll('.paper .p-i').length > 0`);
-	const pc = await b.ev(`const s = document.querySelector('body > .print-sheet'); return { prev: document.querySelectorAll('.paper .p-i').length, q: s?.querySelectorAll('.p-list .p-i').length, a: s?.querySelectorAll('.p-ans li').length, brk: !!s?.querySelector('.p-break'), cho: [...document.querySelectorAll('.paper .p-cho')].every(e => /^[ㄱ-ㅎ]+$/.test(e.innerText.trim())) };`);
+	const pc = await b.ev(`const s = document.querySelector('body > .print-sheet'); return { prev: document.querySelectorAll('.paper .p-i').length, q: s?.querySelectorAll('.p-list .p-i').length, a: s?.querySelectorAll('.p-ans li').length, brk: !!s?.querySelector('.p-break'), cho: [...document.querySelectorAll('.paper .p-cho')].every(e => /^[ㄱ-ㅎ]+( [ㄱ-ㅎ]+)*$/.test(e.innerText.trim())) };`);
 	ok(`${w} 학습지 초성 — 20문제 · 답 20개 · 쪽 나눔`, pc.prev === 20 && pc.q === 20 && pc.a === 20 && pc.brk && pc.cho, JSON.stringify(pc));
 	ok(`${w} 학습지 가로 넘침 없음`, (await over()) <= 0);
 	await b.shot(`${OUT}tools-print-${w}.jpg`);
@@ -86,10 +86,21 @@ for (const [w, h] of [[390, 844], [320, 568]]) {
 	const pr = await b.ev(`const s = document.querySelector('body > .print-sheet'); return { sheet: getComputedStyle(s).display !== 'none', app: [...document.body.children].filter(e => e !== s && getComputedStyle(e).display !== 'none' && e.offsetHeight > 0).length };`);
 	await b.send('Emulation.setEmulatedMedia', { media: '' });
 	ok(`${w} 인쇄할 때 학습지만 보임`, pr.sheet && pr.app === 0, JSON.stringify(pr));
+	// 12/17 분야 쪽 → 학습지: c=분야면 그 분야가 골라져 있고(양성), 모르는 값 · 없음이면 「섞어서」(음성)
+	const CATON = `return [...document.querySelectorAll('.setup .chips[aria-label="분야"] button')].find(x => x.getAttribute('aria-checked') === 'true')?.innerText.trim();`;
+	await b.go('/print?c=animal', 800);
+	await until(`document.querySelectorAll('.paper .p-i').length > 0`);
+	const pa = { on: await b.ev(CATON), n: await b.ev(`return document.querySelectorAll('.paper .p-i').length;`) };
+	ok(`${w} 학습지 ?c=animal — 동물 분야가 골라져 있고 20문제`, pa.on === '동물' && pa.n === 20, JSON.stringify(pa));
+	await b.go('/print?c=zzz', 800);
+	ok(`${w} 학습지 ?c=zzz — 섞어서`, (await b.ev(CATON)) === '섞어서');
+	await b.go('/print', 800);
+	ok(`${w} 학습지 c 없음 — 섞어서`, (await b.ev(CATON)) === '섞어서');
 
 	// 도구 모음 — 도구 카드 11개(12/11 낱말퍼즐 만들기), 링크가 모두 열리고, 홈에서 들어가는 길이 있다
 	await b.go('/chosung/animal', 800);
 	ok(`${w} 동물 분야 쪽에 「초성으로 동물 이름 찾기」 입구`, await b.ev(`return !!document.querySelector('a.show[href="/chosung/find?c=animal"]');`));
+	ok(`${w} 동물 분야 쪽에 「동물 초성 학습지 만들기」 입구`, await b.ev(`return !!document.querySelector('a.show[href="/print?c=animal"]');`));
 	// 11/18 글자 수로 풀어 보기 — 절이 있고, 정답은 접혀 있어 안 보이고, 넘치지 않는다(사자성어는 절 없음)
 	// 「초성이 같은」 절이 낱말을 그대로 적으므로 정답 노출은 section.lens 안에서만 본다
 	const LENS = `const s = document.querySelector('section.lens'); const d = s && [...s.querySelectorAll('details')]; const word = d?.[0]?.querySelector('.ans b')?.textContent.trim(); return { has: !!s, h3: s ? s.querySelectorAll('h3').length : 0, closed: d ? d.every(x => !x.open) : false, hidden: !!word && !s.innerText.includes(word) };`;

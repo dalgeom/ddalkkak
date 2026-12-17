@@ -343,6 +343,7 @@ NEW = [
     ("chosung_free_today", "초성 분야 풀이 결과 → 오늘의 초성 카드 누름(10/27~11/16)"),
     ("chosung_show_in_hub", "초성 화면 → 화면에 띄우기 입구 누름(10/26~)"),
     ("chosung_show_in_cat", "  └ 분야 쪽에서"),
+    ("chosung_print_in_cat", "초성 분야 쪽 → 학습지 만들기 누름(12/17~)"),
     ("chosung_show_start", "★ 초성 퀴즈 띄우기 진행 시작"),
     ("chosung_show_end", "  └ 끝 장면까지 진행"),
     ("chosung_show_again", "  └ 같은 설정으로 새로 섞음"),

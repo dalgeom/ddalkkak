@@ -108,6 +108,8 @@
 	onMount(() => {
 		const t = page.url.searchParams.get('t');
 		if (t === 'match') kind = 'match';
+		const c = page.url.searchParams.get('c');
+		if (c && CHOSUNG_CATEGORIES.some((x) => x.slug === c)) cat = c;
 		make('auto');
 	});
 

@@ -164,6 +164,10 @@
 				<span>초성을 넣으면 사전에서 {data.category.name} 이름만 골라 보여 줘요</span>
 			</a>
 		{/if}
+		<a class="show" href="/print?c={data.category.slug}" onclick={() => track('chosung_print_in_cat')}>
+			<b>{data.category.name} 초성 학습지 만들기</b>
+			<span>문제 장 · 답 장을 한 번에 뽑아 인쇄해요</span>
+		</a>
 		<div class="cats">
 			{#each data.others as c (c.slug)}
 				<a class="cat" href="/chosung/{c.slug}">{c.title} <b>{c.count}</b></a>
