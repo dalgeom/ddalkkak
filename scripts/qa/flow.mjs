@@ -721,30 +721,46 @@ await b.go('/maze', 2000);
 m = await b.ev(`return [...document.querySelectorAll('button')].find(x=>x.textContent.includes('1단계'))?.textContent;`);
 ok('미로: 표지 1단계 버튼에 「최고 n초」', /최고 \d+초/.test(m || ''), m);
 
-// 11-6. 틀린그림찾기(12/17) — 두 그림을 비교해 다른 도형 자리를 누르면 하나씩 찾음(양성 대조) · 같은 도형 자리를 누르면 안 세어지고 헛짚음 · spot_done
+// 11-6. 틀린그림찾기(12/17 → 12/18 장면형) — 자리마다 g[data-i data-v(a/b) data-x data-y data-r(판정 반경)]. 위 · 아래 data-v가 다른 자리가 다른 곳.
+// 빈 자리(어느 다른 곳 반경에도 안 듦) → 헛짚음 +1 · 찾음 0(음성), 다른 곳 → 찾음 +1(양성), 찾은 곳 다시 → 찾음 · 헛짚음 그대로, 끝 · spot_done
 await b.go('/spot-difference', 2000);
 m = await b.ev(`
 	window.__ev=[]; window.gtag=(...a)=>window.__ev.push(a[1]);
-	const w=(t=60)=>new Promise(r=>setTimeout(r,t));
+	const w=(t=80)=>new Promise(r=>setTimeout(r,t));
 	[...document.querySelectorAll('button')].find(x=>x.textContent.includes('쉬움')).click();
 	await w(300);
 	const [s1,s2]=document.querySelectorAll('.board svg');
-	const sig=(g)=>g ? g.dataset.k+'|'+g.dataset.c : 'gone';
 	const at=(svg,i)=>svg.querySelector('g[data-i="'+i+'"]');
 	const ids=[...s1.querySelectorAll('g[data-i]')].map(g=>g.dataset.i);
-	const diff=ids.filter(i=>sig(at(s1,i))!==sig(at(s2,i)));
-	const same=ids.find(i=>!diff.includes(i));
-	const press=(svg,i)=>{ const r=at(s1,i).getBoundingClientRect(); const box=s1.getBoundingClientRect(), b2=svg.getBoundingClientRect(); svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b2.left+(r.left+r.width/2-box.left),clientY:b2.top+(r.top+r.height/2-box.top)})); };
+	const diff=ids.filter(i=>at(s1,i).dataset.v!==at(s2,i)?.dataset.v);
+	const spot=(i)=>{ const d=at(s1,i).dataset; return { x:+d.x, y:+d.y, r:+d.r }; };
+	const pressXY=(svg,x,y)=>{ const b2=svg.getBoundingClientRect(); svg.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b2.left+x/320*b2.width,clientY:b2.top+y/240*b2.height})); };
+	const press=(svg,i)=>{ const s=spot(i); pressXY(svg,s.x,s.y); };
+	let empty=null;
+	for (let y=12; y<240 && !empty; y+=8) for (let x=12; x<320 && !empty; x+=8) if (diff.every(i=>{ const s=spot(i); return Math.hypot(s.x-x,s.y-y)>s.r+6; })) empty={x,y};
 	const cnt=()=>document.querySelector('.tno')?.textContent;
-	press(s2,same); await w(); const afterSame=cnt();
+	const start=cnt();
+	pressXY(s2,empty.x,empty.y); await w(); const afterEmpty=cnt();
 	press(s2,diff[0]); await w(); const afterOne=cnt();
-	for (const i of diff.slice(1)) { press(s1,i); await w(); }
-	await w(300);
-	const res=document.querySelector('.result');
-	return { diff: diff.length, afterSame, afterOne, result: !!res, sub: res?.querySelector('.sub')?.textContent, ev: window.__ev };
+	const rings=document.querySelectorAll('.board circle.found').length;
+	press(s1,diff[0]); await w(); const afterAgain=cnt();
+	window.__spot={ diff, rest: diff.slice(1) };
+	return { diff: diff.length, minR: Math.min(...diff.map(i=>spot(i).r)), empty, start, afterEmpty, afterOne, afterAgain, rings };
 `);
-ok('틀린그림찾기: 같은 도형 자리 누르면 찾음 0 · 헛짚음 1, 다른 곳 누르면 찾음 1', m.diff === 3 && m.afterSame?.includes('찾음 0/3') && m.afterSame?.includes('헛짚음 1') && m.afterOne?.includes('찾음 1/3'), JSON.stringify(m));
-ok('틀린그림찾기: 다른 곳 셋을 위 · 아래 그림에서 누르면 끝 · spot_start · spot_done', m.result && m.sub?.includes('헛짚음 1') && m.ev.includes('spot_start') && m.ev.includes('spot_done'), JSON.stringify(m));
+ok('틀린그림찾기: 장면 위 · 아래 그림에서 다른 곳 3(data-v) · 판정 반경 22 이상', m.diff === 3 && m.minR >= 22, JSON.stringify(m));
+ok('틀린그림찾기: 빈 자리 누르면 찾음 0 · 헛짚음 1(음성)', !!m.empty && m.start?.includes('헛짚음 0') && m.afterEmpty?.includes('찾음 0/3') && m.afterEmpty?.includes('헛짚음 1'), JSON.stringify(m));
+ok('틀린그림찾기: 다른 곳 누르면 찾음 1 · 두 그림에 동그라미(양성)', m.afterOne?.includes('찾음 1/3') && m.afterOne?.includes('헛짚음 1') && m.rings === 2, JSON.stringify(m));
+ok('틀린그림찾기: 찾은 곳 다시 누르면 찾음 · 헛짚음 그대로', m.afterAgain?.includes('찾음 1/3') && m.afterAgain?.includes('헛짚음 1'), JSON.stringify(m));
+await b.shot(OUT + 'f-spot-play.jpg');
+m = await b.ev(`
+	const w=(t=80)=>new Promise(r=>setTimeout(r,t));
+	const s1=document.querySelector('.board svg');
+	for (const i of window.__spot.rest) { const d=s1.querySelector('g[data-i="'+i+'"]').dataset; const b2=s1.getBoundingClientRect(); s1.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b2.left+d.x/320*b2.width,clientY:b2.top+d.y/240*b2.height})); await w(); }
+	await w(500);
+	const res=document.querySelector('.result');
+	return { result: !!res, sub: res?.querySelector('.sub')?.textContent, ev: window.__ev };
+`);
+ok('틀린그림찾기: 남은 다른 곳을 위 그림에서 누르면 끝 · spot_start · spot_done', m.result && m.sub?.includes('헛짚음 1') && m.ev.includes('spot_start') && m.ev.includes('spot_done'), JSON.stringify(m));
 await b.shot(OUT + 'f-spot.jpg');
 
 // 12. 탭 막대 이동
