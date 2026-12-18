@@ -14,7 +14,8 @@ const NOUN: Record<string, string> = {
 	country: '나라 이름',
 	snack: '과자 이름',
 	movie: '영화 제목',
-	proverb: '속담'
+	proverb: '속담',
+	drama: '드라마 제목'
 };
 
 export const entries: EntryGenerator = () => CHOSUNG_CATEGORIES.map((c) => ({ slug: c.slug }));

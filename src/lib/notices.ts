@@ -38,6 +38,14 @@ export const NOTICES: Notice[] = [
 		cta: '미로찾기 하러 가기'
 	},
 	{
+		id: '2026-12-19-chosung-drama',
+		date: '2026-12-19',
+		title: '초성 퀴즈에 드라마 60개가 생겼어요',
+		body: 'ㄷㄲㅂ는 무슨 드라마일까요? 대장금 · 겨울연가부터 눈물의 여왕 · 폭싹 속았수다까지, 줄거리 힌트를 보며 초성으로 제목을 맞혀 보세요.',
+		href: '/chosung?c=drama',
+		cta: '드라마 초성 퀴즈 풀러 가기'
+	},
+	{
 		id: '2026-12-17-chosung-proverb',
 		date: '2026-12-17',
 		title: '초성 퀴즈에 속담 51개가 생겼어요',
