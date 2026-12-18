@@ -62,6 +62,7 @@ export const KKEUT_PUZZLES: KkeutPuzzle[] = [
 	{ date: '2026-12-23', start: '가을철', line: ['철칙'] },
 	{ date: '2026-12-24', start: '가마솥', line: ['솥뚜껑'] },
 	{ date: '2026-12-25', start: '감칠맛', line: ['맛깔', '깔때기', '기쁨'] },
+	{ date: '2026-12-26', start: '기억', line: ['억측', '측간', '간택', '택배', '배고픔'] },
 ];
 
 export function puzzleFor(day: number): KkeutPuzzle | null {
