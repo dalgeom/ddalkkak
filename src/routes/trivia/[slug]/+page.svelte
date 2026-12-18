@@ -49,16 +49,16 @@
 				<div class="fact"><b>{g.count}</b><span>{g.name}</span></div>
 			{/each}
 		</div>
-		<a class="cta top" href="/play?filter=trivia&field={data.category.slug}">{data.category.name} 문제만 바로 풀기 <span aria-hidden="true">→</span></a>
+		<a class="cta top press block" href="/play?filter=trivia&field={data.category.slug}">{data.category.name} 문제만 바로 풀기 <span aria-hidden="true">→</span></a>
 	</header>
 
 	<!-- 문제 목록만 늘어놓으면 어디서나 볼 수 있는 상식 퀴즈와 구분이 안 된다.
 	     그 분야에서 무엇을 자주 틀리는지를 먼저 짚어 둔다 — 이건 은행을 실제로 훑어보고
 	     쓴 글이라 다른 데서 옮겨올 수 없는 내용이다. -->
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">{data.category.name}, 어디서 갈리나</h2>
-		{#each data.category.deepDive.split('\n\n') as para (para)}
-			<p class="deep">{para}</p>
+		{#each data.category.deepDive.split('\n\n') as para, pi (para)}
+			<p class="deep" class:lead={pi === 0}>{para}</p>
 		{/each}
 	</section>
 
@@ -157,10 +157,10 @@
 	{/if}
 
 	<section class="sec ctas">
-		<a class="cta" href="/" use:ctaTrack={'foot'}>
-			오늘의 10문제 풀러 가기 <span aria-hidden="true">→</span>
+		<a class="cta press block" href="/" use:ctaTrack={'foot'}>
+			오늘의 10문제 풀러 가기 <span class="nudge-arrow" aria-hidden="true">→</span>
 		</a>
-		<a class="cta ghost" href="/play?filter=trivia&field={data.category.slug}">{data.category.name} 문제만 바로 풀기</a>
+		<a class="cta ghost press white block" href="/play?filter=trivia&field={data.category.slug}">{data.category.name} 문제만 바로 풀기</a>
 	</section>
 
 	<section class="sec">
@@ -168,7 +168,7 @@
 		<p class="sub">전체 {data.total}문제를 {data.others.length + 1}개 분야로 나눠 두었습니다.</p>
 		<div class="cats">
 			{#each data.others as c (c.slug)}
-				<a class="cat" href="/trivia/{c.slug}">{c.name} <b>{c.count}</b></a>
+				<a class="cat tap" href="/trivia/{c.slug}">{c.name} <b>{c.count}</b></a>
 			{/each}
 		</div>
 	</section>
@@ -201,8 +201,8 @@
 	}
 	.q {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 16px;
 	}
 	.qhead {
@@ -316,13 +316,14 @@
 		font-weight: 700;
 		color: var(--text);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
-		padding: 7px 11px;
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-1);
+		padding: 8px 13px;
 		text-decoration: none;
+		transition: box-shadow var(--dur-s) var(--ease-out);
 	}
 	.cat:hover {
-		background: var(--panel-2);
+		box-shadow: var(--shadow-2);
 	}
 	.cat b {
 		color: var(--accent-text);
@@ -336,8 +337,8 @@
 		margin: 0;
 		padding: 0;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 	}
 	.pv li {
 		padding: 11px 16px;
@@ -370,52 +371,27 @@
 		font-size: 13px;
 	}
 	/* 분야별 편집 산문 — 문제 목록보다 먼저 읽히도록 본문 리듬으로 */
-	.deep + .deep {
-		margin-top: 14px;
+	/* 「어디서 갈리나」는 .article 읽기 글 카드 하나 — 문단마다 카드로 싸던 것을 글 리듬으로 */
+	.article .sh {
+		font-size: 19px;
+		margin: 0 0 12px;
 	}
 	.deep {
-		margin-top: 10px;
-		font-size: 14px;
-		line-height: 1.85;
-		color: var(--muted);
-		word-break: keep-all;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 15px 16px;
+		font-size: 15.5px;
+		line-height: 1.8;
+	}
+	.deep.lead {
+		margin-bottom: 0;
 	}
 
 	.ctas {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 10px;
 	}
 	.cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
 		min-height: 54px;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
 		font-size: 15.5px;
-		font-weight: 800;
 		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
-	}
-	.cta.ghost {
-		background: var(--panel);
-		color: var(--text);
-		border: 1px solid var(--border-strong);
-		box-shadow: none;
-		font-weight: 700;
-	}
-	.cta.ghost:hover {
-		background: var(--panel-2);
 	}
 </style>

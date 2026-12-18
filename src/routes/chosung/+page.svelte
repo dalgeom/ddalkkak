@@ -194,35 +194,35 @@
 			{/if}
 
 			<!-- 10/20 딸깍 5단계: 쉬운 낱말부터 판을 깨며 올라가는 길 -->
-			<section class="sec">
+			<section class="sec rise" style="--i:1">
 				<h2 class="mh">단계 도전</h2>
 				<p class="mp">새싹부터 어려움까지, 한 판에 5낱말, 3개 이상 맞히면 다음 판이 열려요.</p>
-				<a class="stagego" href="/chosung/stages">단계 지도 보기 <span class="arr" aria-hidden="true">→</span></a>
+				<a class="stagego tap" href="/chosung/stages">단계 지도 보기 <span class="arr nudge-arrow once" aria-hidden="true">→</span></a>
 			</section>
 
 			<!-- 10/26 초성 퀴즈 띄우기: 수업 · 모임에서 TV에 크게 띄워 다 같이 맞히는 진행 화면 -->
-			<section class="sec">
+			<section class="sec rise" style="--i:2">
 				<h2 class="mh">화면에 띄우기</h2>
 				<p class="mp">수업이나 모임에서 TV · 프로젝터에 크게 띄워 다 같이 맞혀요. 힌트와 정답은 진행자가 눌러 넘겨요.</p>
-				<a class="stagego" href="/chosung/show" onclick={() => track('chosung_show_in_hub')}>띄우기 화면 열기 <span class="arr" aria-hidden="true">→</span></a>
+				<a class="stagego tap" href="/chosung/show" onclick={() => track('chosung_show_in_hub')}>띄우기 화면 열기 <span class="arr" aria-hidden="true">→</span></a>
 			</section>
 
 			<!-- 11/5 초성으로 단어 찾기: 초성을 넣으면 사전에서 맞는 말을 찾는 도구 -->
-			<section class="sec">
+			<section class="sec rise" style="--i:3">
 				<h2 class="mh">초성으로 단어 찾기</h2>
 				<p class="mp">초성을 넣으면 그 초성으로 된 낱말을 사전에서 찾아 줘요. 동물 · 과일과 채소 · 나라만 골라 볼 수도 있어요.</p>
-				<a class="stagego" href="/chosung/find" onclick={() => track('chosung_find_in_hub')}>단어 찾기 열기 <span class="arr" aria-hidden="true">→</span></a>
+				<a class="stagego tap" href="/chosung/find" onclick={() => track('chosung_find_in_hub')}>단어 찾기 열기 <span class="arr" aria-hidden="true">→</span></a>
 			</section>
 
-			<section class="sec" id="fields">
+			<section class="sec rise" style="--i:4" id="fields">
 				<h2 class="mh">분야 골라 풀기</h2>
 				<p class="mp">시간 제한 없이 계속 나옵니다. 푼 낱말은 한 바퀴 돌 때까지 다시 안 나와요.</p>
 				<div class="cats">
-					<button class="cat all" onclick={() => start({ type: 'free', cat: 'all' })}>
+					<button class="cat all tap" onclick={() => start({ type: 'free', cat: 'all' })}>
 						<b>전체</b><span>{total}</span>
 					</button>
 					{#each CHOSUNG_CATEGORIES as c (c.slug)}
-						<button class="cat" onclick={() => start({ type: 'free', cat: c.slug })}>
+						<button class="cat tap" onclick={() => start({ type: 'free', cat: c.slug })}>
 							<b>{c.name}</b><span>{c.words.length}</span>
 						</button>
 					{/each}
@@ -231,7 +231,7 @@
 
 
 			<!-- 검색으로 들어온 사람에게 이 놀이가 뭔지 설명한다. 놀이 흐름을 막지 않도록 아래에 둔다 -->
-			<section class="sec about">
+			<section class="sec about article rise" style="--i:5">
 				<h2 class="mh">초성 퀴즈란</h2>
 				<p class="mp long">
 					낱말의 각 글자에서 첫 자음만 남긴 것을 보고 원래 낱말을 맞히는 놀이입니다. 「떡볶이」는
@@ -249,7 +249,7 @@
 				<h3 class="kh">분야별로 모아 보기</h3>
 				<div class="links">
 					{#each CHOSUNG_CATEGORIES as c (c.slug)}
-						<a class="link" href="/chosung/{c.slug}">{c.title}</a>
+						<a class="link tap" href="/chosung/{c.slug}">{c.title}</a>
 					{/each}
 				</div>
 			</section>
@@ -263,10 +263,12 @@
 			<span class="cnt">{cur.word.length}글자</span>
 		</div>
 
-		<div class="card">
+		{#key idx}
+		<div class="card q-enter">
 			<!-- 맞히거나 정답을 보면 칸이 낱말로 바뀐다 — 끝나도 초성만 남아 있었다(11/12 점검) -->
-			<div class="tiles" class:shaking class:small={cur.word.length >= 8}>
-				{#each tileWords as w, j (j)}<span class="word">{#each [...w] as ch, i (i)}<span class="tile" class:open={status !== 'no'}>{ch}</span>{/each}</span>{/each}
+			<div class="tiles" class:shaking class:won={status === 'won'} class:small={cur.word.length >= 8}>
+				{#if status === 'won'}<span class="burst" aria-hidden="true">{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span>{/if}
+				{#each tileWords as w, j (j)}<span class="word">{#each [...w] as ch, i (i)}<span class="tile" class:open={status !== 'no'} class:pop-ok={status === 'won'}>{ch}</span>{/each}</span>{/each}
 			</div>
 
 			{#if hintOpen || status !== 'no'}
@@ -286,19 +288,19 @@
 						placeholder={cur.category === 'proverb' ? '속담 입력' : `${curCat?.name} 이름 입력`}
 						aria-label="정답 입력"
 					/>
-					<button class="btn" type="submit">확인</button>
+					<button class="btn press" type="submit">확인</button>
 				</form>
 			{/if}
 
 			{#if feedback}
-				<div class="feedback" class:ok={status === 'won'} role="alert" aria-live="assertive">{feedback}</div>
+				<div class="feedback" class:ok={status === 'won'} class:pop-ok={status === 'won'} role="alert" aria-live="assertive">{feedback}</div>
 			{/if}
 
 			{#if status === 'no'}
 				<div class="controls">
-					{#if !hintOpen}<button class="btn ghost" onclick={openHint}>힌트 보기</button>{/if}
-					<button class="btn ghost" onclick={reveal}>정답 보기</button>
-					<button class="btn ghost" onclick={toMenu}>나가기</button>
+					{#if !hintOpen}<button class="btn ghost tap" onclick={openHint}>힌트 보기</button>{/if}
+					<button class="btn ghost tap" onclick={reveal}>정답 보기</button>
+					<button class="btn ghost tap" onclick={toMenu}>나가기</button>
 				</div>
 			{:else}
 				{#if freeWins === 3 && status === 'won' && freeDone !== 5}
@@ -309,10 +311,11 @@
 				{#if freeDone === 5}
 					<DailyNext pitch="초성처럼 떠올려 맞히는 상식 2문제가 오늘의 10문제에 있어요" />
 				{/if}
-				<button class="btn wide" onclick={next}>다음 문제 →</button>
-				<button class="btn ghost wide" onclick={toFields}>분야 선택으로</button>
+				<button class="btn wide press block" onclick={next}>다음 문제 <span class="nudge-arrow once" aria-hidden="true">→</span></button>
+				<button class="btn ghost wide tap" onclick={toFields}>분야 선택으로</button>
 			{/if}
 		</div>
+		{/key}
 	{/if}
 </div>
 
@@ -321,9 +324,13 @@
 	.menu > .sec {
 		margin-top: 0;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
+		border: 0;
+		box-shadow: var(--shadow-2);
+		border-radius: var(--radius-lg);
 		padding: 18px 16px;
+	}
+	.menu > .sec.article {
+		padding: 22px 18px 24px;
 	}
 	/* 다른 놀이 칸은 다른 화면과 같은 28px — gap 14px가 더해지지 않게 */
 	.menu > :global(.other) {
@@ -336,6 +343,7 @@
 	}
 
 	.tiles {
+		position: relative;
 		display: flex;
 		justify-content: center;
 		flex-wrap: wrap;
@@ -357,7 +365,8 @@
 		justify-content: center;
 		background: var(--panel-2);
 		border: 2px solid var(--border-strong);
-		border-radius: 12px;
+		border-radius: var(--radius-sm);
+		box-shadow: 0 3px 0 var(--border-strong);
 		font-size: 30px;
 		font-weight: 800;
 		color: var(--text);
@@ -377,6 +386,10 @@
 	}
 	.tile.open {
 		border-color: var(--accent);
+		box-shadow: 0 3px 0 var(--accent);
+	}
+	.won .tile {
+		background: var(--green-tint);
 	}
 	.shaking {
 		animation: shake 0.4s;
@@ -426,9 +439,10 @@
 		gap: 6px;
 		min-height: 48px;
 		padding: 10px 14px;
-		background: var(--panel-2);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
+		background: var(--panel);
+		border: 2px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		box-shadow: 0 3px 0 var(--border-strong);
 		font-family: inherit;
 		color: var(--text);
 		cursor: pointer;
@@ -447,6 +461,8 @@
 	.cat.all {
 		grid-column: 1 / -1;
 		border-color: var(--accent);
+		background: var(--green-tint);
+		box-shadow: 0 3px 0 var(--accent);
 	}
 	.inl {
 		color: var(--accent-text);
@@ -462,8 +478,8 @@
 		font-weight: 700;
 		color: var(--text);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
+		border: 2px solid var(--border-strong);
+		border-radius: var(--radius-pill);
 		padding: 7px 11px;
 		text-decoration: none;
 	}
@@ -475,9 +491,10 @@
 		display: block;
 		margin-top: 12px;
 		padding: 13px;
-		border-radius: 14px;
-		border: 1.5px solid var(--accent);
-		background: var(--panel);
+		border-radius: var(--radius-md);
+		border: 2px solid var(--accent);
+		background: var(--green-tint);
+		box-shadow: 0 3px 0 var(--accent);
 		color: var(--accent-text);
 		font-size: 15px;
 		font-weight: 800;
@@ -505,8 +522,9 @@
 	}
 	.card {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 20px;
+		border: 0;
+		box-shadow: var(--shadow-2);
+		border-radius: var(--radius-xl);
 		padding: 20px 16px;
 		display: flex;
 		flex-direction: column;
@@ -516,8 +534,8 @@
 		margin: 0;
 		padding: 10px 13px;
 		background: var(--panel-2);
-		border-left: 3px solid var(--accent);
-		border-radius: 0 12px 12px 0;
+		border-radius: var(--radius-sm);
+		box-shadow: inset 3px 0 0 var(--accent);
 		font-size: 14px;
 		line-height: 1.7;
 		word-break: keep-all;
@@ -548,6 +566,7 @@
 	.ans input:focus {
 		outline: none;
 		border-color: var(--accent);
+		box-shadow: 0 0 0 4px var(--green-tint);
 	}
 	.feedback {
 		text-align: center;
@@ -566,23 +585,20 @@
 	}
 	.btn {
 		min-height: 50px;
-		padding: 0 16px;
-		border: none;
-		border-radius: 12px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 15px;
+		font-size: 16px;
 		font-weight: 800;
 		font-family: inherit;
 		cursor: pointer;
 		white-space: nowrap;
 	}
 	.btn.ghost {
+		padding: 0 8px;
 		background: var(--panel);
 		color: var(--text);
-		border: 1px solid var(--border-strong);
+		border: 2px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		font-size: 15px;
 		font-weight: 700;
-		padding: 0 8px;
 	}
 	.btn.wide {
 		width: 100%;

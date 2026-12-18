@@ -32,8 +32,9 @@
 	{#each options as o, i (i)}
 		<button
 			type="button"
-			class="pick"
+			class="pick tap"
 			class:on={picked.has(i + 1)}
+			class:pop-ok={picked.has(i + 1)}
 			aria-pressed={picked.has(i + 1)}
 			{disabled}
 			onclick={() => toggle(i + 1)}
@@ -57,8 +58,12 @@
 		min-height: 44px;
 		padding: 8px 12px;
 		background: var(--panel);
-		border: 1.5px solid var(--border-strong);
-		border-radius: 12px;
+		border: 2px solid var(--border);
+		border-radius: var(--radius-md);
+		box-shadow: 0 3px 0 var(--border);
+		transition:
+			background var(--dur-s) var(--ease-out-soft),
+			border-color var(--dur-s) var(--ease-out-soft);
 		color: var(--text);
 		font: inherit;
 		font-size: 15px;
@@ -68,9 +73,10 @@
 		cursor: pointer;
 	}
 	.pick.on {
-		background: var(--correct-bg);
+		background: var(--green-tint);
 		border-color: var(--accent);
-		color: var(--accent-text);
+		box-shadow: 0 3px 0 var(--accent);
+		color: var(--green-tint-ink);
 	}
 	.pick:disabled {
 		cursor: default;

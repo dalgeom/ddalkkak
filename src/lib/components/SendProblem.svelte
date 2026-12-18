@@ -63,7 +63,7 @@
 </script>
 
 <div class="send">
-	<button class="send-btn" onclick={send} use:ctaTrack={'send'}>
+	<button class="send-btn tap" onclick={send} use:ctaTrack={'send'}>
 		<span aria-hidden="true">🤔</span> 친구는 풀까요? 이 문제 보내기
 	</button>
 	{#if note}<p class="send-note" role="status">{note}</p>{/if}
@@ -77,10 +77,11 @@
 		width: 100%;
 		min-height: 46px;
 		padding: 10px 14px;
-		border-radius: 12px;
-		border: 1.5px dashed var(--accent);
-		background: var(--correct-bg);
-		color: var(--accent-text);
+		border-radius: var(--radius-md);
+		border: 0;
+		background: var(--green-tint);
+		box-shadow: var(--shadow-1);
+		color: var(--green-tint-ink);
 		font-family: inherit;
 		font-size: 14.5px;
 		font-weight: 800;

@@ -25,7 +25,7 @@
 	);
 </script>
 
-<article class="pv">
+<article class="pv rise-soft">
 	<div class="pv-chip">{problem.chip}</div>
 	<div class="pv-q">
 		{#each problem.blocks as b, i (i)}
@@ -55,7 +55,7 @@
 
 	<!-- details로 두면 해설이 항상 DOM에 있어 검색엔진이 읽는다(고유 콘텐츠). 사용자에겐 접힌 상태. -->
 	<details class="pv-details" bind:open={revealed}>
-		<summary class="pv-reveal">정답 보기</summary>
+		<summary class="pv-reveal press white sm">정답 보기</summary>
 		<div class="pv-answer">
 			<div class="pv-answer-head"><Icon name="correct" size={15} /><span>정답</span></div>
 			<div class="pv-answer-val">{answerText}</div>
@@ -67,8 +67,9 @@
 <style>
 	.pv {
 		background: var(--panel);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 22px;
 		display: flex;
 		flex-direction: column;
@@ -80,7 +81,7 @@
 		font-weight: var(--fw-emphasis);
 		color: var(--accent-text);
 		background: var(--accent-soft);
-		border-radius: 7px;
+		border-radius: var(--radius-pill);
 		padding: 4px 11px;
 	}
 	.pv-q {
@@ -111,38 +112,38 @@
 	}
 	.pv-choices li {
 		padding: 12px 15px;
-		border: 1.5px solid var(--border);
-		border-radius: 12px;
-		background: var(--panel-2);
+		border: 2px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--panel);
 		font-size: var(--fs-sm);
 		font-weight: var(--fw-label);
+		transition:
+			background var(--dur-m) var(--ease-out-soft),
+			border-color var(--dur-m) var(--ease-out-soft);
 	}
 	.pv-choices li.answer {
 		border-color: var(--accent-text);
-		background: var(--accent-soft);
-		color: #1f6b41;
+		background: var(--green-tint);
+		color: var(--green-tint-ink);
+		animation: pv-pop var(--dur-m) var(--ease-pop);
+	}
+	@keyframes pv-pop {
+		from {
+			transform: scale(0.96);
+		}
+		to {
+			transform: none;
+		}
 	}
 	.pv-details {
 		align-self: stretch;
 	}
 	/* summary 기본 삼각형 마커 제거 */
+	/* 버튼 모양은 전역 .press.white가 맡는다 */
 	.pv-reveal {
 		list-style: none;
-		display: inline-block;
-		align-self: flex-start;
-		font-family: inherit;
 		font-size: var(--fs-xs);
-		font-weight: var(--fw-emphasis);
-		color: var(--muted);
-		background: var(--panel-2);
-		border: 1.5px solid var(--border-strong);
-		border-bottom-width: 3px;
-		border-radius: 12px;
-		padding: 10px 18px;
-		cursor: pointer;
-		transition:
-			color var(--dur-tap) var(--ease-out),
-			border-color var(--dur-tap) var(--ease-out);
+		padding: 10px 20px;
 	}
 	.pv-reveal::-webkit-details-marker {
 		display: none;
@@ -151,19 +152,13 @@
 	.pv-details[open] > .pv-reveal {
 		display: none;
 	}
-	.pv-reveal:hover {
-		color: var(--text);
-		border-color: var(--accent-text);
-	}
-	.pv-reveal:active {
-		border-bottom-width: 1px;
-	}
 	.pv-answer {
-		background: var(--accent-soft);
-		border: 1px solid #cfe6d8;
-		border-radius: 12px;
+		background: var(--green-tint);
+		border: 0;
+		border-left: 4px solid var(--accent-text);
+		border-radius: var(--radius-md);
 		padding: 15px;
-		animation: pv-fade var(--dur-move) var(--ease-out);
+		animation: pv-fade var(--dur-move) var(--ease-out-soft);
 	}
 	.pv-answer-head {
 		display: flex;
@@ -171,7 +166,7 @@
 		gap: 6px;
 		font-size: var(--fs-2xs);
 		font-weight: var(--fw-emphasis);
-		color: #1f6b41;
+		color: var(--green-tint-ink);
 		margin-bottom: 8px;
 	}
 	.pv-answer-val {

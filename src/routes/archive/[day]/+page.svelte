@@ -113,7 +113,7 @@
 
 <div class="mid-ad"><AdSlot label="지난 문제" /></div>
 
-<a class="today-cta" href="/">
+<a class="today-cta press" href="/">
 	<span><Icon name="arrow" size={15} /> 오늘의 10문제 풀러 가기</span>
 </a>
 
@@ -124,20 +124,8 @@
 	.mid-ad {
 		margin: 0;
 	}
+	/* 모양은 전역 .press가 맡는다 */
 	.today-cta {
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		padding: 13px 20px;
-		border-radius: 14px;
-		background: var(--accent-soft);
-		border: 1px solid #cfe6d8;
-		text-decoration: none;
 		font-size: var(--fs-sm);
-		font-weight: var(--fw-emphasis);
-		color: #1f6b41;
-	}
-	.today-cta:hover {
-		border-color: var(--accent-text);
 	}
 </style>

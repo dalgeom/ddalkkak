@@ -120,6 +120,8 @@
 		/>
 	{:else}
 		<section class="q">
+			{#key idx}
+			<div class="q-enter">
 			<p class="ask">이 전개도를 접어 주사위를 만들면, 어떤 모양이 될까요?</p>
 			<div class="netbox">
 				<CubeNetFigure rows={p.net.rows} cells={p.net.cells} faceOf={p.net.faceOf} />
@@ -128,21 +130,26 @@
 			<div class="opts">
 				{#each p.options as opt, i (i)}
 					<button
-						class="opt"
+						class="opt tap"
 						class:right={answered && i === p.answer}
 						class:wrong={answered && picked === i && i !== p.answer}
 						class:dim={answered && i !== p.answer && picked !== i}
+						class:pop-ok={answered && i === p.answer && picked === i}
+						class:shake={answered && picked === i && i !== p.answer}
 						onclick={() => pick(i)}
 						disabled={answered}
 					>
 						<span class="tag">{['A', 'B', 'C', 'D'][i]}</span>
 						<CubeDie view={opt} size={88} />
+						{#if answered && i === p.answer && picked === i}
+							<span class="burst" aria-hidden="true">{#each Array(8) as _, j (j)}<i style="--i:{j}"></i>{/each}</span>
+						{/if}
 					</button>
 				{/each}
 			</div>
 
 			{#if answered}
-				<div class="sol" class:ok={correct}>
+				<div class="sol rise" class:ok={correct}>
 					<p class="verdict">
 						{correct ? '딸깍! 맞았어요' : `아니에요 — 정답은 ${['A', 'B', 'C', 'D'][p.answer]}`}
 					</p>
@@ -159,9 +166,9 @@
 					</p>
 				</div>
 
-				<div class="foldbox">
+				<div class="foldbox rise" style="--i:1">
 					<button
-						class="foldbtn"
+						class="foldbtn press white block sm"
 						onclick={() => {
 							smooth = true;
 							fold = fold > 0.5 ? 0 : 1;
@@ -183,17 +190,19 @@
 					<p class="hintline">그림을 끌면 돌려볼 수 있어요.</p>
 				</div>
 
-				<button class="cta" onclick={next}>다음 문제 <span aria-hidden="true">→</span></button>
+				<button class="cta press block rise" style="--i:2" onclick={next}>다음 문제 <span class="nudge-arrow" aria-hidden="true">→</span></button>
 				<!-- 연습을 시작하면 위 타일이 사라져 단계 도전으로 갈 길이 없었다(11/12 점검) -->
 				<p class="stagego"><a class="glink" href="/cubenet/stages">쉬운 것부터 한 판씩 — 단계 도전 →</a></p>
 			{/if}
+			</div>
+			{/key}
 		</section>
 	{/if}
 
 	<div class="adwrap"><AdSlot label="전개도 연습" /></div>
 
 
-	<section class="sec">
+	<section class="sec article">
 		<h2>전개도 문제란</h2>
 		<p>
 			정육면체를 펼쳐 놓은 그림이 전개도입니다. 이걸 다시 접었을 때 어떤 주사위가 되는지 맞히는 게
@@ -214,7 +223,7 @@
 
 	<PlayRecord group="cube" />
 
-	<section class="sec">
+	<section class="sec article">
 		<h2>빨리 푸는 요령</h2>
 		<p class="sub">전개도만 보고 마주 보는 면을 알아내면 보기 절반이 그냥 걸러집니다.</p>
 		<ul class="rules">
@@ -255,17 +264,18 @@
 	.netbox {
 		display: flex;
 		justify-content: center;
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 16px;
-		padding: 18px 12px;
+		background: var(--panel);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 20px 12px;
 	}
 	.opts {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 10px;
-		margin-top: 12px;
+		gap: 12px;
+		margin-top: 14px;
 	}
+	/* 보기 — 선 상자 대신 그림자 카드. 테두리는 투명으로 두고 정답 · 오답 때만 색이 선다 */
 	.opt {
 		position: relative;
 		display: flex;
@@ -274,10 +284,16 @@
 		min-height: 132px;
 		padding: 16px 8px 10px;
 		background: var(--panel);
-		border: 2px solid var(--border-strong);
-		border-radius: 16px;
+		border: 2px solid transparent;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		cursor: pointer;
 		font-family: inherit;
+		transition:
+			transform 160ms var(--ease-out),
+			opacity 200ms,
+			border-color 150ms,
+			background-color 150ms;
 	}
 	.opt:disabled {
 		cursor: default;
@@ -291,8 +307,9 @@
 		color: var(--muted-2);
 	}
 	.opt.right {
-		border-color: var(--accent-text);
-		background: var(--correct-bg, var(--panel-2));
+		border-color: var(--accent);
+		background: var(--green-tint, var(--correct-bg, var(--panel-2)));
+		box-shadow: 0 0 0 3px rgba(47, 143, 91, 0.16);
 	}
 	.opt.right .tag {
 		color: var(--accent-text);
@@ -307,20 +324,27 @@
 		opacity: 0.45;
 	}
 
+	/* 판정 — 왼쪽 띠는 안쪽 그림자, 맞으면 연두 면 */
 	.sol {
-		margin-top: 12px;
-		padding: 14px 16px;
-		background: var(--panel-2);
-		border-left: 3px solid var(--accent-2);
-		border-radius: 0 12px 12px 0;
+		margin-top: 14px;
+		padding: 16px 16px 16px 18px;
+		background: var(--panel);
+		border-radius: var(--radius-md);
+		box-shadow:
+			inset 4px 0 0 var(--accent-2),
+			var(--shadow-1);
 	}
 	.sol.ok {
-		border-left-color: var(--accent-text);
+		background: var(--green-tint, var(--panel));
+		box-shadow:
+			inset 4px 0 0 var(--accent),
+			var(--shadow-1);
 	}
 	.verdict {
 		margin: 0;
-		font-size: 15px;
-		font-weight: 800;
+		font-size: 16px;
+		font-weight: 900;
+		color: var(--ink-strong);
 		word-break: keep-all;
 	}
 	.opp {
@@ -346,25 +370,17 @@
 	}
 
 	.foldbox {
-		margin-top: 12px;
+		margin-top: 14px;
 	}
+	/* 접기 버튼 — 모양 · 눌림은 전역 .press.white */
 	.foldbtn {
-		width: 100%;
-		padding: 12px;
-		background: var(--panel-2);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
-		font-family: inherit;
-		font-size: 13.5px;
-		font-weight: 700;
-		color: var(--text);
-		cursor: pointer;
+		font-size: 14.5px;
 	}
 	.stage {
-		margin-top: 8px;
+		margin-top: 12px;
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
+		box-shadow: inset 0 1px 3px hsl(var(--shadow-color) / 0.12);
 		touch-action: none;
 		cursor: grab;
 		user-select: none;
@@ -383,38 +399,44 @@
 		margin-top: 24px;
 	}
 
+	/* 읽기 글 면(.article) — 그림자 카드 안에서 16px 본문 */
 	.sec h2 {
-		font-size: 17px;
+		font-size: 19px;
 		font-weight: 800;
-		margin: 0 0 8px;
+		margin: 0 0 12px;
 		word-break: keep-all;
 	}
 	.sec p {
-		margin: 0 0 10px;
-		font-size: 14px;
-		line-height: 1.8;
-		color: var(--muted);
+		margin: 0 0 1.1em;
+		font-size: 16px;
+		line-height: 1.75;
+		color: var(--text);
 		word-break: keep-all;
 	}
 	.sec p b {
-		color: var(--text);
+		color: var(--ink-strong);
 	}
 	.sub {
-		font-size: 13px !important;
+		font-size: 14px !important;
+		color: var(--muted) !important;
 	}
 	.rules {
 		list-style: none;
-		margin: 0 0 12px;
+		margin: 0 0 14px;
 		padding: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
 	}
+	/* 카드 안 카드가 되지 않게 그림자 없이 옅은 면만 */
 	.rules li {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 13px 15px;
+		margin: 0;
+		background: var(--panel-2);
+		border-radius: var(--radius-sm);
+		padding: 14px 16px;
+	}
+	.rules li::before {
+		display: none;
 	}
 	.rules b {
 		display: block;
@@ -445,27 +467,9 @@
 		text-align: center;
 	}
 
+	/* 다음 문제 — 모양 · 눌림은 전역 .press(.block) */
 	.cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
-		width: 100%;
 		min-height: 54px;
-		margin-top: 14px;
-		border: none;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-family: inherit;
-		font-size: 15.5px;
-		font-weight: 800;
-		text-decoration: none;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
+		margin-top: 18px;
 	}
 </style>

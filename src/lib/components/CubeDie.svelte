@@ -55,5 +55,10 @@
 		display: block;
 		max-width: 100%;
 		height: auto;
+		/* 종이처럼 살짝 뜬 그림 — 그림자는 검정 대신 --shadow-color */
+		filter: drop-shadow(0 2px 3px hsl(var(--shadow-color) / 0.14));
+	}
+	polygon {
+		stroke-linejoin: round;
 	}
 </style>

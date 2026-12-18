@@ -30,20 +30,21 @@
 </script>
 
 <div class="qtext">이 전개도를 접어 주사위를 만들면, 어떤 모양이 될까요?</div>
-<div class="netbox">
+<div class="netbox rise-soft">
 	<CubeNetFigure rows={problem.net.rows} cells={problem.net.cells} faceOf={problem.net.faceOf} />
 </div>
 <div class="opts">
 	{#each problem.options as opt, i (i)}
-		<button class="opt" class:ok={judged && i === problem.answer} class:bad={picked === i && i !== problem.answer} disabled={judged} onclick={() => choose(i)}>
+		<button class="opt tap" class:ok={judged && i === problem.answer} class:bad={picked === i && i !== problem.answer} class:pop-ok={judged && i === problem.answer && picked === i} class:shake={picked === i && i !== problem.answer} disabled={judged} onclick={() => choose(i)}>
 			<span class="b">{['A', 'B', 'C', 'D'][i]}</span>
 			<CubeDie view={opt} size={84} />
+			{#if judged && i === problem.answer && picked === i}<span class="burst" aria-hidden="true">{#each Array(8) as _, j (j)}<i style="--i:{j}"></i>{/each}</span>{/if}
 		</button>
 	{/each}
 </div>
-{#if msg}<p class="msg" class:okm={judged && picked === problem.answer}>{msg}</p>{/if}
+{#if msg}{#key wrong}<p class="msg" class:okm={judged && picked === problem.answer} class:pop-ok={judged && picked === problem.answer}>{msg}</p>{/key}{/if}
 {#if judged}
-	<p class="explain">
+	<p class="explain rise" style="--i:1">
 		<b>해설</b> 마주 보는 면은
 		{#each problem.opposites as [a, b], k (k)}{FACES[a].name} ↔ {FACES[b].name}{k < problem.opposites.length - 1 ? ', ' : ''}{/each}
 		세 쌍이에요. 마주 본 두 면은 한 화면에 같이 보이지 않아요.
@@ -62,24 +63,37 @@
 		word-break: keep-all;
 	}
 	.netbox {
-		margin: 12px 0;
+		margin: 14px 0;
 		display: flex;
 		justify-content: center;
+		padding: 16px 12px;
+		background: var(--panel-2);
+		border-radius: var(--radius-lg);
 	}
 	.opts {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 8px;
+		gap: 10px;
 	}
 	.opt {
 		position: relative;
 		display: flex;
 		justify-content: center;
 		padding: 12px 6px;
-		border-radius: 14px;
-		border: 1.5px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		border: 2px solid transparent;
 		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		cursor: pointer;
+		transition:
+			transform 160ms var(--ease-out),
+			background var(--dur-move) ease,
+			border-color var(--dur-move) ease,
+			box-shadow var(--dur-move) ease;
+	}
+	.opt:focus-visible {
+		outline: none;
+		border-color: var(--accent);
 	}
 	.opt:disabled {
 		cursor: default;
@@ -87,37 +101,54 @@
 	.opt.ok {
 		border-color: var(--accent);
 		background: var(--correct-bg);
+		box-shadow: 0 0 0 4px rgba(47, 143, 91, 0.14);
 	}
 	.opt.bad {
 		border-color: var(--danger);
 		background: var(--danger-bg);
+		box-shadow: none;
 	}
 	.b {
 		position: absolute;
-		top: 6px;
-		left: 8px;
+		top: 7px;
+		left: 9px;
+		min-width: 22px;
+		min-height: 22px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: var(--radius-pill);
+		background: var(--panel-2);
 		font-size: 12px;
 		font-weight: 800;
 		color: var(--muted);
 	}
+	.opt.ok .b {
+		background: var(--btn-face);
+		color: #fff;
+	}
 	.msg {
-		margin-top: 12px;
-		font-size: 15px;
-		font-weight: 800;
+		margin-top: 14px;
+		font-size: 16px;
+		font-weight: 900;
 		color: var(--danger);
 	}
 	.msg.okm {
 		color: var(--accent-text);
 	}
 	.explain {
-		margin-top: 8px;
-		font-size: 14px;
+		margin-top: 10px;
+		padding: 16px 16px 18px;
+		background: var(--panel);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
+		font-size: 15.5px;
 		line-height: 1.7;
-		color: var(--muted);
+		color: var(--text);
 		word-break: keep-all;
 	}
 	.explain b {
-		color: var(--text);
+		color: var(--ink-strong);
 		margin-right: 6px;
 	}
 	.why {

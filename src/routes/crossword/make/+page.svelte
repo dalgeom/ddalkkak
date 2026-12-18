@@ -156,7 +156,7 @@
 		</p>
 	</header>
 
-	<section class="box" aria-label="퍼즐 만들기">
+	<section class="box play-card" aria-label="퍼즐 만들기">
 		<label class="lbl" for="words">낱말 (한 줄에 하나 · 열쇠는 「낱말: 열쇠」)</label>
 		<textarea
 			id="words"
@@ -171,12 +171,12 @@
 		></textarea>
 		<p class="hint">한글 2~8글자 낱말을 {MAX_WORDS}개까지 넣을 수 있어요. 열쇠를 비워 두면 사전 뜻풀이를 초안으로 넣어 드려요.</p>
 		{#if err}<p class="err" role="alert">{err}</p>{/if}
-		<button type="button" class="go" disabled={!text.trim() || busy} onclick={run}>{busy ? '짜는 중…' : '퍼즐 만들기'}</button>
+		<button type="button" class="go press block" disabled={!text.trim() || busy} onclick={run}>{busy ? '짜는 중…' : '퍼즐 만들기'}</button>
 		<div class="exs">
 			<span>예시</span>
 			<button
 				type="button"
-				class="exq"
+				class="exq tap"
 				onclick={() => {
 					text = EXAMPLE;
 					err = '';
@@ -187,7 +187,7 @@
 	</section>
 
 	{#if layout}
-		<section class="sec res" bind:this={resEl} aria-live="polite">
+		<section class="sec res play-card rise-soft" bind:this={resEl} aria-live="polite">
 			<h2 class="sh">낱말 {layout.words.length}개 · 엇갈린 칸 {layout.crosses}개</h2>
 			<p class="sub">
 				{layout.rows}줄 {layout.cols}칸 판이에요. 엇갈린 칸이 적으면 「다시 짜기」로 다른 배치를 볼 수 있어요. 같은 글자가 없는
@@ -208,10 +208,10 @@
 			</div>
 
 			<div class="row2">
-				<button type="button" class="sm" class:on={showAns} onclick={() => (showAns = !showAns)}
+				<button type="button" class="sm tap" class:on={showAns} onclick={() => (showAns = !showAns)}
 					>{showAns ? '답 가리기' : '답 보기'}</button
 				>
-				<button type="button" class="sm" onclick={again}>다시 짜기</button>
+				<button type="button" class="sm tap" onclick={again}>다시 짜기</button>
 			</div>
 
 			{#each [{ name: '가로 열쇠', list: across }, { name: '세로 열쇠', list: down }] as g (g.name)}
@@ -240,11 +240,11 @@
 
 		<div class="dock">
 			<span class="dn">낱말 {layout.words.length}개 퍼즐</span>
-			<button type="button" class="db" onclick={print}>인쇄</button>
+			<button type="button" class="db press sm" onclick={print}>인쇄</button>
 		</div>
 	{/if}
 
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">이렇게 짜요</h2>
 		<p class="mp">
 			긴 낱말부터 판에 놓아요. 다음 낱말은 이미 놓인 낱말과 같은 글자가 있는 자리를 찾아 수직으로 엇갈리게 놓고, 다른 낱말과
@@ -327,10 +327,7 @@
 <style>
 	.box {
 		margin-top: 18px;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px;
+		padding: 18px 16px;
 		display: flex;
 		flex-direction: column;
 	}
@@ -379,24 +376,8 @@
 		word-break: keep-all;
 	}
 	.go {
-		font: inherit;
 		min-height: 54px;
-		border: 0;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
 		font-size: 16px;
-		font-weight: 800;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.go:active:not(:disabled) {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
-	}
-	.go:disabled {
-		opacity: 0.45;
-		cursor: default;
 	}
 	.exs {
 		display: flex;
@@ -414,10 +395,11 @@
 		font-weight: 800;
 		min-height: 36px;
 		padding: 0 12px;
-		border-radius: 999px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel-2);
+		border-radius: var(--radius-pill, 999px);
+		border: 1.5px solid var(--border-strong);
+		background: var(--panel);
 		color: var(--text);
+		box-shadow: var(--shadow-1);
 		cursor: pointer;
 		white-space: nowrap;
 	}
@@ -426,6 +408,7 @@
 	}
 	.res {
 		scroll-margin-top: 70px;
+		padding: 18px 14px;
 	}
 	.sh {
 		font-size: 17px;
@@ -452,9 +435,9 @@
 	.cell {
 		position: relative;
 		aspect-ratio: 1;
-		background: var(--panel);
-		border: 1.5px solid var(--border-strong);
-		border-radius: 4px;
+		background: #fff;
+		border: 2px solid var(--border-strong);
+		border-radius: var(--radius-xs, 4px);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -486,18 +469,23 @@
 	.sm {
 		font: inherit;
 		min-height: 44px;
-		border-radius: 10px;
-		border: 1px solid var(--border);
-		background: var(--panel-2);
+		border-radius: var(--radius-md, 12px);
+		border: 1.5px solid var(--border-strong);
+		background: var(--panel);
 		color: var(--text);
 		font-size: 14px;
 		font-weight: 800;
 		cursor: pointer;
+		box-shadow: 0 3px 0 var(--border-strong);
+		transition:
+			background var(--dur-s, 0.16s) var(--ease-out),
+			color var(--dur-s, 0.16s) var(--ease-out);
 	}
 	.sm.on {
-		background: var(--accent);
-		border-color: var(--accent);
+		background: var(--btn-face);
+		border-color: var(--btn-face);
 		color: #fff;
+		box-shadow: 0 3px 0 var(--accent-press);
 	}
 	.ch {
 		font-size: 15px;
@@ -529,10 +517,11 @@
 		font-size: 15px;
 		color: var(--text);
 		background: var(--bg);
-		border: 1px solid var(--border-strong);
-		border-radius: 10px;
+		border: 2px solid var(--border-strong);
+		border-radius: var(--radius-md, 12px);
 		padding: 10px 12px;
 		min-height: 44px;
+		transition: border-color var(--dur-s, 0.16s) var(--ease-out);
 	}
 	.ci:focus {
 		outline: none;
@@ -559,9 +548,8 @@
 		margin-top: 14px;
 		padding: 8px 8px 8px 14px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+		border-radius: var(--radius-lg, 16px);
+		box-shadow: var(--shadow-3);
 	}
 	.dn {
 		flex: 1;
@@ -571,21 +559,18 @@
 		word-break: keep-all;
 	}
 	.db {
-		font: inherit;
-		min-height: 44px;
-		padding: 0 16px;
-		border-radius: 10px;
-		border: 0;
-		background: var(--accent);
-		color: #fff;
-		font-size: 14px;
-		font-weight: 800;
-		cursor: pointer;
 		white-space: nowrap;
+	}
+	.article .sh {
+		font-size: 19px;
+		margin: 0 0 12px;
+	}
+	.article .sh ~ .sh {
+		margin-top: 26px;
 	}
 	.mp {
 		margin: 0 2px 12px;
-		font-size: 14px;
+		font-size: 15.5px;
 		line-height: 1.8;
 		word-break: keep-all;
 	}
@@ -596,7 +581,7 @@
 	.steps {
 		margin: 0 0 12px;
 		padding-left: 22px;
-		font-size: 14px;
+		font-size: 15.5px;
 		line-height: 1.8;
 		word-break: keep-all;
 	}

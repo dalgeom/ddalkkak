@@ -156,9 +156,9 @@
 			<h2 class="sh">{g.title}</h2>
 			<p class="gd">{g.desc}</p>
 			<ul class="tl">
-				{#each g.tools as t (t.href)}
-					<li>
-						<a href={t.href} onclick={() => track('tools_go', { to: t.href })}>
+				{#each g.tools as t, i (t.href)}
+					<li class="rise" style="--i:{i}">
+						<a class="tap" href={t.href} onclick={() => track('tools_go', { to: t.href })}>
 							<b>{t.name} <span aria-hidden="true">→</span></b>
 							<span class="ln">{t.line}</span>
 							<span class="who">{t.who}</span>
@@ -171,15 +171,17 @@
 
 	<section class="grp">
 		<h2 class="sh">문제는 어디서 오나요</h2>
-		<p class="deep">
+		<div class="article deep">
+		<p>
 			도구에 나오는 초성 낱말 · 상식 문제는 매일 10문제와 같은 은행에서 나와요. 하나씩 검수하고, 사실은 출처로 확인하고,
 			공개 하루 전에 직접 풀어 보며 고쳐요(<a href="/news/fixes">다듬은 기록</a>). 성냥개비 문제는 맞는 식에서 기계로 만들지만, 답이
 			여러 개인 문제는 걸러 내 「답이 하나뿐인」 것만 내놓아요. 끝말잇기 단어는 국립국어원 사전의 명사에서 골랐어요.
 		</p>
-		<p class="deep">
+		<p>
 			쓰다가 불편한 점이 있거나 있었으면 하는 도구가 떠오르면 위쪽 「의견」으로 알려 주세요.
 			딸깍이 어떤 곳인지는 <a href="/about">소개</a>에 적어 두었어요.
 		</p>
+		</div>
 	</section>
 
 	<OtherGames />
@@ -190,14 +192,15 @@
 		margin: 22px 0 26px;
 	}
 	.sh {
-		font-size: 18px;
+		font-size: 20px;
 		font-weight: 800;
-		margin: 0 0 4px 2px;
+		color: var(--ink-strong);
+		margin: 0 0 6px 2px;
 		word-break: keep-all;
 	}
 	.gd {
-		margin: 0 2px 10px;
-		font-size: 13.5px;
+		margin: 0 2px 14px;
+		font-size: 14.5px;
 		line-height: 1.7;
 		color: var(--muted);
 		word-break: keep-all;
@@ -207,45 +210,45 @@
 		margin: 0;
 		padding: 0;
 		display: grid;
-		gap: 8px;
+		gap: 12px;
 	}
 	.tl a {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
-		padding: 14px 16px;
+		gap: 6px;
+		padding: 18px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		color: var(--text);
 		text-decoration: none;
 	}
-	.tl a:hover {
-		border-color: var(--accent);
+	@media (hover: hover) {
+		.tl a:hover {
+			box-shadow: var(--shadow-3);
+		}
 	}
 	.tl b {
-		font-size: 16px;
+		font-size: 17px;
 		font-weight: 800;
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.ln {
-		font-size: 14px;
+		font-size: 15px;
 		line-height: 1.7;
 		word-break: keep-all;
 	}
 	.who {
+		align-self: flex-start;
+		margin-top: 2px;
 		font-size: 12.5px;
-		color: var(--muted);
+		font-weight: 700;
+		color: var(--green-tint-ink);
+		background: var(--green-tint);
+		border-radius: var(--radius-pill);
+		padding: 3px 10px;
 	}
 	.deep {
-		margin-top: 10px;
-		font-size: 14px;
-		line-height: 1.85;
-		color: var(--muted);
-		word-break: keep-all;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 15px 16px;
+		margin-top: 12px;
 	}
 </style>

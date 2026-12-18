@@ -21,7 +21,7 @@
 	<link rel="canonical" href="https://ddalkkak.app/cubenet/stages" />
 </svelte:head>
 
-<header class="head">
+<header class="head rise-soft">
 	<span class="kicker">전개도 퍼즐</span>
 	<h1>단계 도전</h1>
 	<p class="lead">
@@ -42,15 +42,17 @@
 		display: inline-block;
 		font-size: 12px;
 		font-weight: 800;
-		color: var(--accent-text);
-		background: var(--correct-bg);
-		border-radius: 7px;
-		padding: 3px 9px;
+		color: var(--green-tint-ink);
+		background: var(--green-tint);
+		border-radius: var(--radius-pill);
+		padding: 4px 10px;
 	}
 	h1 {
 		margin-top: 10px;
-		font-size: 26px;
+		font-size: 28px;
 		font-weight: 900;
+		letter-spacing: -0.02em;
+		color: var(--ink-strong);
 	}
 	.lead {
 		margin-top: 8px;

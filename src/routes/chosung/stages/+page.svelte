@@ -21,7 +21,7 @@
 	<link rel="canonical" href="https://ddalkkak.app/chosung/stages" />
 </svelte:head>
 
-<header class="head">
+<header class="head rise" style="--i:0">
 	<span class="kicker">초성 퀴즈</span>
 	<h1>단계 도전</h1>
 	<p class="lead">
@@ -32,7 +32,7 @@
 
 <StageMap stages={data.stages} {progress} hrefOf={(no) => `/chosung/stages/${no}`} storageKey={CHOSUNG_STAGE_KEY} event="chstage" />
 
-<section class="about">
+<section class="about article rise" style="--i:1">
 	<h2>단계는 이렇게 나눴어요</h2>
 	<ul>
 		<li><b>새싹</b> 누구나 바로 떠올리는 낱말이에요.</li>

@@ -11,11 +11,11 @@
 <section class="sec">
 	<h2 class="mt">{title}</h2>
 	<div class="modes">
-		{#each modes as m (m.name)}
+		{#each modes as m, i (m.name)}
 			{#if m.href}
-				<a class="mode" class:main={m.main} href={m.href}><b>{m.name}</b><span>{m.sub}</span></a>
+				<a class="mode rise" class:main={m.main} style="--i:{Math.min(i, 7)}" href={m.href}><b>{m.name}</b><span>{m.sub}</span></a>
 			{:else}
-				<button class="mode" class:main={m.main} onclick={m.onclick}><b>{m.name}</b><span>{m.sub}</span></button>
+				<button class="mode rise" class:main={m.main} style="--i:{Math.min(i, 7)}" onclick={m.onclick}><b>{m.name}</b><span>{m.sub}</span></button>
 			{/if}
 		{/each}
 	</div>
@@ -23,7 +23,9 @@
 
 <style>
 	.mt {
-		font-size: 17px;
-		font-weight: 800;
+		font-size: 18px;
+		font-weight: 900;
+		letter-spacing: -0.01em;
+		color: var(--ink-strong);
 	}
 </style>

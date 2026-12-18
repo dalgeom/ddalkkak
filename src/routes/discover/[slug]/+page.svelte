@@ -31,7 +31,7 @@
 		</nav>
 		<h1>{data.field.title}<br /><b>{data.count}개</b></h1>
 		<p class="lead">{data.field.intro}</p>
-		<a class="cta top" href="/play?filter=puzzle">발견형 바로 풀기 <span aria-hidden="true">→</span></a>
+		<a class="cta top press block" href="/play?filter=puzzle">발견형 바로 풀기 <span class="nudge-arrow" aria-hidden="true">→</span></a>
 	</header>
 
 	<!-- 검색으로 이 분야 페이지에 떨어진 사람은 찾던 유형만 읽고 나간다. 데일리로 가는 길이
@@ -41,7 +41,7 @@
 	<!-- 문제 목록만 늘어놓으면 어디서나 볼 수 있는 규칙 찾기 문제와 구분이 안 된다.
 	     그 분야에서 어디가 막히는지를 먼저 짚어 둔다 — 은행을 실제로 훑어보고 쓴 글이라
 	     다른 데서 옮겨올 수 없는 내용이다. -->
-	<section class="sec">
+	<section class="sec article deepbox">
 		<h2 class="sh">{data.field.name}, 어디서 갈리나</h2>
 		{#each data.field.deepDive.split('\n\n') as para (para)}
 			<p class="deep">{para}</p>
@@ -56,8 +56,8 @@
 			같은 분야 안에서도 묻는 방식이 다릅니다. 아래 {data.chips.length}가지가 이 페이지에 섞여 있습니다.
 		</p>
 		<div class="chips">
-			{#each data.chips as c (c.chip)}
-				<span class="chipcount">{c.chip} <b>{c.count}</b></span>
+			{#each data.chips as c, ci (c.chip)}
+				<span class="chipcount rise" style="--i:{Math.min(ci, 7)}">{c.chip} <b>{c.count}</b></span>
 			{/each}
 		</div>
 	</section>
@@ -71,7 +71,7 @@
 		<Fold height={1400} label="{data.items.length}문제 모두 보기">
 		<ol class="list">
 			{#each data.items as x (x.problem.id)}
-				<li>
+				<li class="rise-soft">
 					<ProblemView problem={x.problem} />
 					<p class="why">{x.why}</p>
 				</li>
@@ -80,8 +80,8 @@
 		</Fold>
 	</section>
 
-	<section class="sec ctas">
-		<a class="cta" href="/play?filter=puzzle">발견형 바로 풀기 <span aria-hidden="true">→</span></a>
+	<section class="sec ctas rise-soft">
+		<a class="cta press block" href="/play?filter=puzzle">발견형 바로 풀기 <span aria-hidden="true">→</span></a>
 	</section>
 
 	<section class="sec">
@@ -89,7 +89,7 @@
 		<p class="sub">전체 {data.total}개를 {data.others.length + 1}개 분야로 나눠 두었습니다.</p>
 		<div class="cats">
 			{#each data.others as f (f.slug)}
-				<a class="cat" href="/discover/{f.slug}">{f.name} <b>{f.count}</b></a>
+				<a class="cat tap" href="/discover/{f.slug}">{f.name} <b>{f.count}</b></a>
 			{/each}
 		</div>
 	</section>
@@ -97,14 +97,19 @@
 </article>
 
 <style>
+	/* 분야 글 — 읽기 글 면(.article): 그림자 카드 · 16px 본문 · 문단 사이 넉넉히 */
+	.deepbox .sh {
+		font-size: 19px;
+		margin: 0 0 12px;
+	}
 	.deep {
-		font-size: 14.5px;
-		line-height: 1.9;
+		font-size: 16px;
+		line-height: 1.75;
 		color: var(--text);
 		word-break: keep-all;
 	}
 	.deep + .deep {
-		margin-top: 14px;
+		margin-top: 1.1em;
 	}
 
 	/* 「왜 이걸 골랐나·어디서 헛짚나」 — 해설과 구분되게 왼쪽에 선을 둔다 */
@@ -136,16 +141,16 @@
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 8px;
 	}
 	.chipcount {
 		font-size: 13px;
 		font-weight: 700;
 		color: var(--text);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
-		padding: 7px 11px;
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-1);
+		padding: 7px 13px;
 	}
 	.chipcount b {
 		color: var(--accent-text);
@@ -164,20 +169,21 @@
 	.cats {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 8px;
 	}
 	.cat {
-		font-size: 13px;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 40px;
+		font-size: 13.5px;
 		font-weight: 700;
 		color: var(--text);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
-		padding: 7px 11px;
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-1);
+		padding: 8px 14px;
 		text-decoration: none;
-	}
-	.cat:hover {
-		background: var(--panel-2);
 	}
 	.cat b {
 		color: var(--accent-text);
@@ -189,22 +195,8 @@
 		flex-direction: column;
 		gap: 8px;
 	}
+	/* 바로 풀기 — 모양 · 눌림은 전역 .press(.block)가 맡는다 */
 	.cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
 		min-height: 54px;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 15.5px;
-		font-weight: 800;
-		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
 	}
 </style>

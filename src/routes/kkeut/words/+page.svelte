@@ -128,7 +128,7 @@
 		</p>
 	</header>
 
-	<section class="box" aria-label="단어 찾기">
+	<section class="box rise" style="--i:0" aria-label="단어 찾기">
 		<label class="field">
 			<span class="lab">글자 또는 낱말</span>
 			<input
@@ -158,14 +158,14 @@
 
 			{#if all.length}
 				<div class="tabs" role="radiogroup" aria-label="보기">
-					<button role="radio" aria-checked={only === 'all'} class:on={only === 'all'} onclick={() => ((only = 'all'), (shown = PAGE))}>전체</button>
-					<button role="radio" aria-checked={only === 'hanbang'} class:on={only === 'hanbang'} onclick={() => ((only = 'hanbang'), (shown = PAGE))}>한방 단어만</button>
-					<button role="radio" aria-checked={only === 'easy'} class:on={only === 'easy'} onclick={() => ((only = 'easy'), (shown = PAGE))}>쉬운 말만</button>
+					<button role="radio" class="tap" aria-checked={only === 'all'} class:on={only === 'all'} onclick={() => ((only = 'all'), (shown = PAGE))}>전체</button>
+					<button role="radio" class="tap" aria-checked={only === 'hanbang'} class:on={only === 'hanbang'} onclick={() => ((only = 'hanbang'), (shown = PAGE))}>한방 단어만</button>
+					<button role="radio" class="tap" aria-checked={only === 'easy'} class:on={only === 'easy'} onclick={() => ((only = 'easy'), (shown = PAGE))}>쉬운 말만</button>
 				</div>
 				{#if list.length}
 					<ul class="words">
-						{#each list.slice(0, shown) as r (r.w)}
-							<li>
+						{#each list.slice(0, shown) as r, i (r.w)}
+							<li class="rise" style="--i:{Math.min(i, 7)}">
 								<span class="w">{r.w}</span>
 								{#if r.han}<span class="badge">한방</span>{/if}
 								{#if defs[r.w]}<span class="def">{defs[r.w]}</span>{/if}
@@ -173,7 +173,7 @@
 						{/each}
 					</ul>
 					{#if list.length > shown}
-						<button class="more" onclick={() => (shown += PAGE)}>더 보기 ({(list.length - shown).toLocaleString()}개 남음)</button>
+						<button class="more press block white" onclick={() => (shown += PAGE)}>더 보기 ({(list.length - shown).toLocaleString()}개 남음)</button>
 					{/if}
 				{:else}
 					<p class="msg">이 보기에 맞는 말이 없어요.</p>
@@ -187,7 +187,7 @@
 		{/if}
 	</section>
 
-	<section class="text">
+	<section class="text article">
 		<h2 class="sh">이렇게 찾아요</h2>
 		<ol class="steps">
 			<li>상대가 낸 말을 그대로 넣거나, 끝 글자 하나만 넣어요. 「사과」를 넣으면 「과」로 시작하는 말을 찾아요.</li>
@@ -218,7 +218,7 @@
 		<ul class="hb">
 			{#each data.hanbang as h (h.c)}
 				<li>
-					<button class="hc" onclick={() => pick(h.c)} aria-label="{h.c}로 시작하는 말 찾기">{h.c}</button>
+					<button class="hc tap" onclick={() => pick(h.c)} aria-label="{h.c}로 시작하는 말 찾기">{h.c}</button>
 					<span class="hn">{h.n}개</span>
 					<span class="hx">{h.ex.join(' · ')}</span>
 				</li>
@@ -238,7 +238,7 @@
 					<ul class="fl">
 						{#each g.rows as r (r.c)}
 							<li>
-								<button class="fc" onclick={() => pick(r.c)} aria-label="{r.c}로 시작하는 말 찾기">{r.c}</button>
+								<button class="fc tap" onclick={() => pick(r.c)} aria-label="{r.c}로 시작하는 말 찾기">{r.c}</button>
 								<span>{r.ws.join(' · ')}</span>
 							</li>
 						{/each}
@@ -264,8 +264,9 @@
 	}
 	.box {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
+		border: 0;
+		box-shadow: var(--shadow-2);
+		border-radius: var(--radius-lg);
 		padding: 18px 16px;
 	}
 	.field {
@@ -294,6 +295,10 @@
 	.field input:focus {
 		outline: none;
 		border-color: var(--accent);
+		box-shadow: 0 0 0 4px var(--green-tint);
+	}
+	.field input {
+		transition: border-color var(--dur-s) var(--ease-out), box-shadow var(--dur-s) var(--ease-out);
 	}
 	.msg,
 	.sum,
@@ -326,8 +331,8 @@
 		font-weight: 700;
 		color: var(--text);
 		background: var(--bg, transparent);
-		border: 1px solid var(--border-strong);
-		border-radius: 10px;
+		border: 2px solid var(--border-strong);
+		border-radius: var(--radius-pill);
 		min-height: 40px;
 		cursor: pointer;
 		word-break: keep-all;
@@ -336,6 +341,7 @@
 		border-color: var(--accent);
 		background: var(--accent);
 		color: #fff;
+		box-shadow: 0 3px 0 var(--accent-press);
 	}
 	.words {
 		list-style: none;
@@ -349,8 +355,11 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: 2px 8px;
-		padding: 9px 2px;
-		border-top: 1px solid var(--border-strong);
+		padding: 10px 12px;
+		margin-top: 6px;
+		background: var(--bg, var(--panel-2));
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-1);
 	}
 	.w {
 		font-size: 16px;
@@ -361,8 +370,8 @@
 		font-weight: 800;
 		color: #fff;
 		background: var(--accent);
-		border-radius: 6px;
-		padding: 1px 6px;
+		border-radius: var(--radius-pill);
+		padding: 1px 8px;
 	}
 	.def {
 		flex-basis: 100%;
@@ -374,30 +383,19 @@
 		white-space: nowrap;
 	}
 	.more {
-		margin-top: 12px;
-		width: 100%;
-		min-height: 46px;
-		font: inherit;
-		font-size: 14px;
-		font-weight: 700;
-		color: var(--text);
-		background: var(--bg, transparent);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
-		cursor: pointer;
+		margin-top: 14px;
 	}
 	.sh {
-		font-size: 17px;
+		font-size: 19px;
 		font-weight: 800;
 		margin: 24px 0 8px 2px;
 		word-break: keep-all;
 	}
+	.sh:first-child {
+		margin-top: 0;
+	}
 	.steps {
-		margin: 0;
-		padding-left: 22px;
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
+		margin: 4px 0 0;
 		font-size: 14px;
 		line-height: 1.8;
 		word-break: keep-all;
@@ -408,10 +406,9 @@
 		line-height: 1.85;
 		color: var(--muted);
 		word-break: keep-all;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 15px 16px;
+		background: none;
+		border: 0;
+		padding: 0 2px;
 	}
 	.deep b {
 		color: var(--text);
@@ -431,8 +428,9 @@
 		column-gap: 8px;
 		align-items: center;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 10px;
+		border: 0;
+		box-shadow: var(--shadow-1);
+		border-radius: var(--radius-sm);
 		padding: 6px 8px;
 		min-width: 0;
 	}
@@ -443,9 +441,10 @@
 		font-weight: 800;
 		min-width: 40px;
 		min-height: 40px;
-		border-radius: 8px;
+		border-radius: 10px;
 		border: 0;
 		background: var(--accent);
+		box-shadow: 0 3px 0 var(--accent-press);
 		color: #fff;
 		cursor: pointer;
 	}
@@ -469,8 +468,12 @@
 	}
 	.fg details {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 10px;
+		border: 0;
+		box-shadow: var(--shadow-1);
+		border-radius: var(--radius-sm);
+	}
+	.fg details[open] {
+		box-shadow: var(--shadow-2);
 	}
 	.fg summary {
 		padding: 10px 12px;
@@ -503,7 +506,7 @@
 		min-width: 36px;
 		min-height: 32px;
 		border-radius: 8px;
-		border: 1px solid var(--border-strong);
+		border: 2px solid var(--border-strong);
 		background: transparent;
 		color: var(--accent);
 		cursor: pointer;

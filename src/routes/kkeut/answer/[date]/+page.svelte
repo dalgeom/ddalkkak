@@ -23,9 +23,9 @@
 	<span class="kicker">오늘의 끝말잇기 해설 · {data.p.date}</span>
 	<h1>「{data.p.start}」 다음, {data.n}수 안에 컴퓨터 막기</h1>
 	<ol>
-		<li><b>컴퓨터 · {data.p.start}</b>{#if data.defs[data.p.start]}<span>{data.defs[data.p.start]}</span>{/if}</li>
+		<li class="rise"><b>컴퓨터 · {data.p.start}</b>{#if data.defs[data.p.start]}<span>{data.defs[data.p.start]}</span>{/if}</li>
 		{#each data.p.line as w, i (w)}
-			<li class:me={i % 2 === 0}><b>{i % 2 === 0 ? '나' : '컴퓨터'} · {w}</b>{#if data.defs[w]}<span>{data.defs[w]}</span>{/if}<small>{i % 2 === 0 ? '낼 수 있던 말' : '받을 수 있던 말'} {data.options[i].toLocaleString()}개{i % 2 === 1 ? ' 중 가장 오래 버티는 말' : ''}</small></li>
+			<li class="rise" style="--i:{Math.min(i + 1, 7)}" class:me={i % 2 === 0}><b>{i % 2 === 0 ? '나' : '컴퓨터'} · {w}</b>{#if data.defs[w]}<span>{data.defs[w]}</span>{/if}<small>{i % 2 === 0 ? '낼 수 있던 말' : '받을 수 있던 말'} {data.options[i].toLocaleString()}개{i % 2 === 1 ? ' 중 가장 오래 버티는 말' : ''}</small></li>
 		{/each}
 	</ol>
 	<p>마지막 말 「{data.p.line[data.p.line.length - 1]}」의 끝 글자 ‘{data.end}’{data.du ? '(두음법칙으로 바뀌는 글자 포함)' : ''}{ro(data.end)} 시작하는 명사가 사전에 없어 컴퓨터가 막혀요.
@@ -50,10 +50,10 @@
 	<p>마지막 자리에서 낼 수 있던 말 {data.options[data.options.length - 1].toLocaleString()}개 중 컴퓨터를 그 자리에서 막는 말은 {data.blockCount}개예요.
 		{#if data.others.length}「{data.p.line[data.p.line.length - 1]}」 말고도 이 말들이 통해요.{:else}「{data.p.line[data.p.line.length - 1]}」 하나뿐이에요.{/if}</p>
 	{#if data.others.length}<p class="alt">{data.others.join(' · ')}{data.othersMore ? ` 외 ${data.othersMore}개` : ''}</p>{/if}
-	<a class="go" href="/kkeut" onclick={() => track('kanswer_play')}>오늘의 끝말잇기 풀기 →</a>
+	<a class="go press block" href="/kkeut" onclick={() => track('kanswer_play')}>오늘의 끝말잇기 풀기 <span class="nudge-arrow once" aria-hidden="true">→</span></a>
 	<nav aria-label="다른 날 해설">
-		{#if data.prev}<a href="/kkeut/answer/{data.prev}">← {data.prev}</a>{/if}
-		{#if data.next}<a class="nx" href="/kkeut/answer/{data.next}">{data.next} →</a>{/if}
+		{#if data.prev}<a class="tap" href="/kkeut/answer/{data.prev}">← {data.prev}</a>{/if}
+		{#if data.next}<a class="nx tap" href="/kkeut/answer/{data.next}">{data.next} →</a>{/if}
 	</nav>
 	<a class="all" href="/kkeut/answer">지난 끝말잇기 해설 전체 보기</a>
 	<p class="src">낱말과 뜻풀이: <a href="https://krdict.korean.go.kr" rel="noopener">한국어기초사전(국립국어원)</a>, CC BY-SA 2.0 KR</p>
@@ -64,15 +64,15 @@
 	.kicker { font-size: 13px; font-weight: 800; color: var(--accent); }
 	h1 { font-size: 22px; margin: 6px 0 12px; overflow-wrap: anywhere; }
 	ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-	li { padding: 10px 12px; border-radius: 12px; background: var(--panel-2); }
-	li.me { background: var(--panel); border: 1px solid var(--accent); }
+	ol > li { padding: 12px 16px; border-radius: 18px 18px 18px 6px; background: var(--panel); box-shadow: var(--shadow-1); max-width: 92%; align-self: flex-start; }
+	ol > li.me { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: var(--green-tint); box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-1); }
 	li span { display: block; font-size: 14px; color: var(--muted); }
 	li small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted-2); }
-	h2 { font-size: 17px; margin: 22px 0 6px; }
-	.alt { font-weight: 700; overflow-wrap: anywhere; }
+	h2 { font-size: 18px; font-weight: 800; margin: 26px 0 8px; color: var(--ink-strong); }
+	.alt { font-weight: 700; overflow-wrap: anywhere; margin: 12px 0; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--panel-2); }
 	.traps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 	.traps li { padding: 0; background: none; }
-	.go { display: block; margin: 18px 0; padding: 14px 16px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 800; text-decoration: none; text-align: center; }
+	.go { margin: 22px 0 18px; } /* 모양은 전역 .press */
 	nav { display: flex; justify-content: space-between; }
 	nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--accent-text); }
 	.nx { margin-left: auto; }

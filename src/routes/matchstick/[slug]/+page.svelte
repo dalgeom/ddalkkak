@@ -38,7 +38,7 @@
 		</nav>
 		<h1>{data.meta.title}<br /><b>{data.count}개</b></h1>
 		<p class="lead">{data.meta.intro}</p>
-		<a class="cta top" href={practice}>{data.isLevel ? `${data.meta.short}만 바로 풀기` : '성냥개비 바로 풀기'} <span aria-hidden="true">→</span></a>
+		<a class="cta top press block" href={practice}>{data.isLevel ? `${data.meta.short}만 바로 풀기` : '성냥개비 바로 풀기'} <span class="nudge-arrow" aria-hidden="true">→</span></a>
 	</header>
 	<SolveEntry from="kind" />
 
@@ -77,10 +77,10 @@
 	</section>
 
 	<!-- 페이지마다 다른 두 번째 글(9/30). 문제은행을 세어 본 수치나 한 문제를 처음부터 푸는 과정 -->
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">{data.meta.extra.title}</h2>
 		{#each data.meta.extra.body.split('\n\n') as p, i (i)}
-			<p class="how">{p}</p>
+			<p class="how" class:lead={i === 0}>{p}</p>
 		{/each}
 	</section>
 
@@ -98,7 +98,7 @@
 		</p>
 		<ol class="picks">
 			{#each data.meta.featured as f, i (f.displayed)}
-				<li class="pick">
+				<li class="pick rise" style="--i:{Math.min(i, 8)}">
 					<div class="phead">
 						<span class="no">{i + 1}</span>
 						<span class="chg">{f.change}</span>
@@ -119,10 +119,10 @@
 	</section>
 
 	<section class="sec ctas">
-		<a class="cta" href={practice}>
+		<a class="cta press block" href={practice}>
 			{data.isLevel ? `${data.meta.short}만 바로 풀기` : '성냥개비 바로 풀기'} <span aria-hidden="true">→</span>
 		</a>
-		<a class="cta ghost" href="/" use:ctaTrack={'foot'}>오늘의 10문제 풀러 가기</a>
+		<a class="cta ghost press white block" href="/" use:ctaTrack={'foot'}>오늘의 10문제 풀러 가기</a>
 	</section>
 
 	<section class="sec">
@@ -130,7 +130,7 @@
 		<p class="sub">전체 {data.total}개를 해법에 따라 3가지로, 난이도에 따라 쉬움·어려움으로 나눠 두었습니다.</p>
 		<div class="cats">
 			{#each [...data.others, ...data.levels] as k (k.slug)}
-				<a class="cat" href="/matchstick/{k.slug}">{k.title} <b>{k.count}</b></a>
+				<a class="cat tap" href="/matchstick/{k.slug}">{k.title} <b>{k.count}</b></a>
 			{/each}
 		</div>
 	</section>
@@ -173,8 +173,9 @@
 		gap: 10px;
 		margin-top: 16px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 16px 12px;
 	}
 	.side {
@@ -248,13 +249,11 @@
 		font-weight: 700;
 		color: var(--text);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
-		padding: 7px 11px;
+		border: 0;
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-1);
+		padding: 7px 12px;
 		text-decoration: none;
-	}
-	.cat:hover {
-		background: var(--panel-2);
 	}
 	.cat b {
 		color: var(--accent-text);
@@ -271,8 +270,9 @@
 	}
 	.pick {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 14px 16px;
 	}
 	.phead {
@@ -331,31 +331,19 @@
 		gap: 8px;
 	}
 	.cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
 		min-height: 54px;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
 		font-size: 15.5px;
-		font-weight: 800;
 		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
 	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
+	.article .how {
+		margin: 0;
+		font-size: 1rem;
 	}
-	.cta.ghost {
-		background: var(--panel);
-		color: var(--text);
-		border: 1px solid var(--border-strong);
-		box-shadow: none;
-		font-weight: 700;
+	.article .how + .how {
+		margin-top: 1.1em;
 	}
-	.cta.ghost:hover {
-		background: var(--panel-2);
+	.article .how.lead {
+		font-size: 1.0625rem;
+		margin-bottom: 0;
 	}
 </style>

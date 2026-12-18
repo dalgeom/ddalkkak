@@ -36,9 +36,9 @@
 	</a>
 	<div class="grid">
 		{#each others as g (g.key)}
-			<a href={g.href}>{g.name}</a>
+			<a class="tap" href={g.href}>{g.name}</a>
 		{/each}
-		<a class="all" href="/games">놀이 전체</a>
+		<a class="all tap" href="/games">놀이 전체</a>
 	</div>
 </section>
 
@@ -59,11 +59,22 @@
 		justify-content: space-between;
 		gap: 10px;
 		padding: 14px 16px;
-		border-radius: 16px;
-		background: var(--accent);
+		border-radius: var(--radius-md);
+		background: var(--btn-face);
 		color: #fff;
 		text-decoration: none;
-		box-shadow: 0 4px 0 var(--accent-press);
+		box-shadow: 0 4px 0 var(--btn-edge);
+		transform: translateY(0);
+		transition:
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft);
+		-webkit-tap-highlight-color: transparent;
+	}
+	/* 눌림 — .press와 같은 손맛(아랫면만큼 내려앉음) */
+	.daily:active {
+		transform: translateY(4px);
+		box-shadow: 0 0 0 var(--btn-edge);
+		transition-duration: var(--dur-press);
 	}
 	.daily span:first-child {
 		display: flex;
@@ -85,17 +96,18 @@
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 6px;
-		margin-top: 10px;
+		gap: 8px;
+		margin-top: 14px;
 	}
+	/* 선 대신 그림자 타일 */
 	.grid a {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		min-height: 46px;
-		border-radius: 12px;
+		border-radius: var(--radius-sm);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
+		box-shadow: var(--shadow-1);
 		font-size: 13.5px;
 		font-weight: 800;
 		color: var(--text);

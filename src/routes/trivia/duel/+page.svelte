@@ -130,7 +130,7 @@
 </svelte:head>
 
 {#if phase === 'reply' && data.vs && data.mine}
-	<section class="card result">
+	<section class="card result play-card rise-soft">
 		<span class="kicker">상식 퀴즈 대결</span>
 		<h1 class="reply-h">
 			{replyOutcome === 'win' ? '내가 이겼어요!' : replyOutcome === 'lose' ? '친구가 이겼어요' : '비겼어요'}
@@ -148,11 +148,11 @@
 				<span class="t">{formatDuration(data.vs.secs * 1000)}</span>
 			</div>
 		</div>
-		<button class="cta" onclick={rematch}>
-			{replyOutcome === 'lose' ? '새 문제로 복수전' : '새 문제로 한 판 더'} <span aria-hidden="true">→</span>
+		<button class="cta press block" onclick={rematch}>
+			{replyOutcome === 'lose' ? '새 문제로 복수전' : '새 문제로 한 판 더'} <span class="nudge-arrow" aria-hidden="true">→</span>
 		</button>
 		<p class="note">새 10문제를 풀고 친구에게 다시 도전장을 보내요</p>
-		<button class="ghost" onclick={playThis}>이 10문제 내가 풀어 보기</button>
+		<button class="ghost press white block" onclick={playThis}>이 10문제 내가 풀어 보기</button>
 	</section>
 	<OtherGames current="trivia" />
 {:else if (phase === 'intro' || phase === 'play') && q}
@@ -172,39 +172,44 @@
 		<span class="prog">{pos + 1} / {data.questions.length}</span>
 		<span class="sc">{phase === 'intro' ? '보기를 누르면 시작해요' : `맞힌 수 ${score}`}</span>
 	</div>
-	<div class="bar"><i style="width:{((pos + (picked !== null ? 1 : 0)) / data.questions.length) * 100}%"></i></div>
-	<section class="card qcard">
+	<div class="bar pbar"><b style="--p:{(pos + (picked !== null ? 1 : 0)) / data.questions.length}"></b></div>
+	{#key pos}
+	<section class="card qcard play-card rise-soft">
 		<div class="chips"><span>{q.category}</span><span class="g">{q.grade}</span></div>
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -- 문제 문장은 우리 데이터(trivia.ts)다 -->
 		<h2 class="q">{@html q.html}</h2>
 		<div class="choices">
 			{#each q.choices as c, i (i)}
 				<button
-					class="choice"
+					class="choice tap"
 					class:ok={picked !== null && i === q.answerIndex}
 					class:no={picked === i && i !== q.answerIndex}
+					class:pop-ok={picked === i && i === q.answerIndex}
+					class:shake={picked === i && i !== q.answerIndex}
 					disabled={picked !== null}
 					onclick={() => choose(i)}
 				>
 					<span class="badge">{'ABCDE'[i]}</span>{c}
+					{#if picked === i && i === q.answerIndex}<span class="burst" aria-hidden="true">{#each Array(8) as _, k (k)}<i style="--i:{k}"></i>{/each}</span>{/if}
 				</button>
 			{/each}
 		</div>
 		{#if picked !== null}
-			<p class="verdict" class:right={picked === q.answerIndex}>
+			<p class="verdict" class:right={picked === q.answerIndex} class:stamp={picked === q.answerIndex}>
 				{picked === q.answerIndex ? '딸깍! 맞혔어요' : '아쉬워요'}
 			</p>
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- 해설은 우리 데이터다 -->
-			<p class="exp">{@html q.explain}</p>
-			<button class="cta" onclick={next}>
-				{pos + 1 < data.questions.length ? '다음 문제' : '결과 보기'} <span aria-hidden="true">→</span>
+			<p class="exp rise-soft">{@html q.explain}</p>
+			<button class="cta press block" onclick={next}>
+				{pos + 1 < data.questions.length ? '다음 문제' : '결과 보기'} <span class="nudge-arrow once" aria-hidden="true">→</span>
 			</button>
 		{/if}
 	</section>
+	{/key}
 {:else if phase === 'done'}
-	<section class="card result">
+	<section class="card result play-card rise-soft">
 		<span class="kicker">상식 퀴즈 대결</span>
-		<div class="big">{score}<span> / {DUEL_SIZE}</span></div>
+		<div class="big pop-ok">{score}<span> / {DUEL_SIZE}</span></div>
 		<p class="time">{formatDuration(secs * 1000)} 걸렸어요</p>
 		{#if data.vs && outcome}
 			<div class="vsres {outcome}">
@@ -220,14 +225,14 @@
 			{:else}
 				<img class="preview" src="/og/duel-{score}.png" width="1200" height="630" alt="친구 {score}/{DUEL_SIZE} 대 나 ?/{DUEL_SIZE} 미리보기 그림" />
 			{/if}
-			<button class="cta" onclick={share}>
-				{data.vs ? '친구에게 결과 보내기' : '친구에게 대결 신청하기'} <span aria-hidden="true">→</span>
+			<button class="cta press block" onclick={share}>
+				{data.vs ? '친구에게 결과 보내기' : '친구에게 대결 신청하기'} <span class="nudge-arrow" aria-hidden="true">→</span>
 			</button>
 			<p class="note">{data.vs ? '친구가 열면 둘의 결과를 나란히 보여 줘요' : '링크를 받은 친구는 같은 10문제를 풀어요'}</p>
 		</div>
 		<QuickReact place="/trivia/duel?s={data.seed}" question="이번 10문제 어땠어요?" />
-		<button class="ghost" onclick={again}>새 문제로 다시 대결</button>
-		<a class="ghost" href="/trivia">상식 퀴즈 더 보기</a>
+		<button class="ghost press white block" onclick={again}>새 문제로 다시 대결</button>
+		<a class="ghost press white block" href="/trivia">상식 퀴즈 더 보기</a>
 	</section>
 	<OtherGames current="trivia" />
 {/if}
@@ -238,9 +243,6 @@
 
 <style>
 	.card {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
 		padding: 22px 18px;
 	}
 	.kicker {
@@ -288,22 +290,13 @@
 		display: block;
 		width: 100%;
 		height: auto;
-		border-radius: 12px;
-		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 	}
 	.cta {
-		width: 100%;
 		margin-top: 18px;
-		padding: 15px;
-		border: none;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
+		min-height: 54px;
 		font-size: 16px;
-		font-weight: 800;
-		font-family: inherit;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
 	}
 	.topbar {
 		display: flex;
@@ -316,17 +309,7 @@
 		color: var(--accent-text);
 	}
 	.bar {
-		height: 6px;
-		border-radius: 4px;
-		background: var(--border);
-		overflow: hidden;
 		margin-bottom: 14px;
-	}
-	.bar i {
-		display: block;
-		height: 100%;
-		background: var(--accent);
-		transition: width 0.25s ease-out;
 	}
 	.chips {
 		display: flex;
@@ -357,31 +340,43 @@
 		gap: 8px;
 	}
 	.choice {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		width: 100%;
+		min-height: 52px;
 		padding: 13px 14px;
-		border-radius: 14px;
-		border: 1.5px solid var(--border-strong);
-		background: var(--panel);
+		border-radius: var(--radius-md);
+		border: 2px solid var(--border-strong);
+		background: #fff;
+		box-shadow: 0 3px 0 var(--border-strong);
 		color: var(--text);
 		font-size: 15.5px;
 		font-weight: 600;
 		text-align: left;
 		font-family: inherit;
 		cursor: pointer;
+		transition: background-color var(--dur-s) var(--ease-out), border-color var(--dur-s) var(--ease-out);
 	}
 	.choice:disabled {
 		cursor: default;
+		color: var(--text);
 	}
 	.choice.ok {
 		border-color: var(--accent);
 		background: var(--correct-bg);
+		box-shadow: 0 3px 0 var(--accent);
+	}
+	.choice.ok .badge {
+		background: var(--btn-face);
+		border-color: var(--btn-face);
+		color: #fff;
 	}
 	.choice.no {
-		border-color: var(--danger);
-		background: var(--danger-bg);
+		border-color: var(--accent-2);
+		background: var(--wrong-bg);
+		box-shadow: 0 3px 0 var(--accent-2);
 	}
 	.badge {
 		flex: none;
@@ -404,6 +399,9 @@
 	}
 	.verdict.right {
 		color: var(--accent-text);
+	}
+	.verdict.stamp {
+		transform-origin: left center;
 	}
 	.exp {
 		margin-top: 6px;
@@ -469,13 +467,15 @@
 		align-items: center;
 		gap: 2px;
 		padding: 16px 8px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		background: var(--panel-2);
-		border: 1.5px solid transparent;
+		border: 2px solid transparent;
 	}
 	.side.won {
 		border-color: var(--accent);
 		background: var(--correct-bg);
+		box-shadow: var(--shadow-2);
+		animation: pop-ok var(--dur-m, 0.32s) var(--ease-out) both;
 	}
 	.side .who {
 		font-size: 13px;
@@ -504,20 +504,9 @@
 		color: var(--muted);
 	}
 	.ghost {
-		display: block;
-		width: 100%;
 		margin-top: 10px;
-		padding: 13px;
-		border-radius: 14px;
-		border: 1px solid var(--border-strong);
-		background: transparent;
-		color: var(--text);
 		font-size: 14.5px;
-		font-weight: 700;
-		font-family: inherit;
 		text-decoration: none;
-		cursor: pointer;
-		box-sizing: border-box;
 	}
 	.toast {
 		position: fixed;

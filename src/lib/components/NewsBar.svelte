@@ -44,9 +44,16 @@
 		gap: 4px;
 		margin-bottom: 14px;
 		background: var(--panel);
-		border: 1.5px solid var(--accent);
-		border-radius: 14px;
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		border-left: 4px solid var(--accent);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		padding: 4px 4px 4px 12px;
+		transition: transform 250ms var(--ease-out-soft);
+	}
+	.nbar:has(a:active) {
+		transform: scale(0.98);
+		transition-duration: 80ms;
 	}
 	.nbar a {
 		flex: 1;
@@ -64,8 +71,8 @@
 		font-weight: 800;
 		color: #fff;
 		background: var(--accent);
-		border-radius: 6px;
-		padding: 2px 7px;
+		border-radius: var(--radius-pill);
+		padding: 2px 8px;
 	}
 	b {
 		font-size: 14px;
@@ -90,7 +97,15 @@
 		color: var(--muted);
 		font-size: 13px;
 		cursor: pointer;
-		border-radius: 10px;
+		border-radius: var(--radius-pill);
 		font-family: inherit;
+		transition:
+			background var(--dur-move) ease,
+			transform 250ms var(--ease-out-soft);
+	}
+	button:active {
+		background: var(--panel-2);
+		transform: scale(0.9);
+		transition-duration: 80ms;
 	}
 </style>

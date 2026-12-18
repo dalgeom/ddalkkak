@@ -22,9 +22,9 @@
 <p class="note">곱셈(×)이 있으면 곱셈을 먼저 해요.</p>
 <div class="lines">
 	{#each data.lines as l, i (i)}
-		<div class="line"><span class="ex">{l.expr}</span><span class="eq">=</span><b>{l.total}</b></div>
+		<div class="line rise" style="--i:{i}"><span class="ex">{l.expr}</span><span class="eq">=</span><b>{l.total}</b></div>
 	{/each}
-	<div class="line q"><span class="ex">{data.question}</span><span class="eq">=</span><b>{judged ? data.answer : '?'}</b></div>
+	<div class="line q rise" style="--i:{data.lines.length}"><span class="ex">{data.question}</span><span class="eq">=</span><b>{judged ? data.answer : '?'}</b></div>
 </div>
 {#if !judged}
 	<div class="row">
@@ -36,7 +36,7 @@
 			autocomplete="off"
 			onkeydown={(e) => e.key === 'Enter' && submit()}
 		/>
-		<button class="go" disabled={!value.trim()} onclick={submit}>확인</button>
+		<button class="go press" disabled={!value.trim()} onclick={submit}>확인</button>
 	</div>
 {/if}
 
@@ -63,15 +63,18 @@
 		align-items: center;
 		justify-content: center;
 		gap: 10px;
-		padding: 10px 12px;
-		border-radius: 12px;
-		background: var(--panel-2);
-		border: 1px solid var(--border);
+		padding: 12px;
+		border-radius: var(--radius-sm);
+		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		font-size: 22px;
 		color: var(--text);
 	}
 	.line.q {
-		border-color: var(--accent);
+		background: var(--correct-bg);
+		box-shadow:
+			inset 0 0 0 2px var(--accent),
+			var(--shadow-1);
 	}
 	.ex {
 		letter-spacing: 1px;
@@ -86,27 +89,21 @@
 	.in {
 		flex: 1;
 		min-width: 0;
-		padding: 12px;
+		padding: 12px 14px;
 		font-size: 17px;
 		font-family: inherit;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		border: 2px solid var(--border-strong);
 		background: var(--panel);
 		color: var(--text);
+		transition: border-color var(--dur-s) var(--ease-out);
+	}
+	.in:focus {
+		outline: none;
+		border-color: var(--accent);
+		box-shadow: 0 0 0 3px var(--correct-bg);
 	}
 	.go {
-		padding: 0 20px;
-		min-height: 48px;
-		border-radius: 12px;
-		border: 0;
-		font-family: inherit;
-		font-weight: 800;
 		font-size: 16px;
-		background: var(--accent);
-		color: #fff;
-		cursor: pointer;
-	}
-	.go:disabled {
-		opacity: 0.5;
 	}
 </style>

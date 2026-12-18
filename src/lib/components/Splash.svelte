@@ -128,12 +128,12 @@
 		font-size: 20px;
 		font-weight: 800;
 		letter-spacing: 0.5px;
-		animation: in 400ms ease 300ms both;
+		animation: in 420ms var(--ease-spring-soft) 300ms both;
 	}
 	@keyframes in {
 		from {
 			opacity: 0;
-			transform: translateY(4px);
+			transform: translateY(8px) scale(0.96);
 		}
 	}
 	.bar {
@@ -154,7 +154,7 @@
 	}
 	@keyframes fill {
 		from {
-			transform: scaleX(0);
+			transform: scaleX(0.04);
 		}
 		to {
 			transform: scaleX(1);

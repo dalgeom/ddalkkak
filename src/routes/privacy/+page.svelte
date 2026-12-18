@@ -41,7 +41,7 @@
 
 	<section class="sec">
 		<h2 class="sh"><span class="n">1</span>수집하는 정보</h2>
-		<div class="box">
+		<div class="article">
 			<p>
 				딸깍은 회원가입 없이 이용하는 서비스로, 이름·이메일 등 개인 식별 정보를 직접 수집하지
 				않습니다.
@@ -78,7 +78,7 @@
 
 	<section class="sec">
 		<h2 class="sh"><span class="n">2</span>광고 및 쿠키</h2>
-		<div class="box">
+		<div class="article">
 			<p>본 사이트는 Google AdSense 광고를 게재할 수 있습니다.</p>
 			<p>
 				Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자가 본 사이트나 다른 웹사이트를
@@ -105,7 +105,7 @@
 
 	<section class="sec">
 		<h2 class="sh"><span class="n">3</span>통계</h2>
-		<div class="box">
+		<div class="article">
 			<p>
 				서비스 개선을 위해 <b>Google Analytics</b>를 사용합니다. Google Analytics는 쿠키를 사용하여
 				방문한 페이지, 머문 시간, 기기·브라우저 종류, 대략적인 지역, 유입 경로 같은 이용 통계를
@@ -136,19 +136,23 @@
 		color: var(--muted-2);
 	}
 
+	/* 한눈 요약 — 칸마다 테두리 카드였던 것을 그림자 카드 한 장 + 줄 구분으로(12/18) */
 	.summary {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		background: var(--panel);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 4px 16px;
 	}
 	.srow {
 		display: grid;
-		grid-template-columns: 20px 1fr;
-		gap: 4px 8px;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 13px 15px;
+		grid-template-columns: 22px 1fr;
+		gap: 3px 8px;
+		padding: 13px 0;
+	}
+	.srow + .srow {
+		border-top: 1px solid var(--border);
 	}
 	.srow .mark {
 		grid-row: span 2;
@@ -182,7 +186,8 @@
 		height: 22px;
 		flex: none;
 		border-radius: 50%;
-		background: var(--accent);
+		background: var(--btn-face);
+		box-shadow: 0 2px 0 var(--btn-edge);
 		color: #fff;
 		font-size: 12px;
 		display: flex;
@@ -193,34 +198,16 @@
 		margin-left: 0;
 		justify-content: center;
 	}
-	.box {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px;
-	}
-	.box p {
-		font-size: 13.5px;
-		line-height: 1.8;
-		color: var(--muted);
-		word-break: keep-all;
-	}
-	.box p + p {
-		margin-top: 10px;
-	}
-	.box b {
-		color: var(--text);
-	}
-	.box a {
-		color: var(--accent-text);
-		font-weight: 700;
+	/* 약관 글 — 법 조항이라 .article 기본(17px)보다 한 단계 작게 */
+	.article {
+		font-size: 15.5px;
 	}
 
 	.contact {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 18px;
-		padding: 20px 18px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 22px 18px;
 		text-align: center;
 	}
 	.sub {

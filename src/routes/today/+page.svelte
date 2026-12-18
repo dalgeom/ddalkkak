@@ -44,7 +44,7 @@
 			오늘 문제 다시 보기는 <b>오늘의 10문제를 완주한 뒤</b>에 열립니다.
 			정답이 다 보이는 화면이라, 풀기 전에 열면 재미가 사라져요.
 		</p>
-		<a class="cta top" href="/">오늘의 10문제 풀러 가기 <span aria-hidden="true">→</span></a>
+		<a class="cta top press block" href="/">오늘의 10문제 풀러 가기 <span aria-hidden="true">→</span></a>
 	</header>
 {:else if phase === 'ready' && view}
 	<header class="cover">
@@ -53,14 +53,14 @@
 		</nav>
 		<h1>{label}</h1>
 	</header>
-	<div class="mymarks" aria-label="내 결과">
+	<div class="mymarks rise-soft" aria-label="내 결과">
 		<span class="mm-label">내 기록</span>
 		<span class="mm-marks"><MarkRow {marks} /></span>
 	</div>
 
 	<DayReview {view} />
 
-	<a class="today-cta" href="/record">
+	<a class="today-cta tap" href="/record">
 		<span>내 기록 달력 보기 →</span>
 	</a>
 {/if}
@@ -69,34 +69,15 @@
 	.cover {
 		margin-bottom: 14px;
 	}
-	.cta {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		gap: 6px;
-		min-height: 50px;
-		padding: 0 22px;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 15px;
-		font-weight: 800;
-		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
-	}
-
 	.mymarks {
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		background: var(--panel);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		padding: 10px 14px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-1);
+		padding: 12px 16px;
 		margin-bottom: 22px;
 	}
 	.mm-label {
@@ -111,16 +92,15 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 7px;
+		min-height: 48px;
 		padding: 13px 20px;
-		border-radius: 14px;
-		background: var(--accent-soft);
-		border: 1px solid #cfe6d8;
+		border-radius: var(--radius-pill);
+		background: var(--green-tint);
+		border: 0;
+		box-shadow: var(--shadow-1);
 		text-decoration: none;
 		font-size: var(--fs-sm);
 		font-weight: var(--fw-emphasis);
-		color: #1f6b41;
-	}
-	.today-cta:hover {
-		border-color: var(--accent-text);
+		color: var(--green-tint-ink);
 	}
 </style>

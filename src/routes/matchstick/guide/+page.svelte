@@ -103,7 +103,7 @@
 		</p>
 		<div class="tables">
 			{#each TABLE as g (g.t)}
-				<div class="tbl">
+				<div class="tbl rise-soft">
 					<b class="tt">{g.t}</b>
 					<span class="td">{g.d}</span>
 					<div class="pairs">
@@ -140,7 +140,7 @@
 		<p class="sub">쉬운 것부터 어려운 것 순서다. 보드를 보고 먼저 풀어본 뒤 정답을 펼쳐보자.</p>
 		<div class="exs">
 			{#each EXAMPLES as e (e.eq)}
-				<div class="ex">
+				<div class="ex play-card">
 					<span class="chip">{e.tip}</span>
 					<div class="board">
 						<MatchstickBoard
@@ -189,8 +189,8 @@
 	</section>
 
 	<section class="sec ctas">
-		<a class="cta" href="/matchstick">성냥개비 {MATCH_TOTAL}문제 풀러 가기 <span aria-hidden="true">→</span></a>
-		<a class="cta ghost" href="/" use:ctaTrack={'foot'}>오늘의 10문제 풀러 가기</a>
+		<a class="cta press block" href="/matchstick">성냥개비 {MATCH_TOTAL}문제 풀러 가기 <span class="nudge-arrow" aria-hidden="true">→</span></a>
+		<a class="cta ghost press white block" href="/" use:ctaTrack={'foot'}>오늘의 10문제 풀러 가기</a>
 		<p class="xlink">
 			규칙을 스스로 찾아내는 <a href="/guide">발견형 푸는 법</a>도 있어요.
 		</p>
@@ -216,9 +216,12 @@
 		word-break: keep-all;
 	}
 	.note {
-		margin: 12px 2px 0;
+		margin: 14px 0 0;
+		padding: 12px 14px;
+		background: var(--green-tint);
+		border-radius: var(--radius-md);
 		font-size: 13px;
-		color: var(--muted);
+		color: var(--green-tint-ink);
 		line-height: 1.7;
 		word-break: keep-all;
 	}
@@ -231,8 +234,9 @@
 	}
 	.tbl {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 15px 16px;
 	}
 	.tt {
@@ -259,8 +263,8 @@
 		letter-spacing: 0.3px;
 		color: var(--text);
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 8px;
+		border: 0;
+		border-radius: var(--radius-sm);
 		padding: 6px 10px;
 	}
 
@@ -277,8 +281,9 @@
 		display: flex;
 		gap: 11px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-1);
 		padding: 14px 15px;
 	}
 	.num {
@@ -313,9 +318,6 @@
 		gap: 10px;
 	}
 	.ex {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
 		padding: 16px;
 	}
 	.chip {
@@ -340,7 +342,7 @@
 	details {
 		margin-top: 12px;
 		background: var(--panel-2);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		padding: 11px 14px;
 	}
 	summary {
@@ -382,32 +384,13 @@
 		gap: 8px;
 	}
 	.cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
 		min-height: 54px;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
 		font-size: 15.5px;
-		font-weight: 800;
 		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
 	}
 	.cta.ghost {
-		background: var(--panel);
-		color: var(--text);
-		border: 1px solid var(--border-strong);
-		box-shadow: none;
-		font-weight: 700;
-	}
-	.cta.ghost:hover {
-		background: var(--panel-2);
+		font-size: 15.5px;
+		box-sizing: border-box;
 	}
 	.xlink {
 		margin: 4px 2px 0;

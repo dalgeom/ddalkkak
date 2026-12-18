@@ -96,10 +96,10 @@
 {#if p.type === 'choice'}
 	<div class="choices">
 		{#each p.choices ?? [] as c, i (i)}
-			<button class="choice" class:ok={judged && i === p.answerIndex} class:bad={picked === i && i !== p.answerIndex} disabled={judged} onclick={() => submitChoice(i)}>
+			<button class="choice tap" class:ok={judged && i === p.answerIndex} class:bad={picked === i && i !== p.answerIndex} class:pop-ok={judged && i === p.answerIndex && picked === i} class:shake={picked === i && i !== p.answerIndex} disabled={judged} onclick={() => submitChoice(i)}>
 				<span class="badge">{['A', 'B', 'C', 'D', 'E'][i]}</span>
 				<span class="ctext">{c}</span>
-				{#if judged && i === p.answerIndex}<span class="mark">✓</span>
+				{#if judged && i === p.answerIndex}<span class="mark">✓</span>{#if picked === i}<span class="burst" aria-hidden="true">{#each Array(8) as _, j (j)}<i style="--i:{j}"></i>{/each}</span>{/if}
 				{:else if picked === i && i !== p.answerIndex}<span class="mark bad">✕</span>{/if}
 			</button>
 		{/each}
@@ -123,36 +123,39 @@
 		<div class="dots" aria-hidden="true">
 			{#each [0, 1, 2] as i (i)}<span class="dot" class:on={i < hintsUsed}></span>{/each}
 		</div>
-		<button class="hint-btn" disabled={hintsUsed >= 3 || !hintUnlocked(hintsUsed, elapsedMs, wrongAttempts)} onclick={showHint}>
+		<button class="hint-btn tap" disabled={hintsUsed >= 3 || !hintUnlocked(hintsUsed, elapsedMs, wrongAttempts)} onclick={showHint}>
 			{hintsUsed >= 3 ? '힌트 다 봤어요' : hintUnlocked(hintsUsed, elapsedMs, wrongAttempts) ? `힌트 보기 (${hintsUsed + 1}/3)` : `${hintWaitSec}초 뒤 힌트`}
 		</button>
 	</div>
 {/if}
 
 {#each (p.hints ?? []).slice(0, hintsUsed) as h, i (i)}
-	<div class="hint-box">{h}</div>
+	<div class="hint-box rise-soft">{h}</div>
 {/each}
 
 {#if feedback}
-	<div class="feedback" class:ok={feedback.ok}>
-		<span class="fmark">{feedback.ok ? '✓' : '✕'}</span>
-		<span>{feedback.msg}</span>
-	</div>
+	<!-- 틀릴 때마다 다시 흔들리게 오답 수로 새로 그린다(표시만) -->
+	{#key wrongAttempts}
+		<div class="feedback" class:ok={feedback.ok} class:pop-ok={feedback.ok} class:shake={!feedback.ok}>
+			<span class="fmark">{feedback.ok ? '✓' : '✕'}</span>
+			<span>{feedback.msg}</span>
+		</div>
+	{/key}
 {/if}
 
 {#if judged}
 	{#if p.type !== 'choice' && feedback && !feedback.ok}
-		<div class="answer-line">정답은 <b>{p.answers?.[0]}</b></div>
+		<div class="answer-line rise">정답은 <b>{p.answers?.[0]}</b></div>
 	{/if}
-	<div class="explain">
+	<div class="explain rise" style="--i:1">
 		<b>해설</b>
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -- 해설은 우리 데이터다 -->
 		{@html p.explain}
 	</div>
 {:else}
 	<div class="actions">
-		<button class="btn-outline" onclick={() => settle(false, '정답을 확인했어요')}>모르겠어요</button>
-		{#if p.type !== 'choice'}<button class="btn-primary" onclick={submitText}>확인</button>{/if}
+		<button class="btn-outline press white" onclick={() => settle(false, '정답을 확인했어요')}>모르겠어요</button>
+		{#if p.type !== 'choice'}<button class="btn-primary press" onclick={submitText}>확인</button>{/if}
 	</div>
 {/if}
 
@@ -177,18 +180,23 @@
 	input[type='text'] {
 		width: 100%;
 		margin-top: 16px;
-		height: 50px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
-		padding: 0 14px;
-		font-size: 16px;
-		background: #fff;
+		min-height: 52px;
+		border-radius: var(--radius-md);
+		border: 2px solid transparent;
+		padding: 0 16px;
+		font-size: 17px;
+		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		color: var(--text);
 		font-family: inherit;
+		transition:
+			border-color 150ms var(--ease-out),
+			box-shadow 150ms var(--ease-out);
 	}
 	input[type='text']:focus {
 		outline: none;
-		border: 1.5px solid var(--accent);
+		border-color: var(--accent);
+		box-shadow: 0 0 0 4px rgba(47, 143, 91, 0.14);
 	}
 
 	.choices {
@@ -203,16 +211,25 @@
 		gap: 10px;
 		color: var(--text);
 		-webkit-text-fill-color: currentColor;
+		position: relative;
+		min-height: 52px;
 		padding: 12px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
-		background: #fff;
+		border-radius: var(--radius-md);
+		border: 2px solid transparent;
+		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		text-align: left;
 		cursor: pointer;
 		font-family: inherit;
 		transition:
+			transform 160ms var(--ease-out),
 			background var(--dur-move) ease,
-			border-color var(--dur-move) ease;
+			border-color var(--dur-move) ease,
+			box-shadow var(--dur-move) ease;
+	}
+	.choice:focus-visible {
+		outline: none;
+		border-color: var(--accent);
 	}
 	.choice:disabled {
 		cursor: default;
@@ -246,11 +263,17 @@
 	}
 	.choice.ok {
 		background: var(--correct-bg);
-		border-color: var(--accent-text);
+		border-color: var(--accent);
+		box-shadow: 0 0 0 4px rgba(47, 143, 91, 0.14);
+	}
+	.choice.ok .badge {
+		background: var(--btn-face);
+		color: #fff;
 	}
 	.choice.bad {
 		background: var(--danger-bg);
 		border-color: var(--danger);
+		box-shadow: none;
 	}
 
 	.hint-row {
@@ -278,27 +301,29 @@
 		font-weight: 700;
 		color: var(--gold-text);
 		background: var(--gold-bg);
-		border: 1px solid var(--gold);
-		border-radius: 10px;
-		padding: 5px 12px;
+		border: 0;
+		border-radius: var(--radius-pill);
+		box-shadow: inset 0 0 0 1.5px var(--gold);
+		min-height: 32px;
+		padding: 5px 14px;
 		cursor: pointer;
 		font-family: inherit;
 	}
 	.hint-btn:disabled {
 		color: var(--muted-2);
 		background: var(--panel-2);
-		border-color: var(--border);
+		box-shadow: none;
 		cursor: default;
 	}
 	.hint-box {
 		margin-top: 10px;
 		background: var(--gold-bg);
-		border: 1px solid var(--gold);
-		border-radius: 12px;
-		padding: 12px 14px;
-		font-size: 13.5px;
+		border-radius: var(--radius-sm);
+		box-shadow: inset 4px 0 0 var(--gold);
+		padding: 12px 14px 12px 18px;
+		font-size: 14.5px;
 		color: var(--gold-text);
-		line-height: 1.6;
+		line-height: 1.65;
 	}
 
 	.feedback {
@@ -306,16 +331,14 @@
 		align-items: center;
 		gap: 8px;
 		margin-top: 14px;
-		padding: 11px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--danger);
+		padding: 12px 16px;
+		border-radius: var(--radius-md);
 		background: var(--danger-bg);
 		color: var(--danger);
-		font-size: 14px;
-		font-weight: 700;
+		font-size: 15px;
+		font-weight: 800;
 	}
 	.feedback.ok {
-		border-color: var(--accent-text);
 		background: var(--correct-bg);
 		color: var(--accent-text);
 	}
@@ -326,10 +349,10 @@
 	.answer-line {
 		margin-top: 10px;
 		background: var(--correct-bg);
-		border: 1px solid var(--accent);
-		border-radius: 12px;
-		padding: 11px 14px;
-		font-size: 14px;
+		border-radius: var(--radius-sm);
+		box-shadow: inset 4px 0 0 var(--accent);
+		padding: 12px 14px 12px 18px;
+		font-size: 15px;
 		font-weight: 700;
 		color: var(--text);
 	}
@@ -339,16 +362,24 @@
 	}
 	.explain {
 		margin-top: 14px;
-		background: var(--panel-2);
-		border-radius: 12px;
-		padding: 13px 14px;
-		font-size: 13.5px;
-		color: var(--muted);
+		background: var(--panel);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
+		padding: 16px 16px 18px;
+		font-size: 15.5px;
+		color: var(--text);
 		line-height: 1.7;
 		word-break: keep-all;
 	}
+	.explain > b:first-child {
+		display: block;
+		margin-bottom: 6px;
+		font-size: 13px;
+		font-weight: 900;
+		color: var(--accent-text);
+	}
 	.explain b {
-		color: var(--text);
+		color: var(--ink-strong);
 	}
 
 	.actions {
@@ -356,41 +387,15 @@
 		gap: 8px;
 		margin-top: 16px;
 	}
+	/* 면 · 눌림은 전역 .press(.white) — 여기서는 나눠 갖는 폭과 글자만 */
 	.btn-outline {
 		flex: 1;
-		height: 48px;
-		border-radius: 12px;
-		background: transparent;
+		padding: 12px 10px;
 		color: var(--muted);
-		font-size: 14px;
-		font-weight: 700;
-		border: 1px solid var(--border-strong);
-		cursor: pointer;
-		font-family: inherit;
-	}
-	.btn-outline:disabled {
-		color: var(--muted-2);
-		cursor: default;
+		font-size: 15px;
 	}
 	.btn-primary {
 		flex: 2;
-		height: 48px;
-		border-radius: 12px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 15px;
-		font-weight: 800;
-		border: none;
-		cursor: pointer;
-		box-shadow: 0 6px 0 var(--accent-press);
-		font-family: inherit;
-		transition:
-			transform var(--dur-tap) var(--ease-out),
-			box-shadow var(--dur-tap) var(--ease-out);
-	}
-	.btn-primary:active {
-		transform: translateY(3px);
-		box-shadow: 0 3px 0 var(--accent-press);
 	}
 	.btn-primary.wide {
 		width: 100%;

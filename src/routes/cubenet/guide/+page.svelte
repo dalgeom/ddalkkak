@@ -87,7 +87,7 @@
 		</p>
 	</header>
 
-	<section class="sec">
+	<section class="sec article rise-soft">
 		<h2>먼저 — 접는 방향은 하나뿐입니다</h2>
 		<p>
 			전개도는 종이 한 장이고, 그림은 한쪽 면에만 그려져 있습니다. 주사위는 눈이 바깥에 있어야
@@ -100,14 +100,14 @@
 		</p>
 	</section>
 
-	<section class="sec">
+	<section class="sec article rise-soft">
 		<h2>규칙 1 — 한 칸 건너뛰면 마주 본다</h2>
 		<p>
 			일직선으로 세 칸이 붙어 있으면, <b>양 끝 두 칸은 접었을 때 서로 마주 봅니다.</b> 가운데 칸을
 			바닥으로 두고 양쪽을 세워 보면 당연한 얘기예요.
 		</p>
 		<div class="figrow">
-			<div class="fig">
+			<div class="fig rise">
 				<CubeNetFigure
 					rows={['###', '.#.', '.#.']}
 					cells={straightCells}
@@ -123,14 +123,14 @@
 		</p>
 	</section>
 
-	<section class="sec">
+	<section class="sec article rise-soft">
 		<h2>규칙 2 — ㄱ자로 꺾이면 이웃이다</h2>
 		<p>
 			대각선에 놓인 두 칸이 ㄱ자로 이어져 있으면, 그 둘은 접었을 때 <b>모서리에서 맞닿는 이웃</b>입니다.
 			절대 마주 보지 않아요.
 		</p>
 		<div class="figrow">
-			<div class="fig">
+			<div class="fig rise">
 				<CubeNetFigure rows={['##..', '.###']} cells={elbowCells} faceOf={[0, 1, 2, 3, 4, 5]} size={40} />
 				<span class="cap">ㄱ자로 꺾인 칸끼리는 서로 이웃</span>
 			</div>
@@ -141,7 +141,7 @@
 		</p>
 	</section>
 
-	<section class="sec">
+	<section class="sec article rise-soft">
 		<h2>규칙 3 — 남은 둘은 거울상으로 갈린다</h2>
 		<p>
 			마주 보는 면으로 걸러내고 나면 보통 <b>두 개가 남습니다.</b> 세 면은 똑같은데 좌우 배치만 다른
@@ -175,7 +175,7 @@
 
 	<div class="adwrap"><AdSlot label="전개도 가이드" /></div>
 
-	<section class="sec">
+	<section class="sec article rise-soft">
 		<h2>직접 접어보기</h2>
 		<p class="sub">
 			말로 읽는 것보다 한 번 접어보는 게 빠릅니다. 슬라이더를 천천히 움직여 보고, 그림을 끌어서
@@ -211,7 +211,7 @@
 				oninput={() => (smooth = false)}
 			/>
 			<button
-				class="mini"
+				class="mini press white sm"
 				onclick={() => {
 					smooth = true;
 					fold = fold > 0.5 ? 0 : 1;
@@ -222,7 +222,7 @@
 		</div>
 	</section>
 
-	<section class="sec">
+	<section class="sec article rise-soft">
 		<h2>순서대로 정리하면</h2>
 		<ol class="steps">
 			<li><b>마주 보는 면 세 쌍을 먼저 묶는다.</b> 한 칸 건너뛴 칸끼리, ㄱ자는 이웃.</li>
@@ -232,7 +232,7 @@
 		</ol>
 	</section>
 
-	<section class="sec">
+	<section class="sec article rise-soft">
 		<h2>딸깍의 전개도 문제는 이렇게 만듭니다</h2>
 		<p>
 			사람이 문제를 쓰지 않습니다. 여섯 칸짜리 조각을 <b>216가지</b> 전부 만들어 실제로 접히는
@@ -246,9 +246,9 @@
 		</p>
 	</section>
 
-	<section class="sec ctas">
-		<a class="cta" href="/cubenet">전개도 문제 풀러 가기 <span aria-hidden="true">→</span></a>
-		<a class="cta ghost" href="/" use:ctaTrack={'foot'}>오늘의 10문제 풀러 가기</a>
+	<section class="sec ctas rise-soft">
+		<a class="cta press block" href="/cubenet">전개도 문제 풀러 가기 <span class="nudge-arrow" aria-hidden="true">→</span></a>
+		<a class="cta ghost press white block" href="/" use:ctaTrack={'foot'}>오늘의 10문제 풀러 가기</a>
 	</section>
 </article>
 
@@ -257,48 +257,49 @@
 		color: var(--text);
 	}
 
+	/* 구역 = 전역 .article 카드(그림자 · 17px). h2는 첫 줄이라 위 여백을 없앤다 */
 	.sec h2 {
-		font-size: 17px;
+		font-size: 19px;
 		font-weight: 800;
-		margin: 0 0 8px;
+		margin: 0 0 12px;
 		word-break: keep-all;
 	}
 	.sec p {
-		margin: 0 0 10px;
-		font-size: 14px;
-		line-height: 1.8;
-		color: var(--muted);
+		margin: 0 0 12px;
+		font-size: 16px;
+		line-height: 1.75;
+		color: var(--text);
 		word-break: keep-all;
 	}
 	.sec p b {
-		color: var(--text);
+		color: var(--ink-strong);
 	}
 	.sub {
-		font-size: 13px !important;
+		font-size: 14px !important;
+		color: var(--muted) !important;
 	}
 	.note {
 		background: var(--panel-2);
-		border-left: 3px solid var(--accent);
-		border-radius: 0 12px 12px 0;
-		padding: 11px 14px;
-		font-size: 13.5px !important;
+		border-radius: var(--radius-sm);
+		box-shadow: inset 4px 0 0 var(--accent);
+		padding: 12px 14px 12px 18px;
+		font-size: 14.5px !important;
 	}
 
 	.figrow {
 		display: flex;
 		gap: 12px;
-		margin: 12px 0;
+		margin: 14px 0;
 	}
 	.fig {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 7px;
+		gap: 8px;
 		flex: 1;
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 14px;
-		padding: 14px 10px;
+		border-radius: var(--radius-md);
+		padding: 16px 10px;
 	}
 	.cap {
 		font-size: 12px;
@@ -309,30 +310,34 @@
 	}
 
 	.ringbox {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 14px 15px;
+		background: var(--panel-2);
+		border-radius: var(--radius-md);
+		padding: 16px;
+		margin-top: 14px;
 	}
 	.ringlead {
-		margin: 0 0 9px !important;
-		font-size: 13.5px !important;
+		margin: 0 0 10px !important;
+		font-size: 14.5px !important;
 		color: var(--text) !important;
 	}
 	.ringrow {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 5px;
-		margin-bottom: 10px;
+		gap: 6px;
+		margin-bottom: 12px;
 	}
 	.rf {
-		padding: 5px 10px;
-		background: var(--panel-2);
-		border: 1px solid var(--border-strong);
-		border-radius: 8px;
-		font-size: 12.5px;
-		font-weight: 700;
+		padding: 6px 12px;
+		background: var(--panel);
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-1);
+		font-size: 13px;
+		font-weight: 800;
+	}
+	.ringbox .note {
+		background: var(--panel);
+		margin: 0 !important;
 	}
 	.rf.back {
 		color: var(--muted-2);
@@ -347,8 +352,7 @@
 		display: flex;
 		justify-content: center;
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 16px;
+		border-radius: var(--radius-md);
 		padding: 16px 12px;
 	}
 	.answer-row {
@@ -363,8 +367,8 @@
 	}
 	.stage {
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
+		box-shadow: inset 0 1px 3px hsl(var(--shadow-color) / 0.08);
 		touch-action: none;
 		cursor: grab;
 		user-select: none;
@@ -385,34 +389,21 @@
 		flex: 1;
 		accent-color: var(--accent-text);
 	}
+	/* 모양은 전역 .press.white.sm — 여기서는 줄어들지 않게만 */
 	.mini {
 		flex: none;
-		padding: 8px 13px;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
-		font-family: inherit;
-		font-size: 12.5px;
-		font-weight: 700;
-		color: var(--text);
-		cursor: pointer;
 	}
 
+	/* 번호 배지 · 간격은 전역 .article .steps */
 	.steps {
-		margin: 0;
-		padding-left: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 9px;
+		margin: 0 !important;
 	}
 	.steps li {
-		font-size: 13.5px;
-		line-height: 1.75;
-		color: var(--muted);
-		word-break: keep-all;
+		font-size: 16px;
+		color: var(--text);
 	}
 	.steps b {
-		color: var(--text);
+		color: var(--ink-strong);
 	}
 
 	.adwrap {
@@ -424,29 +415,9 @@
 		flex-direction: column;
 		gap: 8px;
 	}
+	/* 면 · 눌림은 전역 .press(.white) */
 	.cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
 		min-height: 54px;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 15.5px;
-		font-weight: 800;
 		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
-	}
-	.cta.ghost {
-		background: var(--panel);
-		color: var(--text);
-		border: 1px solid var(--border-strong);
-		box-shadow: none;
-		font-weight: 700;
 	}
 </style>

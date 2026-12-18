@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { playChip } from '$lib/chipField';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import type { Problem } from '$lib/problems';
 	import { isCorrectText, answerPlaceholder, pickOptions, isCloseAnswer, hintUnlocked, displayChoices, type Mark } from '$lib/game';
 	import PickChips from '$lib/components/PickChips.svelte';
@@ -40,6 +41,35 @@
 		if (r.top < 0 || r.bottom > window.innerHeight - 80) feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	});
 	let picked = $state<number | null>(null);
+
+	// 판정 손맛 — 맞으면 짧은 진동, 틀리면 틀린 자리를 흔든다(모르겠어요는 흔들지 않는다). 상태는 건드리지 않고 클래스만 붙였다 뗀다
+	const buzz = (pat: number | number[]) => {
+		if ('vibrate' in navigator && navigator.userActivation?.hasBeenActive && !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(pat);
+	};
+	function jiggle(el: Element | null) {
+		if (!el) return;
+		el.classList.remove('shake');
+		void (el as HTMLElement).offsetWidth;
+		el.classList.add('shake');
+		el.addEventListener('animationend', () => el.classList.remove('shake'), { once: true });
+	}
+	let cardEl = $state<HTMLElement>();
+	$effect(() => {
+		const f = feedback;
+		if (!f || !cardEl) return;
+		if (f.ok) {
+			buzz(12);
+			return;
+		}
+		if (
+			f.msg === '정답을 확인했어요' &&
+			untrack(() => picked === null || wrongAttempts < Math.max(1, Math.min(2, (p.choices?.length ?? 4) - 1)))
+		)
+			return;
+		buzz([30, 40, 30]);
+		const card = cardEl;
+		tick().then(() => jiggle(card.querySelector('.choice.bad') ?? card.querySelector('input[type="text"]') ?? card.querySelector('.q')));
+	});
 
 	let shownHints = $derived(p.hints ? p.hints.slice(0, hintsUsed) : []);
 	let hintWaitSec = $derived(Math.max(1, Math.ceil(((hintsUsed <= 1 ? 10000 : 25000) - elapsedMs) / 1000)));
@@ -112,7 +142,7 @@
 
 <p class="from">{data.fromRead ? '글에서 이어지는 문제예요.' : friendLine(data.friend)}</p>
 
-<section class="card">
+<section class="card play-card q-enter" bind:this={cardEl}>
 	<span class="cat-chip">{playChip(p)}</span>
 
 	<div class="q">
@@ -137,8 +167,9 @@
 		<div class="choices">
 			{#each p.choices ?? [] as c, i (i)}
 				<button
-					class="choice"
+					class="choice tap"
 					class:ok={judged && i === p.answerIndex}
+					class:pop-ok={judged && feedback?.ok && i === p.answerIndex}
 					class:bad={picked === i && i !== p.answerIndex}
 					disabled={judged}
 					onclick={() => submitChoice(i)}
@@ -165,7 +196,7 @@
 	{#if !judged && p.hints?.length}
 		<div class="hint-row">
 			<button
-				class="hint-btn"
+				class="hint-btn tap"
 				disabled={hintsUsed >= p.hints.length || !hintUnlocked(hintsUsed, elapsedMs, wrongAttempts)}
 				onclick={showHint}
 			>
@@ -184,7 +215,11 @@
 
 	{#if feedback}
 		<div class="feedback" class:ok={feedback.ok} bind:this={feedbackEl}>
-			<span class="fmark">{feedback.ok ? '✓' : '✕'}</span>
+			<span class="fmark" class:stamp={feedback.ok}
+				>{feedback.ok ? '✓' : '✕'}{#if feedback.ok}<span class="burst" aria-hidden="true"
+						>{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span
+					>{/if}</span
+			>
 			<span>{feedback.msg}</span>
 		</div>
 	{/if}
@@ -197,11 +232,11 @@
 		{#if versus}<p class="versus">{versus}</p>{/if}
 		<SendProblem id={p.id} mark={mine} from="q" />
 	{:else if p.type === 'choice'}
-		<button class="btn-outline wide" onclick={() => settle('miss', '정답을 확인했어요')}>모르겠어요</button>
+		<button class="btn-outline wide press white sm block" onclick={() => settle('miss', '정답을 확인했어요')}>모르겠어요</button>
 	{:else}
 		<div class="actions">
-			<button class="btn-outline" onclick={() => settle('miss', '정답을 확인했어요')}>모르겠어요</button>
-			<button class="btn-primary" onclick={submitText}>확인</button>
+			<button class="btn-outline press white sm" onclick={() => settle('miss', '정답을 확인했어요')}>모르겠어요</button>
+			<button class="btn-primary press" onclick={submitText}>확인</button>
 		</div>
 	{/if}
 </section>
@@ -209,11 +244,11 @@
 <!-- 받은 사람 대부분은 딸깍을 처음 본다. 푼 뒤에만 크게, 풀기 전엔 한 줄로 -->
 <section class="next" class:big={judged}>
 	<p class="next-copy">딸깍은 이런 문제를 하루 10개 내요. 규칙을 찾는 문제와 상식, 성냥개비, 전개도가 섞여 나와요.</p>
-	<a class="btn-primary link" href="/" onclick={() => track('q_to_daily', { id: p.id, judged: judged ? 1 : 0 })}
-		>오늘의 10문제 풀러 가기</a
+	<a class="btn-primary link press block" href="/" onclick={() => track('q_to_daily', { id: p.id, judged: judged ? 1 : 0 })}
+		>오늘의 10문제 풀러 가기{#if judged}<Icon name="arrow" size={20} class="nudge-arrow" />{/if}</a
 	>
 	{#if judged}
-		<a class="more" href="/play" onclick={() => track('q_to_play', { id: p.id })}>이런 문제 더 풀기 (무한 연습)</a>
+		<a class="more tap" href="/play" onclick={() => track('q_to_play', { id: p.id })}>이런 문제 더 풀기 (무한 연습)</a>
 	{/if}
 </section>
 
@@ -226,10 +261,11 @@
 		word-break: keep-all;
 	}
 	.card {
-		border: 1px solid var(--border-strong);
+		border: 0;
 		background: var(--panel);
-		border-radius: 18px;
-		padding: 18px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 20px 18px;
 	}
 	.cat-chip {
 		display: inline-block;
@@ -237,8 +273,8 @@
 		font-weight: 700;
 		background: var(--panel-2);
 		color: var(--muted);
-		padding: 3px 9px;
-		border-radius: 7px;
+		padding: 4px 11px;
+		border-radius: var(--radius-pill);
 	}
 	.q {
 		margin-top: 14px;
@@ -252,18 +288,22 @@
 	input[type='text'] {
 		width: 100%;
 		margin-top: 16px;
-		min-height: 50px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		min-height: 52px;
+		border-radius: var(--radius-md);
+		border: 2px solid var(--border-strong);
 		padding: 0 14px;
 		font-size: 16px;
 		background: #fff;
 		color: var(--text);
 		font-family: inherit;
+		transition:
+			border-color var(--dur-s) var(--ease-out-soft),
+			box-shadow var(--dur-s) var(--ease-out-soft);
 	}
 	input[type='text']:focus {
 		outline: none;
-		border: 1.5px solid var(--accent);
+		border-color: var(--accent);
+		box-shadow: 0 0 0 4px var(--accent-soft);
 	}
 	.choices {
 		display: flex;
@@ -277,24 +317,39 @@
 		gap: 10px;
 		color: var(--text);
 		-webkit-text-fill-color: currentColor;
+		min-height: 52px;
 		padding: 12px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		border: 2px solid var(--border);
 		background: #fff;
+		box-shadow: 0 3px 0 var(--border);
 		text-align: left;
 		cursor: pointer;
 		font-family: inherit;
+		transition:
+			background-color var(--dur-s) var(--ease-out-soft),
+			border-color var(--dur-s) var(--ease-out-soft),
+			box-shadow var(--dur-s) var(--ease-out-soft);
+	}
+	.choice:active:not(:disabled) {
+		box-shadow: 0 1px 0 var(--border);
 	}
 	.choice:disabled {
 		cursor: default;
 	}
 	.choice.ok {
-		background: var(--correct-bg);
-		border-color: var(--accent-text);
+		background: var(--green-tint);
+		border-color: var(--accent);
+		box-shadow: 0 3px 0 var(--accent);
+	}
+	.choice.ok .badge {
+		background: var(--accent);
+		color: #fff;
 	}
 	.choice.bad {
-		background: var(--danger-bg);
+		background: var(--wrong-bg);
 		border-color: var(--danger);
+		box-shadow: 0 3px 0 var(--danger);
 	}
 	.badge {
 		width: 24px;
@@ -321,23 +376,27 @@
 		font-weight: 700;
 		color: var(--gold-text);
 		background: var(--gold-bg);
-		border: 1px solid var(--gold);
-		border-radius: 10px;
-		padding: 5px 12px;
+		border: 0;
+		border-radius: var(--radius-pill);
+		box-shadow: 0 2px 0 var(--gold);
+		min-height: 36px;
+		padding: 6px 14px;
 		cursor: pointer;
 		font-family: inherit;
 	}
 	.hint-btn:disabled {
 		color: var(--muted-2);
 		background: var(--panel-2);
-		border-color: var(--border);
+		box-shadow: none;
 		cursor: default;
 	}
 	.hint-box {
 		margin-top: 10px;
 		background: var(--gold-bg);
-		border: 1px solid var(--gold);
-		border-radius: 12px;
+		border: 0;
+		border-left: 4px solid var(--gold);
+		border-radius: var(--radius-md);
+		animation: rise-soft 400ms var(--ease-spring-soft) both;
 		padding: 12px 14px;
 		font-size: 13.5px;
 		color: var(--gold-text);
@@ -348,24 +407,43 @@
 		align-items: center;
 		gap: 8px;
 		margin-top: 14px;
-		padding: 11px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--danger);
-		background: var(--danger-bg);
-		color: var(--danger);
+		padding: 12px 14px;
+		border-radius: var(--radius-md);
+		border: 0;
+		background: var(--wrong-bg);
+		color: var(--wrong-ink);
 		font-size: 14px;
 		font-weight: 700;
+		animation: rise-soft 400ms var(--ease-spring-soft) both;
 	}
 	.feedback.ok {
-		border-color: var(--accent-text);
-		background: var(--correct-bg);
-		color: var(--accent-text);
+		background: var(--green-tint);
+		color: var(--green-tint-ink);
+	}
+	.fmark {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: var(--danger);
+		color: #fff;
+		font-size: 13px;
+		font-weight: 900;
+	}
+	.feedback.ok .fmark {
+		background: var(--accent);
 	}
 	.answer-line {
 		margin-top: 10px;
-		background: var(--correct-bg);
-		border: 1px solid var(--accent);
-		border-radius: 12px;
+		background: var(--green-tint);
+		border: 0;
+		border-left: 4px solid var(--accent);
+		border-radius: var(--radius-md);
+		animation: rise-soft 400ms var(--ease-spring-soft) both;
 		padding: 11px 14px;
 		font-size: 14px;
 		font-weight: 700;
@@ -376,12 +454,13 @@
 	.explain {
 		margin-top: 14px;
 		background: var(--panel-2);
-		border-radius: 12px;
-		padding: 13px 14px;
+		border-radius: var(--radius-md);
+		padding: 14px 16px;
 		font-size: 13.5px;
 		color: var(--muted);
 		line-height: 1.7;
 		word-break: keep-all;
+		animation: rise-soft 400ms var(--ease-spring-soft) 80ms both;
 	}
 	.explain b {
 		color: var(--text);
@@ -398,40 +477,22 @@
 		gap: 8px;
 		margin-top: 16px;
 	}
+	/* 모양은 전역 .press가 맡는다 — 여기는 배치만 */
 	.btn-outline {
 		flex: 1;
-		min-height: 48px;
-		border-radius: 12px;
-		background: transparent;
-		color: var(--muted);
-		font-size: 14px;
-		font-weight: 700;
-		border: 1px solid var(--border-strong);
-		cursor: pointer;
-		font-family: inherit;
 	}
 	.btn-outline.wide {
-		width: 100%;
 		margin-top: 16px;
 	}
-	.btn-primary {
+	.actions .btn-primary {
 		flex: 2;
-		min-height: 48px;
-		border-radius: 12px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 15px;
-		font-weight: 800;
-		border: none;
-		cursor: pointer;
-		box-shadow: 0 6px 0 var(--accent-press);
-		font-family: inherit;
 	}
 	.next {
-		margin-top: 18px;
-		padding: 14px 16px;
-		border-radius: 16px;
-		background: var(--panel-2);
+		margin-top: 20px;
+		padding: 18px;
+		border-radius: var(--radius-lg);
+		background: var(--panel);
+		box-shadow: var(--shadow-1);
 	}
 	.next-copy {
 		margin: 0 0 12px;
@@ -445,9 +506,7 @@
 		color: var(--text);
 	}
 	.link {
-		display: flex;
-		align-items: center;
-		justify-content: center;
+		gap: 6px;
 		text-decoration: none;
 	}
 	.more {

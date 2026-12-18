@@ -163,14 +163,14 @@
 		</p>
 	</header>
 
-	<section class="setup" aria-label="띄우기 설정">
+	<section class="setup play-card" aria-label="띄우기 설정">
 		<h2 class="sh">분야</h2>
 		<div class="chips" role="radiogroup" aria-label="분야">
-			<button role="radio" aria-checked={cat === 'all'} class:on={cat === 'all'} onclick={() => (cat = 'all')}>
+			<button class="tap" role="radio" aria-checked={cat === 'all'} class:on={cat === 'all'} onclick={() => (cat = 'all')}>
 				전체 <span>{data.total}</span>
 			</button>
 			{#each data.cats as c (c.slug)}
-				<button role="radio" aria-checked={cat === c.slug} class:on={cat === c.slug} onclick={() => (cat = c.slug)}>
+				<button class="tap" role="radio" aria-checked={cat === c.slug} class:on={cat === c.slug} onclick={() => (cat = c.slug)}>
 					{c.name} <span>{c.count}</span>
 				</button>
 			{/each}
@@ -178,9 +178,9 @@
 
 		<h2 class="sh">난이도</h2>
 		<div class="chips" role="radiogroup" aria-label="난이도">
-			<button role="radio" aria-checked={grade === 'all'} class:on={grade === 'all'} onclick={() => (grade = 'all')}>골고루</button>
+			<button class="tap" role="radio" aria-checked={grade === 'all'} class:on={grade === 'all'} onclick={() => (grade = 'all')}>골고루</button>
 			{#each data.grades as g (g.name)}
-				<button role="radio" aria-checked={grade === g.name} class:on={grade === g.name} onclick={() => (grade = g.name)}>
+				<button class="tap" role="radio" aria-checked={grade === g.name} class:on={grade === g.name} onclick={() => (grade = g.name)}>
 					{g.name} <span>{g.count}</span>
 				</button>
 			{/each}
@@ -189,18 +189,18 @@
 		<h2 class="sh">문제 수</h2>
 		<div class="chips" role="radiogroup" aria-label="문제 수">
 			{#each SIZES as n (n)}
-				<button role="radio" aria-checked={size === n} class:on={size === n} onclick={() => (size = n)}>{n}문제</button>
+				<button class="tap" role="radio" aria-checked={size === n} class:on={size === n} onclick={() => (size = n)}>{n}문제</button>
 			{/each}
 		</div>
 
-		<button class="cta" onclick={start} disabled={loading}>
-			{loading ? '문제 섞는 중…' : `${catName} ${size}문제 띄우기`} <span aria-hidden="true">→</span>
+		<button class="cta press block" onclick={start} disabled={loading}>
+			{loading ? '문제 섞는 중…' : `${catName} ${size}문제 띄우기`} <span class="nudge-arrow" aria-hidden="true">→</span>
 		</button>
 		{#if failed}<p class="err" role="alert">문제를 받아 오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>{/if}
 		<p class="sub">오늘과 내일의 10문제에 든 상식은 빼고 뽑아요. 고른 분야에 그 난이도가 모자라면 다른 난이도도 섞어요.</p>
 	</section>
 
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">이렇게 진행해요</h2>
 		<ol class="steps">
 			<li><b>문제와 보기 넷을 보여 주기.</b> 손을 들거나 ①~④를 손가락으로 펴서 답하게 해요.</li>
@@ -214,7 +214,7 @@
 		</p>
 	</section>
 
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">수업 · 모임에 맞게 고르는 법</h2>
 		<p class="deep">
 			난이도는 학년이 아니라 <b>「그 나이에 처음 보고 맞힐 수 있나」</b>로 매겼어요. 초등은 교과서와 생활에서 한 번쯤 들어 본 것,
@@ -228,7 +228,7 @@
 		</p>
 	</section>
 
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">팀 대항으로 할 때</h2>
 		<p class="deep">
 			팀마다 ①~④ 카드를 한 장씩 들고 「하나 둘 셋」에 동시에 들게 하면, 먼저 외친 팀이 정답을 흘리는 일이 없어요. 맞힌 팀은
@@ -250,37 +250,39 @@
 		<div class="bar">
 			<span class="pos">{ended ? '끝' : `${pos + 1} / ${deck.length}`} · {cur ? `${cur.category} · ${cur.grade}` : catName}</span>
 			<span class="tools">
-				{#if canFull}<button class="tool" onclick={full}>전체 화면</button>{/if}
-				<button class="tool" onclick={close}>끝내기</button>
+				{#if canFull}<button class="tool tap" onclick={full}>전체 화면</button>{/if}
+				<button class="tool tap" onclick={close}>끝내기</button>
 			</span>
 		</div>
 
 		{#if cur}
 			<button class="board" onclick={forward} aria-label="다음 단계로">
-				<span class="q">{@html cur.html}</span>
-				<span class="opts">
+				{#key pos}
+				<span class="q rise-soft">{@html cur.html}</span>
+				<span class="opts rise-soft">
 					{#each cur.choices as ch, i (i)}
-						<span class="opt" class:right={step >= 1 && i === cur.answerIndex} class:dim={step >= 1 && i !== cur.answerIndex}>
+						<span class="opt" class:pop-ok={step >= 1 && i === cur.answerIndex} class:right={step >= 1 && i === cur.answerIndex} class:dim={step >= 1 && i !== cur.answerIndex}>
 							<b>{MARK[i]}</b>{ch}
 						</span>
 					{/each}
 				</span>
+				{/key}
 				<span class="exp" class:show={step >= 2}>{@html cur.explain}</span>
 			</button>
 			<div class="ctl">
-				<button class="c" onclick={back} disabled={pos === 0 && step === 0}>← 이전</button>
-				<button class="c" onclick={() => (step = Math.max(step, 1))} disabled={step >= 1}>정답</button>
-				<button class="c" onclick={() => (step = 2)} disabled={step >= 2}>해설</button>
-				<button class="c go" onclick={next}>{pos === deck.length - 1 ? '끝내기' : '다음'} →</button>
+				<button class="c tap" onclick={back} disabled={pos === 0 && step === 0}>← 이전</button>
+				<button class="c tap" onclick={() => (step = Math.max(step, 1))} disabled={step >= 1}>정답</button>
+				<button class="c tap" onclick={() => (step = 2)} disabled={step >= 2}>해설</button>
+				<button class="c go tap" onclick={next}>{pos === deck.length - 1 ? '끝내기' : '다음'} →</button>
 			</div>
 		{:else}
-			<div class="end">
-				<p class="big">{deck.length}문제 끝!</p>
+			<div class="end rise-soft">
+				<p class="big pop-ok">{deck.length}문제 끝!</p>
 				<p class="small">같은 설정으로 새로 섞거나, 분야를 바꿔 다시 띄워 보세요.</p>
 				<div class="ctl">
-					<button class="c" onclick={back}>← 마지막 문제</button>
-					<button class="c go" onclick={again}>새로 섞기</button>
-					<button class="c" onclick={close}>설정 바꾸기</button>
+					<button class="c tap" onclick={back}>← 마지막 문제</button>
+					<button class="c go tap" onclick={again}>새로 섞기</button>
+					<button class="c tap" onclick={close}>설정 바꾸기</button>
 				</div>
 			</div>
 		{/if}
@@ -307,9 +309,6 @@
 		font-weight: 700;
 	}
 	.setup {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
 		padding: 18px 16px;
 		margin: 20px 0 24px;
 	}
@@ -326,12 +325,14 @@
 		font-size: 14px;
 		font-weight: 700;
 		color: var(--text);
-		background: var(--bg, transparent);
-		border: 1px solid var(--border-strong);
-		border-radius: 10px;
-		padding: 8px 12px;
+		background: var(--panel);
+		border: 1.5px solid var(--border-strong);
+		border-radius: var(--radius-pill);
+		padding: 8px 14px;
 		min-height: 40px;
 		cursor: pointer;
+		box-shadow: var(--shadow-1);
+		transition: background-color var(--dur-s) var(--ease-out), border-color var(--dur-s) var(--ease-out);
 	}
 	.chips button span {
 		color: var(--muted);
@@ -339,8 +340,8 @@
 		margin-left: 2px;
 	}
 	.chips button.on {
-		border-color: var(--accent);
-		background: var(--accent);
+		border-color: var(--btn-face);
+		background: var(--btn-face);
 		color: #fff;
 	}
 	.chips button.on span {
@@ -349,21 +350,9 @@
 	}
 	.cta {
 		margin-top: 18px;
-		width: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
 		gap: 6px;
 		min-height: 54px;
-		border: 0;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font: inherit;
 		font-size: 15.5px;
-		font-weight: 800;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
 	}
 	.cta:disabled {
 		opacity: 0.7;
@@ -375,20 +364,19 @@
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		font-size: 14px;
+		font-size: 15.5px;
 		line-height: 1.8;
 		word-break: keep-all;
 	}
+	.article .sh {
+		font-size: 19px;
+		margin: 0 0 12px;
+	}
 	.deep {
-		margin-top: 10px;
-		font-size: 14px;
-		line-height: 1.85;
-		color: var(--muted);
+		margin-top: 12px;
+		font-size: 15.5px;
+		line-height: 1.8;
 		word-break: keep-all;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 15px 16px;
 	}
 	.deep b {
 		color: var(--text);
@@ -428,8 +416,9 @@
 	.tool {
 		min-height: 44px;
 		padding: 0 14px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
+		border: 1.5px solid var(--border-strong);
 		background: var(--panel);
 		color: var(--text);
 		font: inherit;
@@ -475,22 +464,24 @@
 		text-align: left;
 		padding: 1.6vh 14px;
 		min-height: 48px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		border: 2px solid var(--border-strong);
-		background: var(--panel);
+		background: #fff;
+		box-shadow: 0 3px 0 var(--border-strong);
 		font-size: clamp(16px, min(4.2vw, 4.2vh), 44px);
 		font-weight: 800;
 		line-height: 1.3;
 		word-break: keep-all;
-		transition: opacity 0.2s;
+		transition: opacity var(--dur-s) var(--ease-out), background-color var(--dur-s) var(--ease-out), border-color var(--dur-s) var(--ease-out);
 	}
 	.opt b {
 		color: var(--muted);
 		flex-shrink: 0;
 	}
 	.opt.right {
-		border-color: var(--accent);
-		background: var(--accent);
+		border-color: var(--btn-face);
+		background: var(--btn-face);
+		box-shadow: 0 3px 0 var(--accent-press), var(--shadow-2);
 		color: #fff;
 	}
 	.opt.right b {
@@ -522,9 +513,10 @@
 	}
 	.c {
 		min-height: 50px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		border: 1.5px solid var(--border-strong);
 		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		color: var(--text);
 		font: inherit;
 		font-size: 15px;
@@ -537,9 +529,10 @@
 		cursor: default;
 	}
 	.c.go {
-		background: var(--accent);
-		border-color: var(--accent);
+		background: var(--btn-face);
+		border-color: var(--btn-face);
 		color: #fff;
+		box-shadow: 0 3px 0 var(--accent-press);
 	}
 	.end {
 		flex: 1;

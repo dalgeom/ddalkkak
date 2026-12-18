@@ -99,7 +99,7 @@
 </script>
 
 {#if show}
-	<section class="push" class:ok={done} use:seenOnce={ev('push_seen')}>
+	<section class="push rise-soft" class:ok={done} use:seenOnce={ev('push_seen')}>
 		{#if done}
 			<p class="ok-msg">내일 아침 8시에 알려드릴게요. 오늘 기록은 이어집니다.</p>
 		{:else}
@@ -134,12 +134,14 @@
 	.push {
 		margin-top: 12px;
 		background: var(--panel);
-		border: 2px solid var(--accent);
-		border-radius: 16px;
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		border-top: 4px solid var(--accent);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 16px;
 	}
 	.push.ok {
-		border-color: var(--border);
+		border-top-color: var(--green-tint);
 	}
 	.top {
 		display: flex;
@@ -157,14 +159,19 @@
 		flex: none;
 		width: 28px;
 		height: 28px;
-		border-radius: 9px;
-		border: 1px solid var(--border);
-		background: transparent;
+		border-radius: var(--radius-pill);
+		border: none;
+		background: var(--panel-2);
 		color: var(--muted-2);
 		font-size: 11px;
 		font-weight: 800;
 		cursor: pointer;
 		font-family: inherit;
+		transition: transform 250ms var(--ease-out-soft);
+	}
+	.x:active {
+		transform: scale(0.88);
+		transition-duration: 80ms;
 	}
 	.peek {
 		margin-top: 9px;
@@ -173,9 +180,8 @@
 		flex-wrap: wrap;
 		gap: 4px 10px;
 		padding: 8px 12px;
-		border: 1px dashed var(--border-strong);
-		border-radius: 11px;
-		background: var(--panel-2);
+		border-radius: var(--radius-md);
+		background: var(--green-tint);
 	}
 	.peek span {
 		font-size: 12.5px;
@@ -205,15 +211,27 @@
 		width: 100%;
 		margin-top: 13px;
 		min-height: 52px;
-		border-radius: 13px;
-		background: var(--accent);
+		border-radius: var(--radius-md);
+		background: var(--btn-face);
 		color: #fff;
 		font-size: 16px;
 		font-weight: 800;
 		border: none;
-		box-shadow: 0 5px 0 var(--accent-press);
+		box-shadow: 0 5px 0 var(--btn-edge);
 		cursor: pointer;
 		font-family: inherit;
+		transition:
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft);
+	}
+	.go:active:not(:disabled) {
+		transform: translateY(5px);
+		box-shadow: 0 0 0 var(--btn-edge);
+		transition-duration: 80ms;
+	}
+	.go:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 3px;
 	}
 	a.go {
 		display: flex;

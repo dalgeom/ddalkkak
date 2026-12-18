@@ -117,7 +117,7 @@
 </script>
 
 {#if show}
-	<section class="ins">
+	<section class="ins rise-soft">
 		<div class="top">
 			<h2>{headline}</h2>
 			<button class="x" onclick={close} aria-label="닫기">✕</button>
@@ -143,8 +143,10 @@
 	.ins {
 		margin-top: 12px;
 		background: var(--panel);
-		border: 2px solid var(--accent);
-		border-radius: 16px;
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		border-top: 4px solid var(--accent);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 16px;
 	}
 	.top {
@@ -163,14 +165,19 @@
 		flex: none;
 		width: 28px;
 		height: 28px;
-		border-radius: 9px;
-		border: 1px solid var(--border);
-		background: transparent;
+		border-radius: var(--radius-pill);
+		border: none;
+		background: var(--panel-2);
 		color: var(--muted-2);
 		font-size: 11px;
 		font-weight: 800;
 		cursor: pointer;
 		font-family: inherit;
+		transition: transform 250ms var(--ease-out-soft);
+	}
+	.x:active {
+		transform: scale(0.88);
+		transition-duration: 80ms;
 	}
 	.why {
 		margin-top: 6px;
@@ -183,19 +190,27 @@
 		width: 100%;
 		margin-top: 13px;
 		min-height: 52px;
-		border-radius: 13px;
-		background: var(--accent);
+		border-radius: var(--radius-md);
+		background: var(--btn-face);
 		color: #fff;
 		font-size: 16px;
 		font-weight: 800;
 		border: none;
-		box-shadow: 0 5px 0 var(--accent-press);
+		box-shadow: 0 5px 0 var(--btn-edge);
 		cursor: pointer;
 		font-family: inherit;
+		transition:
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft);
 	}
 	.go:active {
-		transform: translateY(3px);
-		box-shadow: 0 2px 0 var(--accent-press);
+		transform: translateY(5px);
+		box-shadow: 0 0 0 var(--btn-edge);
+		transition-duration: 80ms;
+	}
+	.go:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 3px;
 	}
 	.note {
 		margin-top: 9px;

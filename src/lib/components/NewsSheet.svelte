@@ -48,8 +48,8 @@
 
 <BottomSheet bind:this={sheet} bind:open id="news" title="새로 나왔어요" onclose={seenAll}>
 	<ul>
-		{#each list as n (n.id)}
-			<li>
+		{#each list as n, i (n.id)}
+			<li class="rise" style="--i:{i + 1}">
 				<a href={n.href} onclick={(e) => go(e, n)}>
 					<b>{n.title}</b>
 					<span>{n.body}</span>
@@ -74,11 +74,17 @@
 		flex-direction: column;
 		gap: 3px;
 		padding: 12px 14px;
-		border-radius: 14px;
-		background: var(--panel-2);
-		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--panel);
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		box-shadow: var(--shadow-1);
 		text-decoration: none;
 		color: var(--text);
+		transition: transform 250ms var(--ease-out-soft);
+	}
+	li a:active {
+		transform: scale(0.97);
+		transition-duration: 80ms;
 	}
 	li b {
 		font-size: 15.5px;
@@ -102,13 +108,25 @@
 		margin-top: 14px;
 		padding: 14px;
 		border: none;
-		border-radius: 14px;
-		background: var(--accent);
+		border-radius: var(--radius-md);
+		background: var(--btn-face);
 		color: #fff;
 		font-size: 16px;
 		font-weight: 800;
 		font-family: inherit;
 		cursor: pointer;
-		box-shadow: 0 4px 0 var(--accent-press);
+		box-shadow: 0 5px 0 var(--btn-edge);
+		transition:
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft);
+	}
+	.ok:active {
+		transform: translateY(5px);
+		box-shadow: 0 0 0 var(--btn-edge);
+		transition-duration: 80ms;
+	}
+	.ok:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 3px;
 	}
 </style>

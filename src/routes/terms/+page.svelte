@@ -69,8 +69,8 @@
 
 	<section class="sec">
 		<div class="arts">
-			{#each ARTICLES as a (a.n)}
-				<div class="art">
+			{#each ARTICLES as a, ai (a.n)}
+				<div class="art rise" style="--i:{ai}">
 					<div class="ah"><span class="n">{a.n}</span><b>{a.t}</b></div>
 					{#each a.body as p, i (i)}
 						<p>{p}</p>
@@ -100,13 +100,13 @@
 	.arts {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 12px;
 	}
 	.art {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px 18px 20px;
 	}
 	.ah {
 		display: flex;
@@ -119,7 +119,8 @@
 		height: 22px;
 		flex: none;
 		border-radius: 50%;
-		background: var(--accent);
+		background: var(--btn-face);
+		box-shadow: 0 2px 0 var(--btn-edge);
 		color: #fff;
 		font-size: 12px;
 		font-weight: 800;
@@ -128,12 +129,13 @@
 		justify-content: center;
 	}
 	.ah b {
-		font-size: 15px;
+		font-size: 16px;
+		color: var(--ink-strong);
 	}
 	.art p {
-		font-size: 13.5px;
-		line-height: 1.8;
-		color: var(--muted);
+		font-size: 15px;
+		line-height: 1.75;
+		color: var(--text);
 		word-break: keep-all;
 	}
 	.art p + p {
@@ -153,9 +155,9 @@
 
 	.contact {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 18px;
-		padding: 20px 18px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 22px 18px;
 		text-align: center;
 	}
 	.sh {

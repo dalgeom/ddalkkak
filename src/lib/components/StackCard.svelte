@@ -37,18 +37,18 @@
 	{#if problem.kind === 'iso'}{@html isoSvg(problem.H)}{:else}{@html threeViews(problem)}{/if}
 </div>
 <div class="answer">
-	<div class="inbox" class:ok={judged && ok} class:bad={judged && !ok} aria-live="polite">{input || ' '}</div>
+	<div class="inbox" class:ok={judged && ok} class:bad={judged && !ok} class:pop-ok={judged && ok} class:shake={judged && !ok} aria-live="polite">{input || ' '}</div>
 	<span class="unit">개</span>
 </div>
 {#if !judged}
 	<div class="pad">
 		{#each ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'] as k (k)}
-			<button type="button" onclick={() => press(k)} aria-label={k === '⌫' ? '지우기' : k}>{k}</button>
+			<button type="button" class="press white" onclick={() => press(k)} aria-label={k === '⌫' ? '지우기' : k}>{k}</button>
 		{/each}
-		<button type="button" class="go" disabled={!input} onclick={submit}>확인</button>
+		<button type="button" class="go press" disabled={!input} onclick={submit}>확인</button>
 	</div>
 {:else}
-	<p class="msg" class:okm={ok}>{ok ? '딸깍! 맞혔어요' : `아쉬워요 — 정답은 ${problem.ans}개예요`}</p>
+	<p class="msg rise-soft" class:okm={ok}>{ok ? '딸깍! 맞혔어요' : `아쉬워요 — 정답은 ${problem.ans}개예요`}</p>
 	<div class="explain"><b>해설</b>{@html stackExplain(problem)}</div>
 {/if}
 
@@ -90,24 +90,30 @@
 	}
 	.inbox {
 		min-width: 110px;
-		min-height: 48px;
+		min-height: 52px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border-radius: 12px;
+		border-radius: var(--radius-sm);
 		border: 2px solid var(--border-strong);
 		background: var(--panel);
-		font-size: 24px;
+		box-shadow: var(--shadow-1);
+		font-size: 26px;
 		font-weight: 800;
 		color: var(--text);
+		transition:
+			background var(--dur-s) var(--ease-out),
+			border-color var(--dur-s) var(--ease-out);
 	}
 	.inbox.ok {
 		border-color: var(--accent);
 		background: var(--correct-bg);
+		color: var(--accent-text);
 	}
 	.inbox.bad {
-		border-color: var(--danger);
-		background: var(--danger-bg);
+		border-color: var(--accent-2);
+		background: var(--wrong-bg);
+		color: var(--wrong-ink);
 	}
 	.unit {
 		font-size: 17px;
@@ -117,41 +123,31 @@
 	.pad {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 7px;
+		gap: 9px;
 		max-width: 300px;
 		margin: 0 auto;
 	}
 	.pad button {
-		padding: 13px 0;
-		font-size: 19px;
-		font-weight: 700;
-		border-radius: 12px;
-		border: 1.5px solid var(--border-strong);
-		background: var(--panel);
-		color: var(--text);
-		cursor: pointer;
+		padding: 11px 0;
+		font-size: 20px;
 	}
 	.pad .go {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: #fff;
 		font-size: 16px;
-	}
-	.pad .go:disabled {
-		opacity: 0.45;
-		cursor: default;
 	}
 	.msg {
 		margin-top: 12px;
 		font-size: 15px;
 		font-weight: 800;
-		color: var(--danger);
+		color: var(--wrong-ink);
 	}
 	.msg.okm {
 		color: var(--accent-text);
 	}
 	.explain {
-		margin-top: 8px;
+		margin-top: 10px;
+		padding: 14px 16px;
+		border-radius: var(--radius-md);
+		background: var(--panel-2);
 		font-size: 14px;
 		line-height: 1.7;
 		color: var(--muted);

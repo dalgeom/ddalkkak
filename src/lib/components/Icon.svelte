@@ -19,11 +19,11 @@
 		| 'trophy'
 		| 'timer';
 
-	let { name, size = 18 }: { name: IconName; size?: number } = $props();
+	let { name, size = 18, class: cls = '' }: { name: IconName; size?: number; class?: string } = $props();
 </script>
 
 <svg
-	class="icon"
+	class="icon {cls}"
 	width={size}
 	height={size}
 	viewBox="0 0 24 24"

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { ANIMALS, BUSH, type HideRound } from '$lib/hide';
+	import Icon from './Icon.svelte';
 
 	/**
 	 * 동물 숨바꼭질 한 풀숲(2026-12-11, 단계 도전) — 「시작」을 누르면 친구들이 잠깐 고개를 내밀었다 숨는다.
@@ -124,7 +125,7 @@
 	{/each}
 </div>
 {#if phase === 'ready'}
-	<div class="row"><button type="button" class="go" onclick={start}>시작</button></div>
+	<div class="row"><button type="button" class="go press" onclick={start}>시작<Icon name="arrow" class="nudge-arrow once" /></button></div>
 {/if}
 
 <style>
@@ -168,14 +169,26 @@
 	.hc {
 		position: relative;
 		aspect-ratio: 1;
-		border-radius: 16px;
+		border-radius: var(--radius-md);
 		background: linear-gradient(#d9f99d, #a3e635);
 		overflow: hidden;
 		border: 0;
 		padding: 0;
 		cursor: pointer;
-		box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.06);
+		box-shadow:
+			inset 0 -3px 0 hsl(var(--shadow-color) / 0.08),
+			var(--shadow-2);
 		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+		transition: transform var(--dur-s) var(--ease-out-soft);
+	}
+	.hc:active {
+		transform: scale(0.95);
+		transition-duration: var(--dur-press);
+	}
+	.hc:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.an {
 		position: absolute;
@@ -184,10 +197,11 @@
 		bottom: 0;
 		height: 86%;
 		transform: translateY(92%);
-		transition: transform 0.22s ease-out;
+		transition: transform 0.22s var(--ease-out);
 	}
 	.hc.up .an {
 		transform: translateY(4%);
+		transition: transform var(--dur-m) var(--ease-spring);
 	}
 	.bush {
 		position: absolute;
@@ -201,25 +215,46 @@
 		position: absolute;
 		top: 5px;
 		left: 6px;
-		min-width: 18px;
-		height: 18px;
-		line-height: 18px;
-		border-radius: 9px;
-		background: #1f2937;
-		color: #fff;
+		min-width: 20px;
+		min-height: 20px;
+		line-height: 20px;
+		padding: 0 5px;
+		border-radius: 999px;
+		background: var(--text);
+		color: var(--panel);
 		font-size: 12px;
 		font-weight: 800;
 		text-align: center;
+		box-shadow: var(--shadow-1);
+		animation: badge-in var(--dur-spring) var(--ease-pop) both;
+	}
+	@keyframes badge-in {
+		from {
+			opacity: 0;
+			transform: scale(0.6);
+		}
 	}
 	.hc.found {
-		box-shadow: inset 0 0 0 3px var(--accent);
+		box-shadow:
+			inset 0 0 0 3px var(--accent),
+			var(--shadow-2);
+		animation: found-pop var(--dur-spring) var(--ease-pop);
+	}
+	@keyframes found-pop {
+		40% {
+			transform: scale(1.06);
+		}
 	}
 	.hc.reveal {
-		box-shadow: inset 0 0 0 3px #f59e0b;
+		box-shadow:
+			inset 0 0 0 3px var(--mustard),
+			var(--shadow-2);
 	}
 	.hc.miss {
 		animation: shake 0.4s;
-		box-shadow: inset 0 0 0 3px var(--danger);
+		box-shadow:
+			inset 0 0 0 3px var(--accent-2),
+			var(--shadow-2);
 	}
 	@keyframes shake {
 		0%,
@@ -236,16 +271,9 @@
 	.row {
 		display: flex;
 		justify-content: center;
-		margin-top: 12px;
+		margin-top: 16px;
 	}
 	.go {
-		padding: 12px 28px;
-		font-size: 16px;
-		font-weight: 800;
-		border-radius: 12px;
-		background: var(--accent);
-		border: 1.5px solid var(--accent);
-		color: #fff;
-		cursor: pointer;
+		padding: 12px 30px;
 	}
 </style>

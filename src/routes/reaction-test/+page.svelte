@@ -87,6 +87,21 @@
 		press();
 	}
 
+	// 결과 숫자 올라가기 — Svelte가 그린 글자 노드의 값만 바꾼다
+	function countUp(node: HTMLElement, to: number) {
+		const t = node.firstChild;
+		if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const t0 = performance.now() + 150;
+		let raf = 0;
+		const step = (now: number) => {
+			const k = Math.min(1, Math.max(0, (now - t0) / 600));
+			t.nodeValue = String(Math.round(to * (1 - (1 - k) ** 3)));
+			if (k < 1) raf = requestAnimationFrame(step);
+		};
+		raf = requestAnimationFrame(step);
+		return { destroy: () => cancelAnimationFrame(raf) };
+	}
+
 	function back() {
 		clear();
 		phase = 'cover';
@@ -115,17 +130,17 @@
 				빨간 판이 <b>초록</b>으로 바뀌는 순간 판을 누르세요. 다섯 번 재서 평균을 ms(1000분의 1초)로
 				보여 드려요. 1분이면 끝나요.
 			</p>
-			<button class="btn wide" onclick={start}>테스트 시작</button>
+			<button class="press block wide start" onclick={start}>테스트 시작 <span class="nudge-arrow" aria-hidden="true">→</span></button>
 		</header>
 
-		<section class="about">
-			<h2 class="mh">이 테스트는 무엇을 재나요</h2>
-			<p class="mp long">
+		<section class="article about">
+			<h2>이 테스트는 무엇을 재나요</h2>
+			<p class="lead">
 				신호를 보고 손가락이 움직이기까지 걸린 시간, 곧 <b>단순 반응 시간</b>을 잽니다. 판이 빨간색일
 				때는 기다리고, 1.5초에서 4초 사이 어느 순간 초록으로 바뀌면 바로 누르면 돼요. 바뀌는 때를 매번
 				다르게 해서 박자를 외워 미리 누를 수 없게 했습니다.
 			</p>
-			<p class="mp long">
+			<p>
 				누르는 순간은 손가락이 화면이나 마우스 단추에 닿는 때(<b>pointerdown</b>)로 잡고, 초록이 화면에
 				그려진 때부터 잽니다. 키보드라면 스페이스나 엔터를 눌러도 돼요. 빨간색일 때 먼저 누르면 「너무
 				빨라요」가 뜨고 그 회차만 다시 잽니다. 다섯 번을 채우면 평균과 가장 빠른 기록을 보여 드려요.
@@ -168,33 +183,35 @@
 		</section>
 	{:else}
 		<div class="topbar">
-			<button class="tback" onclick={back}>← 처음</button>
+			<button class="tback tap" onclick={back}>← 처음</button>
 			<span class="tno">{phase === 'done' ? '결과' : `${Math.min(times.length + 1, ROUNDS)} / ${ROUNDS}`}</span>
 		</div>
 		{#if phase !== 'done'}
-			<button class="pad {phase}" {onpointerdown} {onkeydown}>
+			<button class="pad {phase}" class:shake={phase === 'early'} {onpointerdown} {onkeydown}>
+				<!-- 색만으로 알리지 않게 모양도 바꾼다: 기다림 = 빈 고리 · 지금 = 꽉 찬 원 · 빠름 = 막대 · 기록 = 고리 안 점 -->
+				<span class="sig" aria-hidden="true"></span>
 				{#if phase === 'wait'}
 					<b>기다리세요…</b><small>초록으로 바뀌면 누르기</small>
 				{:else if phase === 'go'}
-					<b>지금!</b>
+					<b class="pop-ok">지금!</b>
 				{:else if phase === 'early'}
 					<b>너무 빨라요</b><small>눌러서 이 회차 다시</small>
 				{:else}
-					<b>{last}ms</b><small>눌러서 다음 회차</small>
+					<b class="pop-ok">{last}ms</b><small>눌러서 다음 회차</small>
 				{/if}
 			</button>
 		{:else}
-			<div class="card result">
-				<p class="score"><b>{avg}</b>ms</p>
-				<p class="sub">다섯 번 평균 · 가장 빠른 기록 {best}ms</p>
-				<h2 class="ptitle">{grade.title}</h2>
-				<p class="mp long">{grade.body}</p>
-				<button class="btn wide" onclick={start}>다시 재기</button>
-				<a class="btn ghost wide alink" href="/hide">동물 숨바꼭질 하러 가기 →</a>
+			<div class="card result play-card rise-soft">
+				<p class="score"><b use:countUp={avg}>{avg}</b>ms<span class="burst" aria-hidden="true">{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span></p>
+				<p class="sub pop-ok">다섯 번 평균 · 가장 빠른 기록 {best}ms</p>
+				<h2 class="ptitle stamp">{grade.title}</h2>
+				<p class="body">{grade.body}</p>
+				<button class="press block wide" onclick={start}>다시 재기 <span class="nudge-arrow" aria-hidden="true">→</span></button>
+				<a class="press white block wide alink" href="/hide">동물 숨바꼭질 하러 가기 →</a>
 			</div>
 			<ol class="review">
 				{#each times as t, i (i)}
-					<li class:best={t === best}><b>{i + 1}회</b> — {t}ms{t === best ? ' · 가장 빠름' : ''}</li>
+					<li class="rise" style="--i:{Math.min(i, 7) + 4}" class:best={t === best}><b>{i + 1}회</b> — {t}ms{t === best ? ' · 가장 빠름' : ''}</li>
 				{/each}
 			</ol>
 		{/if}
@@ -222,58 +239,16 @@
 		cursor: pointer;
 		font-family: inherit;
 	}
+	.start {
+		margin-top: 16px;
+	}
 	.about {
-		margin-top: 22px;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 18px 16px;
-	}
-	.mh {
-		font-size: 16px;
-		font-weight: 800;
-		margin: 0 0 8px;
-	}
-	.mp.long {
-		font-size: 13.5px;
-		line-height: 1.8;
-		color: var(--muted);
-		margin: 0 0 12px;
+		margin-top: 28px;
 		word-break: keep-all;
 	}
-	.mp.long b {
-		color: var(--text);
-		font-weight: 700;
-	}
+	/* 질문 묶음은 상자 없이 h3 + p로 글 흐름에 녹인다 */
 	.about .qa {
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		padding: 13px 15px;
-		margin-bottom: 12px;
-	}
-	.about .qa:last-child {
-		margin-bottom: 0;
-	}
-	.about .qa h3 {
-		margin: 0 0 6px;
-		font-size: 13.5px;
-		font-weight: 800;
-		word-break: keep-all;
-	}
-	.about .qa p {
-		margin: 0;
-		font-size: 13px;
-		line-height: 1.8;
-		color: var(--muted);
-		word-break: keep-all;
-	}
-	.about .qa b {
-		color: var(--text);
-	}
-	.about .qa a {
-		color: var(--accent-text);
-		font-weight: 700;
+		display: contents;
 	}
 	.topbar {
 		display: flex;
@@ -293,9 +268,12 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 8px;
+		gap: 10px;
 		border: none;
-		border-radius: var(--radius);
+		border-radius: var(--radius-xl);
+		box-shadow:
+			var(--shadow-2),
+			inset 0 -6px 0 hsl(0 0% 0% / 0.12);
 		color: #fff;
 		font-family: inherit;
 		cursor: pointer;
@@ -304,14 +282,41 @@
 		-webkit-user-select: none;
 		-webkit-tap-highlight-color: transparent;
 	}
+	/* 색이 바뀌는 순간이 곧 신호라 배경은 보간하지 않는다(재는 숫자가 늦어진다) */
+	.pad:focus-visible {
+		outline: 3px solid var(--accent-text);
+		outline-offset: 3px;
+	}
 	.pad b {
-		font-size: 34px;
+		font-size: 36px;
 		font-weight: 900;
+		letter-spacing: -0.01em;
+		font-variant-numeric: tabular-nums;
 	}
 	.pad small {
-		font-size: 14px;
+		font-size: 15px;
 		font-weight: 700;
-		opacity: 0.9;
+		opacity: 0.92;
+	}
+	.sig {
+		width: 64px;
+		height: 64px;
+		margin-bottom: 4px;
+		box-sizing: border-box;
+		border: 6px solid hsl(0 0% 100% / 0.9);
+		border-radius: 50%;
+	}
+	.pad.go .sig {
+		background: #fff;
+	}
+	.pad.early .sig {
+		height: 18px;
+		border: 0;
+		border-radius: 9px;
+		background: hsl(0 0% 100% / 0.9);
+	}
+	.pad.shown .sig {
+		background: radial-gradient(circle, #fff 0 9px, transparent 10px);
 	}
 	.pad.wait {
 		background: #d93b3b;
@@ -326,34 +331,47 @@
 		background: #2f6fd6;
 	}
 	.card {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 4px 16px 20px;
+		padding: 24px 18px 20px;
 	}
 	.result {
 		text-align: center;
-		padding-top: 20px;
 	}
 	.score {
+		position: relative;
 		margin: 0;
 		font-size: 18px;
+		font-weight: 800;
 		color: var(--muted);
 	}
 	.score b {
-		font-size: 40px;
+		font-size: 56px;
 		font-weight: 900;
+		line-height: 1.1;
 		color: var(--accent-text);
+		font-variant-numeric: tabular-nums;
 	}
 	.sub {
-		margin: 2px 0 0;
-		font-size: 13px;
+		margin: 4px 0 0;
+		font-size: 14px;
 		color: var(--muted);
 	}
+	/* 도장처럼 찍히는 등급 */
 	.ptitle {
-		margin: 8px 0 10px;
-		font-size: 19px;
+		display: inline-block;
+		margin: 16px 0 12px;
+		padding: 4px 16px;
+		font-size: 20px;
 		font-weight: 900;
+		color: var(--accent-text);
+		border: 2.5px solid var(--accent);
+		border-radius: var(--radius-sm);
+	}
+	.body {
+		margin: 0 0 6px;
+		font-size: 15px;
+		line-height: 1.7;
+		color: var(--text);
+		word-break: keep-all;
 	}
 	.review {
 		list-style: none;
@@ -365,39 +383,24 @@
 	}
 	.review li {
 		background: var(--panel);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		padding: 12px 14px;
-		font-size: 14px;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
+		padding: 13px 16px;
+		font-size: 15px;
+		font-variant-numeric: tabular-nums;
 		word-break: keep-all;
 	}
 	.review li.best {
-		border-color: var(--accent);
+		background: var(--green-tint);
+		box-shadow:
+			var(--shadow-1),
+			inset 0 0 0 2px var(--accent);
 	}
-	.btn {
-		background: var(--accent);
-		color: #fff;
-		border: none;
-		border-radius: 12px;
-		font-size: 16px;
-		font-weight: 800;
-		padding: 15px 20px;
-		cursor: pointer;
-		font-family: inherit;
-	}
-	.btn.ghost {
-		background: transparent;
-		color: var(--muted);
-		border: 1px solid var(--border);
-	}
-	.btn.wide {
-		width: 100%;
+	.wide {
+		box-sizing: border-box;
 		margin-top: 12px;
 	}
 	.alink {
-		display: block;
-		box-sizing: border-box;
 		text-align: center;
-		text-decoration: none;
 	}
 </style>

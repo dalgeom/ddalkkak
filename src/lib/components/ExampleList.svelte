@@ -82,8 +82,8 @@
 <style>
 	.ex {
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
+		border: 0;
+		border-radius: var(--radius-md);
 		padding: 14px 12px;
 		display: flex;
 		flex-direction: column;

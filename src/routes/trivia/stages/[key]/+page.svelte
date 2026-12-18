@@ -81,20 +81,21 @@
 </svelte:head>
 
 {#if locked && prev}
-	<section class="card result">
+	<section class="card result play-card rise-soft">
 		<span class="kicker">상식 단계 도전 · {title}</span>
 		<h1>아직 잠긴 판이에요</h1>
 		<p class="lead">앞 판을 3문제 이상 맞히면 열려요.</p>
-		<a class="cta" href="/trivia/stages/{prev?.key}">{tierName(data.tier)} {data.inTier - 1}판 하러 가기 <span aria-hidden="true">→</span></a>
-		<a class="ghost" href="/trivia/stages">단계 지도 보기</a>
+		<a class="cta press block" href="/trivia/stages/{prev?.key}">{tierName(data.tier)} {data.inTier - 1}판 하러 가기 <span class="nudge-arrow" aria-hidden="true">→</span></a>
+		<a class="ghost press white block" href="/trivia/stages">단계 지도 보기</a>
 	</section>
 {:else if !done && q}
 	<div class="topbar">
 		<a class="back" href="/trivia/stages">단계 지도</a>
 		<span class="sc">{title} · {pos + 1} / {STAGE_SIZE}</span>
 	</div>
-	<div class="bar"><i style="width:{(marks.length / data.questions.length) * 100}%"></i></div>
-	<section class="card qcard">
+	<div class="bar pbar"><b style="--p:{marks.length / data.questions.length}"></b></div>
+	{#key pos}
+	<section class="card qcard play-card rise-soft">
 		<div class="chips"><span class="lv lv{data.tier}">{tierName(data.tier)}</span><span>{q.category}</span></div>
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -- 문제 문장은 우리 데이터(trivia.ts)다 -->
 		<h2 class="q">{@html q.html}</h2>
@@ -102,27 +103,31 @@
 		<div class="choices">
 			{#each q.choices as c, i (i)}
 				<button
-					class="choice"
+					class="choice tap"
 					class:ok={picked !== null && i === q.answerIndex}
 					class:no={picked === i && i !== q.answerIndex}
+					class:pop-ok={picked === i && i === q.answerIndex}
+					class:shake={picked === i && i !== q.answerIndex}
 					disabled={picked !== null}
 					onclick={() => choose(i)}
 				>
 					<span class="badge">{'ABCDE'[i]}</span>{c}
+					{#if picked === i && i === q.answerIndex}<span class="burst" aria-hidden="true">{#each Array(8) as _, k (k)}<i style="--i:{k}"></i>{/each}</span>{/if}
 				</button>
 			{/each}
 		</div>
 		{#if picked !== null}
-			<p class="verdict" class:right={picked === q.answerIndex}>{picked === q.answerIndex ? '딸깍! 맞혔어요' : '아쉬워요'}</p>
+			<p class="verdict" class:right={picked === q.answerIndex} class:stamp={picked === q.answerIndex}>{picked === q.answerIndex ? '딸깍! 맞혔어요' : '아쉬워요'}</p>
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- 해설은 우리 데이터다 -->
-			<p class="exp">{@html q.explain}</p>
-			<button class="cta" onclick={go}>{pos + 1 < data.questions.length ? '다음 문제' : '결과 보기'} <span aria-hidden="true">→</span></button>
+			<p class="exp rise-soft">{@html q.explain}</p>
+			<button class="cta press block" onclick={go}>{pos + 1 < data.questions.length ? '다음 문제' : '결과 보기'} <span class="nudge-arrow" aria-hidden="true">→</span></button>
 		{/if}
 	</section>
+	{/key}
 {:else if done}
-	<section class="card result">
+	<section class="card result play-card rise-soft">
 		<span class="kicker">상식 단계 도전 · {title}</span>
-		<div class="stars" aria-label="별 {stars}개">{'★'.repeat(stars)}<span>{'★'.repeat(3 - stars)}</span></div>
+		<div class="stars" class:pop-ok={stars > 0} aria-label="별 {stars}개">{'★'.repeat(stars)}<span>{'★'.repeat(3 - stars)}</span></div>
 		<h1>{stars ? `${title} 통과!` : '조금만 더!'}</h1>
 		<p class="lead">
 			5문제 중 {score}문제 맞혔어요.
@@ -131,16 +136,16 @@
 		<div class="marks">{marks.map((m) => (m ? '✅' : '❌')).join(' ')}</div>
 		{#if tierEnd}<TierEndNote tier={data.tier} />{/if}
 		{#if stars && next}
-			<a class="cta" href="/trivia/stages/{next.key}">
-				{next.tier !== data.tier ? `${tierName(next.tier)} 단계로 올라가기` : `${tierName(next.tier)} ${next.inTier}판으로`} <span aria-hidden="true">→</span>
+			<a class="cta press block" href="/trivia/stages/{next.key}">
+				{next.tier !== data.tier ? `${tierName(next.tier)} 단계로 올라가기` : `${tierName(next.tier)} ${next.inTier}판으로`} <span class="nudge-arrow" aria-hidden="true">→</span>
 			</a>
 		{:else if tierEnd}
-			<a class="cta" href="/discover/stages#tier-{data.tier}" onclick={() => track('tstage_tier_end_alt')}>
-				규칙 찾기 퍼즐 {tierName(data.tier)} 도전하기 <span aria-hidden="true">→</span>
+			<a class="cta press block" href="/discover/stages#tier-{data.tier}" onclick={() => track('tstage_tier_end_alt')}>
+				규칙 찾기 퍼즐 {tierName(data.tier)} 도전하기 <span class="nudge-arrow" aria-hidden="true">→</span>
 			</a>
 		{/if}
-		<button class="ghost" class:first={!stars} onclick={again}>이 판 다시 하기</button>
-		<a class="ghost" href="/trivia/stages">단계 지도 보기</a>
+		<button class="ghost press block" class:white={!!stars} class:first={!stars} onclick={again}>이 판 다시 하기</button>
+		<a class="ghost press white block" href="/trivia/stages">단계 지도 보기</a>
 	</section>
 	{#if tierEnd}<PushPrompt dayNum={kstDayNumber(Date.now())} slot="stage" />{/if}
 	<OtherGames current="trivia" />
@@ -148,9 +153,6 @@
 
 <style>
 	.card {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
 		padding: 22px 18px;
 	}
 	.kicker {
@@ -193,17 +195,7 @@
 		color: var(--accent-text);
 	}
 	.bar {
-		height: 6px;
-		border-radius: 4px;
-		background: var(--border);
-		overflow: hidden;
 		margin-bottom: 14px;
-	}
-	.bar i {
-		display: block;
-		height: 100%;
-		background: var(--accent);
-		transition: width 0.25s ease-out;
 	}
 	.chips {
 		display: flex;
@@ -243,31 +235,43 @@
 		gap: 8px;
 	}
 	.choice {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		width: 100%;
+		min-height: 52px;
 		padding: 13px 14px;
-		border-radius: 14px;
-		border: 1.5px solid var(--border-strong);
-		background: var(--panel);
+		border-radius: var(--radius-md);
+		border: 2px solid var(--border-strong);
+		background: #fff;
+		box-shadow: 0 3px 0 var(--border-strong);
 		color: var(--text);
 		font-size: 15.5px;
 		font-weight: 600;
 		text-align: left;
 		font-family: inherit;
 		cursor: pointer;
+		transition: background-color var(--dur-s) var(--ease-out), border-color var(--dur-s) var(--ease-out);
 	}
 	.choice:disabled {
 		cursor: default;
+		color: var(--text);
 	}
 	.choice.ok {
 		border-color: var(--accent);
 		background: var(--correct-bg);
+		box-shadow: 0 3px 0 var(--accent);
+	}
+	.choice.ok .badge {
+		background: var(--btn-face);
+		border-color: var(--btn-face);
+		color: #fff;
 	}
 	.choice.no {
-		border-color: var(--danger);
-		background: var(--danger-bg);
+		border-color: var(--accent-2);
+		background: var(--wrong-bg);
+		box-shadow: 0 3px 0 var(--accent-2);
 	}
 	.badge {
 		flex: none;
@@ -290,6 +294,9 @@
 	}
 	.verdict.right {
 		color: var(--accent-text);
+	}
+	.verdict.stamp {
+		transform-origin: left center;
 	}
 	.exp {
 		margin-top: 6px;
@@ -317,42 +324,17 @@
 		letter-spacing: 3px;
 	}
 	.cta {
-		display: block;
-		width: 100%;
 		margin-top: 18px;
-		padding: 15px;
-		border: none;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
+		min-height: 54px;
 		font-size: 16px;
-		font-weight: 800;
-		font-family: inherit;
 		text-decoration: none;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
-		box-sizing: border-box;
 	}
 	.ghost {
-		display: block;
-		width: 100%;
 		margin-top: 10px;
-		padding: 13px;
-		border-radius: 14px;
-		border: 1px solid var(--border-strong);
-		background: transparent;
-		color: var(--text);
 		font-size: 14.5px;
-		font-weight: 700;
-		font-family: inherit;
 		text-decoration: none;
-		cursor: pointer;
-		box-sizing: border-box;
 	}
 	.ghost.first {
 		margin-top: 18px;
-		background: var(--accent);
-		border-color: var(--accent);
-		color: #fff;
 	}
 </style>

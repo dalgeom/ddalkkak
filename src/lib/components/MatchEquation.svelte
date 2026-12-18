@@ -76,7 +76,8 @@
 <style>
 	.meq {
 		background: #0a0d0a;
-		border-radius: 12px;
+		border-radius: var(--radius-md);
+		box-shadow: inset 0 2px 8px hsl(var(--shadow-color) / 0.5), var(--shadow-1);
 		padding: 16px 12px;
 		display: flex;
 		justify-content: center;

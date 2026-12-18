@@ -41,7 +41,7 @@
 
 <StageMap stages={data.stages} {progress} hrefOf={(key) => `/bee/${key}`} storageKey={BEE_STAGE_KEY} event="bestage" />
 
-<section class="guide">
+<section class="guide article">
 	<h2>잎은 이렇게 놓아요</h2>
 	<p>
 		빈칸을 한 번 누르면 <b>/ 모양 잎</b>, 두 번 누르면 <b>\ 모양 잎</b>, 세 번 누르면 잎이 사라져요. 붕붕이는 잎에 부딪히면 거울에
@@ -102,22 +102,6 @@
 	}
 	.guide {
 		margin-top: 26px;
-	}
-	.guide h2 {
-		margin-top: 20px;
-		font-size: 18px;
-		font-weight: 900;
-	}
-	.guide p,
-	.tiers {
-		margin-top: 8px;
-		font-size: 15px;
-		line-height: 1.75;
-		color: var(--text);
-		word-break: keep-all;
-	}
-	.tiers {
-		padding-left: 18px;
 	}
 	.tiers b {
 		color: var(--accent-text);

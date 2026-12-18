@@ -77,6 +77,11 @@
 		color: var(--muted);
 		cursor: pointer;
 		white-space: nowrap;
+		transition: transform 250ms var(--ease-out-soft);
+	}
+	.sbtn:active {
+		transform: scale(0.94);
+		transition-duration: 80ms;
 	}
 	.sbtn:hover {
 		color: var(--text);
@@ -91,9 +96,10 @@
 	.acct {
 		margin-top: 14px;
 		padding: 14px;
-		border-radius: 14px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel-2);
+		border-radius: var(--radius-md);
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
@@ -123,13 +129,25 @@
 		margin-top: 12px;
 		padding: 14px;
 		border: none;
-		border-radius: 14px;
-		background: var(--accent);
+		border-radius: var(--radius-md);
+		background: var(--btn-face);
 		color: #fff;
 		font-size: 16px;
 		font-weight: 800;
 		font-family: inherit;
 		cursor: pointer;
-		box-shadow: 0 4px 0 var(--accent-press);
+		box-shadow: 0 5px 0 var(--btn-edge);
+		transition:
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft);
+	}
+	.send:active {
+		transform: translateY(5px);
+		box-shadow: 0 0 0 var(--btn-edge);
+		transition-duration: 80ms;
+	}
+	.send:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 3px;
 	}
 </style>

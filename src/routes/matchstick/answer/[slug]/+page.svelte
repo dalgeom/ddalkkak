@@ -65,8 +65,8 @@
 		<h2 class="sh">정답 {answers.length > 1 ? answers.length + '개' : ''}</h2>
 		<p class="sub">주황 성냥은 새로 놓은 성냥, 주황 점선은 성냥을 뺀 자리예요.</p>
 		<div class="answers">
-			{#each answers as s (s.text)}
-				<div class="ans">
+			{#each answers as s, i (s.text)}
+				<div class="ans rise" style="--i:{Math.min(i, 8)}">
 					<MatchEquation cells={s.cells} added={s.added} removed={s.removed} label={'답 ' + pretty(s.text)} />
 					<p class="at">{pretty(s.text)}</p>
 					<p class="ch">{changeLine(cells, s.cells)}</p>
@@ -75,12 +75,12 @@
 		</div>
 	</section>
 
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">풀이</h2>
 		<p class="mp">{data.note}</p>
 	</section>
 
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">먼저 떠오르는 오답</h2>
 		<p class="mp">{data.trap}</p>
 	</section>
@@ -108,7 +108,7 @@
 		<p class="sub">문제에 적힌 말을 보고 골라요. 「하나만 움직여서」는 1개 옮기기예요.</p>
 		<div class="exs">
 			{#each others as o (o.rule)}
-				<a class="ex" href="/matchstick/solve?q={encodeURIComponent(data.q)}&r={o.rule}" onclick={() => track('manswer_rule')}>
+				<a class="ex tap" href="/matchstick/solve?q={encodeURIComponent(data.q)}&r={o.rule}" onclick={() => track('manswer_rule')}>
 					<span class="eq-q">성냥 {RULE_LABEL[o.rule]}</span>
 					<span class="eq-r">{o.list.length ? o.list.length + '개' : ''}</span>
 					<span class="eq-a" class:none={!o.list.length}>{o.list.length ? o.list.map(pretty).join(', ') : '답이 없어요'}</span>
@@ -118,10 +118,10 @@
 	</section>
 
 	<section class="sec">
-		<a class="cta main" href="/matchstick" onclick={() => track('manswer_play')}>
-			성냥개비 문제 직접 풀어 보기 <span aria-hidden="true">→</span>
+		<a class="cta main press block" href="/matchstick" onclick={() => track('manswer_play')}>
+			성냥개비 문제 직접 풀어 보기 <span class="nudge-arrow" aria-hidden="true">→</span>
 		</a>
-		<a class="cta" href="/matchstick/solve" onclick={() => track('manswer_solve')}>
+		<a class="cta press white block" href="/matchstick/solve" onclick={() => track('manswer_solve')}>
 			다른 식 넣어서 정답 찾기 <span aria-hidden="true">→</span>
 		</a>
 	</section>
@@ -130,7 +130,7 @@
 		<h2 class="sh">다른 식 정답</h2>
 		<div class="exs">
 			{#each more as a (a.q)}
-				<a class="ex" href="/matchstick/answer/{answerSlug(a.q)}">
+				<a class="ex tap" href="/matchstick/answer/{answerSlug(a.q)}">
 					<span class="eq-q">{pretty(a.q)}</span>
 					<span class="eq-r">성냥 {RULE_LABEL[mainRule(a.q)]}</span>
 				</a>
@@ -160,8 +160,9 @@
 	}
 	.ans {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 12px;
 	}
 	.at {
@@ -187,30 +188,12 @@
 		word-break: keep-all;
 	}
 	.cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
 		min-height: 52px;
-		border-radius: 14px;
-		background: var(--panel);
-		color: var(--text);
-		border: 1px solid var(--border-strong);
 		font-size: 15px;
-		font-weight: 700;
 		text-decoration: none;
 	}
 	.cta + .cta {
-		margin-top: 8px;
-	}
-	.cta:hover {
-		background: var(--panel-2);
-	}
-	.cta.main {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: #fff;
-		font-weight: 800;
+		margin-top: 10px;
 	}
 	.exs {
 		display: flex;
@@ -225,13 +208,11 @@
 		gap: 3px 10px;
 		padding: 12px 14px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
+		border: 0;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		text-decoration: none;
 		color: var(--text);
-	}
-	.ex:hover {
-		background: var(--panel-2);
 	}
 	.eq-q {
 		grid-area: q;

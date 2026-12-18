@@ -104,8 +104,9 @@
 			linear-gradient(rgba(120, 150, 200, 0.12) 1px, transparent 1px),
 			linear-gradient(90deg, rgba(120, 150, 200, 0.12) 1px, transparent 1px);
 		background-size: 11px 11px;
-		border: 1px solid var(--border);
-		border-radius: 14px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-1);
 		padding: 12px;
 		display: flex;
 		align-items: center;
@@ -113,7 +114,7 @@
 	}
 	.gboard.mini {
 		padding: 6px;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 	}
 	.fit {
 		width: 100%;

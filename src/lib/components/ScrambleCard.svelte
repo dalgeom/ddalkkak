@@ -30,10 +30,10 @@
 <div class="qtext">음절을 섞어 놓았어요. 바로 놓으면 어떤 낱말일까요?</div>
 <p class="cat">분야 · {data.category}</p>
 <div class="chips" aria-label="섞인 음절">
-	{#each data.letters as l, i (i)}<button type="button" class="chip" class:off={!judged && used.has(l)} disabled={judged || used.has(l)} onclick={() => tap(l)}>{l}</button>{/each}
+	{#each data.letters as l, i (i)}<button type="button" class="chip press white" class:off={!judged && used.has(l)} disabled={judged || used.has(l)} onclick={() => tap(l)}>{l}</button>{/each}
 </div>
 {#if !judged}
-	<p class="how">글자를 차례로 누르거나 직접 적어 주세요 <button type="button" class="erase" disabled={!value} onclick={erase}>⌫ 지우기</button></p>
+	<p class="how">글자를 차례로 누르거나 직접 적어 주세요 <button type="button" class="erase press white sm" disabled={!value} onclick={erase}>⌫ 지우기</button></p>
 	<div class="row">
 		<input
 			class="in"
@@ -42,7 +42,7 @@
 			autocomplete="off"
 			onkeydown={(e) => e.key === 'Enter' && !e.isComposing && submit()}
 		/>
-		<button class="go" disabled={!value.trim()} onclick={submit}>확인</button>
+		<button class="go press" disabled={!value.trim()} onclick={submit}>확인</button>
 	</div>
 {/if}
 
@@ -67,23 +67,15 @@
 		margin: 18px 0;
 	}
 	.chip {
-		min-width: 48px;
+		min-width: 52px;
 		padding: 10px 12px;
-		border-radius: 12px;
-		background: var(--panel-2);
-		border: 1px solid var(--border-strong);
-		color: var(--text);
 		font-size: 24px;
-		font-family: inherit;
 		font-weight: 800;
-		text-align: center;
-		cursor: pointer;
-	}
-	.chip:disabled {
-		cursor: default;
 	}
 	.chip.off {
 		opacity: 0.35;
+		transform: translateY(var(--depth));
+		box-shadow: none;
 	}
 	.how {
 		display: flex;
@@ -97,20 +89,6 @@
 	}
 	.erase {
 		flex: none;
-		min-height: 44px;
-		padding: 0 14px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel);
-		color: var(--text);
-		font-family: inherit;
-		font-size: 15px;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.erase:disabled {
-		opacity: 0.4;
-		cursor: default;
 	}
 	.row {
 		display: flex;
@@ -119,27 +97,21 @@
 	.in {
 		flex: 1;
 		min-width: 0;
-		padding: 12px;
+		padding: 12px 14px;
 		font-size: 17px;
 		font-family: inherit;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		border: 2px solid var(--border-strong);
 		background: var(--panel);
 		color: var(--text);
+		transition: border-color var(--dur-s) var(--ease-out);
+	}
+	.in:focus {
+		outline: none;
+		border-color: var(--accent);
+		box-shadow: 0 0 0 3px var(--correct-bg);
 	}
 	.go {
-		padding: 0 20px;
-		min-height: 48px;
-		border-radius: 12px;
-		border: 0;
-		font-family: inherit;
-		font-weight: 800;
 		font-size: 16px;
-		background: var(--accent);
-		color: #fff;
-		cursor: pointer;
-	}
-	.go:disabled {
-		opacity: 0.5;
 	}
 </style>

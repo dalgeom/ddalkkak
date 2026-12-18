@@ -145,7 +145,7 @@
 		<ol class="plist">
 			{#each GRID_PUZZLES as p, i (p.id)}
 				<li>
-					<button class="pcard" class:done={solved.includes(p.id)} onclick={() => open(p)}>
+					<button class="pcard tap rise" style="--i:{Math.min(i, 8)}" class:done={solved.includes(p.id)} onclick={() => open(p)}>
 						<span class="pno">{solved.includes(p.id) ? "✓" : i + 1}</span>
 						<span class="pbody">
 							<b>{p.title}</b>
@@ -160,9 +160,9 @@
 		</ol>
 
 		<!-- 검색으로 들어온 사람에게 규칙과 푸는 법을 설명한다. 목록 아래에 두어 놀이를 막지 않는다. -->
-		<section class="about">
+		<section class="about article">
 			<h2 class="mh">그림 퍼즐은 이렇게 풀어요</h2>
-			<p class="mp long">
+			<p class="mp long lead">
 				판 위의 성냥을 <b>눌러 집고</b>, 성냥이 없는 빈 자리를 눌러 놓습니다. 집었던 자리에 도로
 				놓으면 취소돼요. 문제마다 옮길 개수가 정해져 있고, 그 개수를 다 옮기기 전에는 판정하지
 				않으니 천천히 놓아 보세요. 화면의 「옮긴 성냥」 숫자로 몇 개를 옮겼는지 볼 수 있습니다.
@@ -172,7 +172,7 @@
 				돌아갑니다. 막히면 <b>힌트 보기</b>, 그래도 모르겠으면 <b>정답 보기</b>로 답 하나를 볼 수
 				있어요. 푼 문제에는 ✓ 표시가 남고, 기록은 이 기기에 저장됩니다.
 			</p>
-			<div class="qa">
+			<div class="qa tip">
 				<h3>정사각형 문제는 무엇을 세나요?</h3>
 				<p>
 					크기와 상관없이 판에 생긴 정사각형을 <b>모두</b> 셉니다. 작은 칸 넷이 모인 큰 사각형도
@@ -180,7 +180,7 @@
 					있으면 안 됩니다. 이 조건만 맞으면 답이 여럿이어도 모두 정답이에요.
 				</p>
 			</div>
-			<div class="qa">
+			<div class="qa tip">
 				<h3>모양 바꾸기 문제는 어떻게 맞나요?</h3>
 				<p>
 					강아지 돌려세우기와 한글 모양(ㅁ→ㄹ, ㄹ→ㅂ, ㅂ→ㅌ) 문제는 목표 그림과 <b>위치만 옮겨서</b>
@@ -195,38 +195,39 @@
 			<span class="tno">{idx + 1} / {GRID_PUZZLES.length}</span>
 		</div>
 
-		<div class="card">
+		<div class="card play-card">
 			<h2 class="ptitle">{cur.title}</h2>
 			<p class="ask">{cur.ask}</p>
 
-			<div class:shaking>
+			<div class="bwrap" class:shaking class:shake={shaking}>
 				<MatchGridBoard w={cur.w} h={cur.h} {lit} {picked} {onedge} label={cur.ask} />
+				{#if status === 'won'}<span class="burst" aria-hidden="true">{#each Array(8) as _, i}<i style="--i:{i}"></i>{/each}</span>{/if}
 			</div>
 
 			<p class="mcount">옮긴 성냥 <b>{Math.min(moved, cur.moves)}</b> / {cur.moves}</p>
 
 			{#if feedback}
-				<div class="feedback" class:ok={status === 'won'} role="alert" aria-live="assertive">{feedback}</div>
+				<div class="feedback" class:ok={status === 'won'} class:pop-ok={status === 'won'} role="alert" aria-live="assertive">{feedback}</div>
 			{/if}
 
 			{#if status === 'no' && hintOpen}
-				<p class="hint"><span>힌트</span>{cur.hint}</p>
+				<p class="hint rise-soft"><span>힌트</span>{cur.hint}</p>
 			{/if}
 
 			{#if status === 'no'}
 				<div class="controls" class:four={!hintOpen}>
-					<button class="btn ghost" onclick={reset}>처음부터</button>
-					{#if !hintOpen}<button class="btn ghost" onclick={showHint}>힌트 보기</button>{/if}
-					<button class="btn ghost" onclick={reveal}>정답 보기</button>
-					<button class="btn ghost" onclick={() => (cur = null)}>나가기</button>
+					<button class="btn ghost press white sm" onclick={reset}>처음부터</button>
+					{#if !hintOpen}<button class="btn ghost press white sm" onclick={showHint}>힌트 보기</button>{/if}
+					<button class="btn ghost press white sm" onclick={reveal}>정답 보기</button>
+					<button class="btn ghost press white sm" onclick={() => (cur = null)}>나가기</button>
 				</div>
 			{:else}
 				{#if idx + 1 < GRID_PUZZLES.length}
-					<button class="btn wide" onclick={next}>다음 문제 →</button>
+					<button class="btn wide press block" onclick={next}>다음 문제 <span class="nudge-arrow">→</span></button>
 				{:else}
-					<a class="btn wide alink" href="/matchstick#stages">성냥개비 단계 도전하러 가기 →</a>
+					<a class="btn wide alink press block" href="/matchstick#stages">성냥개비 단계 도전하러 가기 →</a>
 				{/if}
-				<button class="btn ghost wide" onclick={() => (cur = null)}>목록으로</button>
+				<button class="btn ghost wide press white block" onclick={() => (cur = null)}>목록으로</button>
 			{/if}
 		</div>
 	{/if}
@@ -261,48 +262,30 @@
 	}
 	.about {
 		margin-top: 22px;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 18px 16px;
 	}
 	.mh {
-		font-size: 16px;
-		font-weight: 800;
-		margin: 0 0 8px;
+		font-size: 1.25rem;
 	}
 	.mp.long {
-		font-size: 13.5px;
-		line-height: 1.8;
-		color: var(--muted);
-		margin: 0 0 12px;
-		word-break: keep-all;
+		font-size: 1rem;
 	}
-	.mp.long b {
-		color: var(--text);
-		font-weight: 700;
-	}
-	.about .qa {
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		padding: 13px 15px;
-		margin-bottom: 12px;
+	.mp.long.lead {
+		font-size: 1.0625rem;
 	}
 	.about .qa:last-child {
 		margin-bottom: 0;
 	}
 	.about .qa h3 {
 		margin: 0 0 6px;
-		font-size: 13.5px;
+		font-size: 15px;
 		font-weight: 800;
 		word-break: keep-all;
 	}
 	.about .qa p {
 		margin: 0;
-		font-size: 13px;
-		line-height: 1.8;
-		color: var(--muted);
+		font-size: 14.5px;
+		line-height: 1.75;
+		color: var(--text);
 		word-break: keep-all;
 	}
 	.about .qa b {
@@ -324,15 +307,16 @@
 		gap: 12px;
 		padding: 12px 14px;
 		background: var(--panel);
-		border: 1px solid var(--border);
-		border-radius: 14px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		color: var(--text);
 		text-align: left;
 		font-family: inherit;
 		cursor: pointer;
 	}
 	.pcard.done {
-		border-color: var(--accent);
+		box-shadow: var(--shadow-2), inset 0 0 0 1.5px var(--accent);
 	}
 	.pno {
 		font-size: 15px;
@@ -372,10 +356,10 @@
 		color: var(--muted);
 	}
 	.card {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
 		padding: 20px 16px;
+	}
+	.bwrap {
+		position: relative;
 	}
 	.ptitle {
 		margin: 0;
@@ -410,9 +394,9 @@
 	.hint {
 		margin: 10px 0 0;
 		padding: 10px 13px;
-		background: var(--panel-2);
-		border-left: 3px solid var(--accent);
-		border-radius: 0 12px 12px 0;
+		background: var(--green-tint);
+		color: var(--green-tint-ink);
+		border-radius: var(--radius-md);
 		font-size: 14px;
 		line-height: 1.7;
 		word-break: keep-all;
@@ -431,7 +415,7 @@
 	.controls .btn {
 		flex: 1;
 		font-size: 14px;
-		padding: 12px 6px;
+		padding: 10px 6px;
 	}
 	.controls.four {
 		flex-wrap: wrap;
@@ -439,43 +423,12 @@
 	.controls.four .btn {
 		flex: 1 1 calc(50% - 5px);
 	}
-	.btn {
-		background: var(--accent);
-		color: #fff;
-		border: none;
-		border-radius: 12px;
-		font-size: 16px;
-		font-weight: 800;
-		padding: 15px 20px;
-		cursor: pointer;
-		font-family: inherit;
-	}
-	.btn.ghost {
-		background: transparent;
-		color: var(--muted);
-		border: 1px solid var(--border);
-	}
 	.btn.wide {
-		width: 100%;
 		margin-top: 12px;
+		box-sizing: border-box;
 	}
 	.alink {
-		display: block;
-		box-sizing: border-box;
 		text-align: center;
 		text-decoration: none;
-	}
-	.shaking {
-		animation: shake 0.42s;
-	}
-	@keyframes shake {
-		20%,
-		60% {
-			transform: translateX(-6px);
-		}
-		40%,
-		80% {
-			transform: translateX(6px);
-		}
 	}
 </style>

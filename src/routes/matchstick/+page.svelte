@@ -493,8 +493,8 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 			</div>
 			{#if pick === 'time'}
 				<div class="opts">
-					{#each [180, 300, 600] as sec (sec)}
-						<button class="opt" onclick={() => startMode({ type: 'time', seconds: sec })}>
+					{#each [180, 300, 600] as sec, i (sec)}
+						<button class="opt tap rise" style="--i:{i}" onclick={() => startMode({ type: 'time', seconds: sec })}>
 							<b>{sec / 60}분</b>
 							{#if bests[`time-${sec}`]}<span class="bst">최고 {bests[`time-${sec}`]}</span>{/if}
 						</button>
@@ -502,8 +502,8 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 				</div>
 			{:else if pick === 'count'}
 				<div class="opts">
-					{#each [5, 10, 20] as n (n)}
-						<button class="opt" onclick={() => startMode({ type: 'count', total: n })}>
+					{#each [5, 10, 20] as n, i (n)}
+						<button class="opt tap rise" style="--i:{i}" onclick={() => startMode({ type: 'count', total: n })}>
 							<b>{n}문제</b>
 							{#if bests[`count-${n}`]}<span class="bst">최고 {bests[`count-${n}`]}</span>{/if}
 						</button>
@@ -516,20 +516,20 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		<section class="sec" id="stages">
 			<h2 class="mh">단계 도전</h2>
 			<p class="mp">{STAGES.length}단계. 뒤로 갈수록 성냥 2개 옮기기, 빼기, 더하기 문제가 나와요.</p>
-			<button class="big" onclick={() => startStage(nextNo)}>
+			<button class="big press block" onclick={() => startStage(nextNo)}>
 				{nextNo}단계 {Object.keys(stageProgress).length ? '이어하기' : '시작하기'}
-				<span class="arr" aria-hidden="true">→</span>
+				<span class="arr nudge-arrow" aria-hidden="true">→</span>
 			</button>
-			<button class="gridtoggle" aria-expanded={showGrid} onclick={() => (showGrid = !showGrid)}>
+			<button class="gridtoggle tap" aria-expanded={showGrid} onclick={() => (showGrid = !showGrid)}>
 				{showGrid ? '단계판 접기' : `${STAGES.length}단계 전체 보기`}
 			</button>
 			{#if showGrid}
-				<div class="sgrid">
+				<div class="sgrid rise-soft">
 					{#each STAGES as _, i (i)}
 						{@const no = i + 1}
 						{@const st = stageProgress[no] ?? 0}
 						<button
-							class="stile"
+							class="stile tap"
 							class:cleared={st > 0}
 							disabled={!isUnlocked(stageProgress, no)}
 							onclick={() => startStage(no)}
@@ -543,9 +543,9 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		</section>
 
 		<!-- 검색으로 들어온 사람에게 이 퍼즐이 뭔지 설명한다. 놀이 흐름을 막지 않도록 모드 아래에 둔다. -->
-		<section class="sec about">
+		<section class="sec about article">
 			<h2 class="mh">성냥개비 퍼즐이란</h2>
-			<p class="mp long">
+			<p class="mp long lead">
 				틀린 등식이 성냥개비로 놓여 있습니다. 성냥 <b>하나만</b> 다른 자리로 옮겨서 등식을 참으로
 				만들면 됩니다. 빼거나 더하는 것이 아니라 <b>옮기는</b> 것이라, 판 위의 성냥 개수는 처음과
 				끝이 똑같습니다.
@@ -561,7 +561,7 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 				옮기는 것만으로 풀리고, 숫자의 개수는 바뀌지 않으며, 답이 여러 개로 갈리는 문제는 빼
 				두었습니다.
 			</p>
-			<div class="qa">
+			<div class="qa tip">
 				<h3>한 획 차이로 바뀌는 숫자</h3>
 				<p>
 					획을 <b>더하면</b> 0→8, 1→7, 3→9, 5→6, 5→9, 6→8, 9→8. 획을 <b>빼면</b> 6→5, 7→1, 8→0,
@@ -585,13 +585,13 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 			</p>
 			<div class="kinds">
 				{#each MATCH_KINDS as k (k.slug)}
-					<a class="kind" href="/matchstick/{k.slug}">{k.short}</a>
+					<a class="kind tap" href="/matchstick/{k.slug}">{k.short}</a>
 				{/each}
 			</div>
 			<h3 class="kh">난이도별로 모아 보기</h3>
 			<div class="kinds">
 				{#each MATCH_LEVELS as l (l.slug)}
-					<a class="kind" href="/matchstick/{l.slug}">{l.title}</a>
+					<a class="kind tap" href="/matchstick/{l.slug}">{l.title}</a>
 				{/each}
 			</div>
 		</section>
@@ -621,11 +621,11 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		{/if}
 	</div>
 
-	<div class="card">
+	<div class="card play-card">
 				<!-- 링크로 곧장 온 사람은 메뉴의 규칙 설명을 못 봤다(11/12 점검) — 무엇을 하는 문제인지 한 줄 -->
 				{#if mode.type === 'free'}<p class="rule goal">{#if page.url.searchParams.get('ref') === 'match_send' && pIdx === Number(page.url.searchParams.get('p'))}{'친구가 보낸 문제 · '}{/if}{RULE_LABEL[prob.rule]} — 식이 맞게</p>{/if}
 		{#if cur}
-			<div class:shaking>
+			<div class="bwrap" class:shaking class:shake={shaking}>
 				<MatchstickBoard
 					board={cur}
 					{picked}
@@ -633,6 +633,7 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 					animateFrom={animFrom}
 					label={prob.displayed || undefined}
 				/>
+				{#if solvedThis === 'won'}<span class="burst" aria-hidden="true">{#each Array(8) as _, i}<i style="--i:{i}"></i>{/each}</span>{/if}
 			</div>
 		{/if}
 
@@ -647,28 +648,28 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		{/if}
 
 		{#if feedback}
-			<div class="feedback" class:ok={solvedThis === 'won'} role="alert" aria-live="assertive">{feedback}</div>
+			<div class="feedback" class:ok={solvedThis === 'won'} class:pop-ok={solvedThis === 'won'} role="alert" aria-live="assertive">{feedback}</div>
 		{/if}
 
 		{#if solvedThis === 'no' && hintStep > 0}
 			{#each ruleHints(prob, prob.rule).slice(0, hintStep) as h}
-				<p class="hint"><span>힌트</span>{h}</p>
+				<p class="hint rise-soft"><span>힌트</span>{h}</p>
 			{/each}
 		{/if}
 
 		{#if solvedThis === 'no'}
 			<div class="controls" class:four={mode.type !== 'time' && hintStep < hintMax}>
-				<button class="btn ghost" onclick={revert}>처음부터</button>
+				<button class="btn ghost press white sm" onclick={revert}>처음부터</button>
 				{#if mode.type === 'time'}
-					<button class="btn ghost" onclick={skip}>건너뛰기</button>
-					<button class="btn ghost" onclick={endRun}>끝내기</button>
+					<button class="btn ghost press white sm" onclick={skip}>건너뛰기</button>
+					<button class="btn ghost press white sm" onclick={endRun}>끝내기</button>
 				{:else}
 					{#if hintStep < hintMax}
-						<button class="btn ghost" onclick={showHint}>{hintStep === 0 ? '힌트 보기' : '힌트 하나 더'}</button>
+						<button class="btn ghost press white sm" onclick={showHint}>{hintStep === 0 ? '힌트 보기' : '힌트 하나 더'}</button>
 					{/if}
-					<button class="btn ghost" onclick={reveal}>정답 보기</button>
+					<button class="btn ghost press white sm" onclick={reveal}>정답 보기</button>
 					<!-- 무한 연습도 풀지 않고 모드 화면으로 돌아갈 길이 있어야 한다 -->
-					<button class="btn ghost" onclick={toMenu}>나가기</button>
+					<button class="btn ghost press white sm" onclick={toMenu}>나가기</button>
 				{/if}
 			</div>
 		{:else if mode.type === 'free'}
@@ -679,50 +680,50 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 			{#if freeWins === 5 && solvedThis === 'won'}
 				<DailyNext pitch="오늘의 10문제에 성냥개비 문제가 하나 더 있어요" />
 			{/if}
-			<button class="btn wide" onclick={() => nextProblem()}>다음 문제 →</button>
-			{#if pIdx >= 0}<button class="btn ghost wide" onclick={sendThis}>🤔 친구는 풀까요? 이 문제 보내기</button>{/if}
-			<button class="btn ghost wide" onclick={share}>기록 공유하기</button>
-			<button class="btn ghost wide" onclick={toMenu}>모드 선택으로</button>
+			<button class="btn wide press block" onclick={() => nextProblem()}>다음 문제 <span class="nudge-arrow">→</span></button>
+			{#if pIdx >= 0}<button class="btn ghost wide press white block" onclick={sendThis}>🤔 친구는 풀까요? 이 문제 보내기</button>{/if}
+			<button class="btn ghost wide press white block" onclick={share}>기록 공유하기</button>
+			<button class="btn ghost wide press white block" onclick={toMenu}>모드 선택으로</button>
 		{:else if mode.type === 'stage'}
-			<button class="btn wide" onclick={nextInStage}>
+			<button class="btn wide press block" onclick={nextInStage}>
 				{stageIdx + 1 < STAGES[mode.no - 1].length ? '다음 문제 →' : '단계 결과 보기 →'}
 			</button>
-			<button class="btn ghost wide" onclick={toMenu}>모드 선택으로</button>
+			<button class="btn ghost wide press white block" onclick={toMenu}>모드 선택으로</button>
 		{/if}
 	</div>
 {:else if mode.type === 'stage'}
 	{@const stars = starsFor(stageResults)}
 	{@const sno = mode.no}
-	<div class="card result">
+	<div class="card result play-card rise-soft">
 		<h2>{mode.no}단계 {stars ? '통과!' : '아쉬워요'}</h2>
-		<div class="big-score">{stars ? '★'.repeat(stars) : '☆'}</div>
+		<div class="big-score pop-ok">{stars ? '★'.repeat(stars) : '☆'}</div>
 		<div class="emoji-row">
 			<MarkRow marks={stageResults.map((r) => (r === 'revealed' ? 'miss' : r))} pop />
 		</div>
 		{#if !stars}<p class="best-line">5문제 중 3문제 이상 풀면 다음 단계가 열려요</p>{/if}
 		{#if stars && mode.no < STAGES.length}
-			<button class="btn wide" onclick={() => startStage(sno + 1)}>{sno + 1}단계로 →</button>
+			<button class="btn wide press block" onclick={() => startStage(sno + 1)}>{sno + 1}단계로 →</button>
 		{/if}
-		<button class="btn ghost wide" onclick={() => startStage(sno)}>이 단계 다시 하기</button>
-		<button class="btn ghost wide" onclick={toMenu}>모드 선택으로</button>
+		<button class="btn ghost wide press white block" onclick={() => startStage(sno)}>이 단계 다시 하기</button>
+		<button class="btn ghost wide press white block" onclick={toMenu}>모드 선택으로</button>
 	</div>
 {:else}
-	<div class="card result">
+	<div class="card result play-card rise-soft">
 		<h2>{modeLabel(mode)} 종료!</h2>
 		{#if mode.type === 'time'}
-			<div class="big-score">{runSolved}<span class="unit">문제</span></div>
+			<div class="big-score pop-ok">{runSolved}<span class="unit">문제</span></div>
 		{:else if mode.type === 'count'}
 			<div class="emoji-row">{runResults.map((r) => (r === 'win' ? '✅' : '🔓')).join(' ')}</div>
-			<div class="big-score">
+			<div class="big-score pop-ok">
 				{runResults.filter((r) => r === 'win').length}<span class="unit"> / {mode.total}</span>
 			</div>
 		{/if}
 		{#if bests[modeKey(mode)]}
 			<div class="best-line">이 모드 최고 기록: {bests[modeKey(mode)]}문제</div>
 		{/if}
-		<button class="btn wide" onclick={share}>결과 공유 — 친구에게 도전장</button>
-		<button class="btn ghost wide" onclick={() => startMode(mode)}>다시 하기</button>
-		<button class="btn ghost wide" onclick={toMenu}>모드 선택으로</button>
+		<button class="btn wide press block" onclick={share}>결과 공유 — 친구에게 도전장</button>
+		<button class="btn ghost wide press white block" onclick={() => startMode(mode)}>다시 하기</button>
+		<button class="btn ghost wide press white block" onclick={toMenu}>모드 선택으로</button>
 		<AdSlot label="모드 결과" />
 	</div>
 {/if}
@@ -737,8 +738,9 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 	.menu > .sec {
 		margin-top: 0;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 18px 16px;
 	}
 	/* 다른 놀이 칸은 다른 화면과 같은 28px — gap 14px가 더해지지 않게 */
@@ -772,28 +774,50 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		color: var(--text);
 		font-weight: 700;
 	}
+	/* 12/18: 설명 구역은 글(.article) 모양 — 본문 16px · 문단 간격 넓게, 첫 문단은 리드, 숫자표는 초록 팁 상자 */
+	.menu > .sec.about {
+		padding: 22px 20px 24px;
+	}
+	.about .mh {
+		font-size: 1.25rem;
+		margin: 0 0 0.75rem;
+	}
+	.about .mp {
+		font-size: 1rem;
+		line-height: 1.75;
+		color: var(--text);
+		margin: 0 0 1em;
+		word-break: keep-all;
+	}
+	.about .mp.lead {
+		font-size: 1.0625rem;
+		font-weight: 500;
+		color: var(--ink-strong);
+		margin-bottom: 1.25em;
+	}
+	.about .mp.long b {
+		color: var(--ink-strong);
+	}
 	.about .qa {
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		padding: 13px 15px;
-		margin-bottom: 12px;
+		margin: 1.25rem 0;
+		border: 0;
 	}
 	.about .qa h3 {
 		margin: 0 0 6px;
-		font-size: 13.5px;
+		font-size: 0.9375rem;
 		font-weight: 800;
+		color: var(--green-tint-ink);
 		word-break: keep-all;
 	}
 	.about .qa p {
 		margin: 0;
-		font-size: 13px;
-		line-height: 1.8;
-		color: var(--muted);
+		font-size: 0.9375rem;
+		line-height: 1.75;
+		color: var(--text);
 		word-break: keep-all;
 	}
-	.about .qa b {
-		color: var(--text);
+	.about .glink {
+		text-decoration: none;
 	}
 	.glink {
 		display: inline-block;
@@ -806,8 +830,8 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		text-decoration: underline;
 	}
 	.kh {
-		margin: 22px 0 6px;
-		font-size: 14.5px;
+		margin: 1.75rem 0 0.375rem;
+		font-size: 1.0625rem;
 		font-weight: 800;
 		word-break: keep-all;
 	}
@@ -821,34 +845,16 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		font-size: 13px;
 		font-weight: 700;
 		color: var(--text);
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
-		padding: 7px 11px;
-		text-decoration: none;
-	}
-	.kind:hover {
 		background: var(--panel-2);
+		border: 0;
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-1);
+		padding: 8px 14px;
+		text-decoration: none;
+		display: inline-block;
 	}
 	.big {
-		width: 100%;
-		padding: 15px;
-		border: none;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 16px;
-		font-weight: 800;
-		font-family: inherit;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
-		transition:
-			transform var(--dur-tap) var(--ease-out),
-			box-shadow var(--dur-tap) var(--ease-out);
-	}
-	.big:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
+		margin-top: 2px;
 	}
 	/* 3열 고정 — 예전엔 가로로 넘쳐 버튼이 잘렸다 */
 	.opts {
@@ -863,19 +869,13 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		gap: 3px;
 		min-width: 0;
 		padding: 13px 4px;
-		border-radius: 13px;
-		background: var(--panel-2);
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		background: var(--panel);
+		border: 0;
+		box-shadow: var(--shadow-2);
 		color: var(--text);
 		font-family: inherit;
 		cursor: pointer;
-		transition:
-			transform var(--dur-tap) var(--ease-out),
-			border-color var(--dur-move) ease;
-	}
-	.opt:hover {
-		transform: translateY(-2px);
-		border-color: var(--accent-text);
 	}
 	.opt b {
 		font-size: 15px;
@@ -886,28 +886,6 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		color: var(--muted-2);
 		font-variant-numeric: tabular-nums;
 	}
-	.arr {
-		display: inline-block;
-		animation: arrm 1.6s var(--ease-out) infinite;
-	}
-	@keyframes arrm {
-		0%,
-		55%,
-		100% {
-			transform: translateX(0);
-		}
-		70% {
-			transform: translateX(5px);
-		}
-		85% {
-			transform: translateX(1px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.arr {
-			animation: none;
-		}
-	}
 
 	.mroot {
 		max-width: 640px;
@@ -915,10 +893,11 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 	}
 	/* 구 다크 테마의 검정 45% 그림자가 크림색 배경 위에 지저분하게 떠 있었다 */
 	.card {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 24px 20px;
+		padding: 22px 18px;
+	}
+	/* 정답 점 터짐(.burst)의 기준 */
+	.bwrap {
+		position: relative;
 	}
 	.opt {
 		flex: 1;
@@ -957,10 +936,11 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		gap: 8px;
 	}
 	.stat-box {
-		background: var(--panel-2);
-		border: 1px solid var(--border);
+		background: var(--panel);
+		border: 0;
+		box-shadow: var(--shadow-1);
 		color: var(--text);
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		padding: 5px 12px;
 		text-align: center;
 		min-width: 54px;
@@ -992,8 +972,8 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		color: var(--accent-text);
 	}
 	.mode.on {
-		border-color: var(--accent);
-		background: var(--panel);
+		background: var(--green-tint);
+		box-shadow: var(--shadow-2), inset 0 0 0 1.5px var(--accent);
 	}
 	.modes + .opts {
 		margin-top: 10px;
@@ -1002,11 +982,12 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		display: block;
 		width: 100%;
 		margin-top: 10px;
+		min-height: 44px;
 		padding: 11px;
-		border-radius: 12px;
-		border: 1px solid var(--border);
-		background: transparent;
-		color: var(--muted);
+		border-radius: var(--radius-md);
+		border: 0;
+		background: var(--panel-2);
+		color: var(--text);
 		font-size: 13.5px;
 		font-weight: 700;
 		font-family: inherit;
@@ -1020,8 +1001,9 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 	}
 	.stile {
 		min-height: 48px;
-		border-radius: 10px;
-		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		border: 0;
+		box-shadow: var(--shadow-1);
 		background: var(--panel);
 		color: var(--text);
 		font-family: inherit;
@@ -1043,11 +1025,15 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		color: var(--accent-text);
 	}
 	.stile.cleared {
-		border-color: var(--accent);
+		background: var(--green-tint);
+		box-shadow: var(--shadow-1), inset 0 0 0 1.5px var(--accent);
 	}
 	.stile:disabled {
 		opacity: 0.35;
 		cursor: default;
+		box-shadow: none;
+		background: var(--panel-2);
+		transform: none;
 	}
 	.goal {
 		margin: 0 0 10px;
@@ -1078,10 +1064,9 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 	}
 	.hint {
 		margin: 10px 0 0;
-		padding: 10px 13px;
-		background: var(--panel-2);
-		border-left: 3px solid var(--accent);
-		border-radius: 0 12px 12px 0;
+		padding: 11px 14px;
+		background: var(--green-tint);
+		border-radius: var(--radius-md);
 		font-size: 14px;
 		line-height: 1.7;
 		word-break: keep-all;
@@ -1090,41 +1075,14 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		margin-right: 8px;
 		font-size: 12px;
 		font-weight: 800;
-		color: var(--accent-text);
+		color: var(--green-tint-ink);
 	}
-	.btn {
-		background: var(--accent);
-		color: #fff;
-		border: none;
-		border-radius: 12px;
-		font-size: 16px;
-		font-weight: 800;
-		padding: 15px 20px;
-		cursor: pointer;
-		font-family: inherit;
-		transition:
-			transform 0.1s,
-			filter 0.15s;
-	}
-	.btn:hover {
-		filter: brightness(1.08);
-	}
-	.btn:active {
-		transform: translateY(1px);
-	}
-	.btn.ghost {
-		background: transparent;
-		color: var(--muted);
-		border: 1px solid var(--border);
-	}
-	.btn.ghost:hover {
-		color: var(--text);
-		border-color: var(--muted);
-		filter: none;
-	}
+	/* 버튼 모양은 v2.css .press(초록 3D) · .press.white(흰 면)가 맡는다 */
 	.btn.wide {
-		width: 100%;
 		margin-top: 12px;
+	}
+	.btn.ghost.wide {
+		font-size: 15px;
 	}
 	.result {
 		text-align: center;
@@ -1155,21 +1113,6 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		color: var(--muted);
 		margin-bottom: 12px;
 	}
-	.shaking {
-		animation: shake 0.3s ease;
-	}
-	@keyframes shake {
-		0%,
-		100% {
-			transform: translateX(0);
-		}
-		25% {
-			transform: translateX(-6px);
-		}
-		75% {
-			transform: translateX(6px);
-		}
-	}
 	/* 구 다크 테마의 남색 배경 + 어두운 글자 조합이 남아 글자가 안 보였다 — 현 토큰으로 교체 */
 	.toast {
 		position: fixed;
@@ -1179,10 +1122,10 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 		transform: translateX(-50%);
 		background: var(--text);
 		color: #fff;
-		border-radius: 12px;
+		border-radius: var(--radius-pill);
 		padding: 12px 24px;
 		font-size: 14px;
 		z-index: 30;
-		box-shadow: 0 8px 30px rgba(44, 40, 34, 0.3);
+		box-shadow: var(--shadow-3);
 	}
 </style>

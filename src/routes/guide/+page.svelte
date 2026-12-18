@@ -141,8 +141,8 @@
 	<section class="sec">
 		<h2 class="sh">푸는 흐름 네 단계</h2>
 		<ol class="steps">
-			{#each STEPS as s (s.n)}
-				<li class="step">
+			{#each STEPS as s, i (s.n)}
+				<li class="step rise" style="--i:{i}">
 					<div class="step-head">
 						<span class="num">{s.n}</span>
 						<div>
@@ -162,8 +162,8 @@
 		<h2 class="sh">발판 다섯 가지</h2>
 		<p class="sub">막혔을 때 눈이 걸리는 지점은 대개 이 다섯 중 하나입니다.</p>
 		<div class="cards">
-			{#each FOOTHOLDS as f (f.name)}
-				<div class="card">
+			{#each FOOTHOLDS as f, i (f.name)}
+				<div class="card rise" style="--i:{i}">
 					<div class="card-t">
 						<b>{f.name}</b>
 						<span>{f.desc}</span>
@@ -179,8 +179,8 @@
 		<h2 class="sh">자주 나오는 규칙의 결</h2>
 		<p class="sub">규칙은 무한하지만, 자주 등장하는 큰 갈래를 알아 두면 방황이 짧아집니다.</p>
 		<div class="cards">
-			{#each FAMILIES as f (f.tag)}
-				<div class="card">
+			{#each FAMILIES as f, i (f.tag)}
+				<div class="card rise" style="--i:{i}">
 					<div class="card-t">
 						<b>{f.tag}</b>
 						<span>{f.desc}</span>
@@ -208,18 +208,18 @@
 	<section class="sec">
 		<h2 class="sh">발견형 말고도 있어요</h2>
 		<div class="others">
-			<a class="other" href="/trivia">
+			<a class="other tap" href="/trivia">
 				<b>상식 퀴즈</b>
 				<span>23개 분야, 초등부터 어른까지. 고르거나 짧게 답을 적고, 해설이 함께 나옵니다.</span>
 				<span class="go">분야·난이도 보기 <span aria-hidden="true">→</span></span>
 			</a>
-			<a class="other" href="/matchstick/guide">
+			<a class="other tap" href="/matchstick/guide">
 				<div class="ob"><MatchstickBoard board={demoBoard} picked={null} onstick={() => {}} interactive={false} label="8 − 0 = 8" /></div>
 				<b>성냥개비</b>
 				<span>성냥 하나만 옮겨 틀린 식을 참으로 만듭니다. 획을 눌러 집고 빈 자리에 놓으세요.</span>
 				<span class="go">푸는 법 보기 <span aria-hidden="true">→</span></span>
 			</a>
-			<a class="other" href="/cubenet/guide">
+			<a class="other tap" href="/cubenet/guide">
 				<div class="ob"><CubeDie view={[2, 3, 4]} size={76} /></div>
 				<b>전개도</b>
 				<span>펼쳐진 정육면체를 접으면 어떤 주사위가 될까요. 머릿속에서 종이를 접어 봅니다.</span>
@@ -233,7 +233,7 @@
 		<p class="sub">
 			글자 섞기·상식·그림 방정식·쌓기나무·발견형·성냥개비·전개도를 섞은 10문제가 매일 새로 열리고, 그날은 모두가 같은 문제를 풉니다.
 		</p>
-		<a class="cta" href="/">오늘의 10문제 풀러 가기 <span class="arr" aria-hidden="true">→</span></a>
+		<a class="cta press block" href="/">오늘의 10문제 풀러 가기 <span class="nudge-arrow" aria-hidden="true">→</span></a>
 	</section>
 </article>
 
@@ -253,13 +253,16 @@
 	}
 
 	.sh {
-		font-size: 17px;
+		font-size: 20px;
 		font-weight: 800;
+		color: var(--ink-strong);
 		margin: 0 0 6px 2px;
+		word-break: keep-all;
 	}
 	.sub {
-		margin: 0 0 12px 2px;
-		font-size: 13px;
+		margin: 0 0 14px 2px;
+		font-size: 14.5px;
+		line-height: 1.65;
 		color: var(--muted);
 		word-break: keep-all;
 	}
@@ -269,15 +272,15 @@
 		list-style: none;
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 12px;
 		padding: 0;
 		margin: 0;
 	}
 	.step {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px;
 	}
 	.step-head {
 		display: flex;
@@ -290,7 +293,8 @@
 		height: 30px;
 		flex: none;
 		border-radius: 50%;
-		background: var(--accent);
+		background: var(--btn-face);
+		box-shadow: 0 3px 0 var(--btn-edge);
 		color: #fff;
 		font-size: 15px;
 		font-weight: 800;
@@ -300,26 +304,26 @@
 	}
 	.step-head b {
 		display: block;
-		font-size: 16px;
+		font-size: 17px;
+		color: var(--ink-strong);
 	}
 	.step-line {
-		font-size: 12.5px;
-		color: var(--muted-2);
+		font-size: 13px;
+		color: var(--muted);
 	}
 	.step-body {
-		font-size: 14px;
+		font-size: 15px;
 		line-height: 1.7;
-		color: var(--muted);
+		color: var(--text);
 		word-break: keep-all;
 	}
 	.step-note {
-		margin-top: 8px;
-		padding: 9px 12px;
-		border-radius: 10px;
-		background: var(--gold-bg);
-		border: 1px solid var(--gold);
-		color: var(--gold-text);
-		font-size: 12.5px;
+		margin-top: 10px;
+		padding: 11px 14px;
+		border-radius: var(--radius-sm);
+		background: var(--orange-tint);
+		color: var(--orange-tint-ink);
+		font-size: 13.5px;
 		line-height: 1.6;
 		word-break: keep-all;
 	}
@@ -328,24 +332,25 @@
 	.cards {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 12px;
 	}
 	.card {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 15px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px;
 	}
 	.card-t {
-		margin-bottom: 11px;
+		margin-bottom: 12px;
 	}
 	.card-t b {
 		display: block;
-		font-size: 15px;
-		margin-bottom: 3px;
+		font-size: 16px;
+		color: var(--ink-strong);
+		margin-bottom: 4px;
 	}
 	.card-t span {
-		font-size: 13px;
+		font-size: 14px;
 		color: var(--muted);
 		line-height: 1.6;
 		word-break: keep-all;
@@ -355,23 +360,22 @@
 	.tips {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 10px;
 	}
 	.tip {
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-left: 3px solid var(--accent);
-		border-radius: 12px;
-		padding: 13px 15px;
+		background: var(--green-tint);
+		border-radius: var(--radius-md);
+		padding: 15px 16px;
 	}
 	.tip b {
 		display: block;
-		font-size: 14px;
+		font-size: 15px;
+		color: var(--green-tint-ink);
 		margin-bottom: 4px;
 	}
 	.tip span {
-		font-size: 13px;
-		color: var(--muted);
+		font-size: 14px;
+		color: var(--text);
 		line-height: 1.65;
 		word-break: keep-all;
 	}
@@ -380,43 +384,42 @@
 	.others {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 12px;
 	}
 	.other {
 		display: block;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 15px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px;
 		text-decoration: none;
 		color: inherit;
-		transition:
-			transform var(--dur-tap) var(--ease-out),
-			border-color var(--dur-move) ease;
 	}
-	.other:hover {
-		transform: translateY(-2px);
-		border-color: var(--accent-text);
+	@media (hover: hover) {
+		.other:hover {
+			box-shadow: var(--shadow-3);
+		}
 	}
 	.ob {
 		margin-bottom: 12px;
 	}
 	.other b {
 		display: block;
-		font-size: 15px;
-		margin-bottom: 3px;
+		font-size: 16px;
+		color: var(--ink-strong);
+		margin-bottom: 4px;
 	}
 	.other span {
-		font-size: 13px;
+		font-size: 14px;
 		color: var(--muted);
 		line-height: 1.6;
 		word-break: keep-all;
 	}
 	.other .go {
 		display: block;
-		margin-top: 9px;
-		font-size: 13px;
-		font-weight: 700;
+		margin-top: 10px;
+		font-size: 14px;
+		font-weight: 800;
 		color: var(--accent-text);
 	}
 
@@ -424,56 +427,15 @@
 	.closing {
 		text-align: center;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 18px;
-		padding: 22px 18px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 24px 18px;
 	}
 	.closing .sh {
 		margin-left: 0;
 	}
 	.closing .sub {
 		margin-left: 0;
-		margin-bottom: 16px;
+		margin-bottom: 18px;
 	}
-	.cta {
-		display: block;
-		padding: 16px;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 16px;
-		font-weight: 800;
-		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
-		transition:
-			transform var(--dur-tap) var(--ease-out),
-			box-shadow var(--dur-tap) var(--ease-out);
-	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
-	}
-	.arr {
-		display: inline-block;
-		animation: arr 1.6s var(--ease-out) infinite;
-	}
-	@keyframes arr {
-		0%,
-		55%,
-		100% {
-			transform: translateX(0);
-		}
-		70% {
-			transform: translateX(5px);
-		}
-		85% {
-			transform: translateX(1px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.arr {
-			animation: none;
-		}
-	}
-
 </style>

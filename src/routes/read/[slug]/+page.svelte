@@ -74,16 +74,19 @@
 	     읽을거리에는 데일리로 가는 길이 헤더 링크 하나뿐이었다(글 끝 버튼은 그 글의 분야로 간다).
 	     콘텐츠 페이지와 같은 자리, 같은 띠를 쓴다 — 오늘 1번 문제의 예시 한 줄이 실린다. -->
 
-	<div class="body">
-		{#if lead}
+	<!-- 12/18 디자인: 본문은 .article 카드. 가운데 버튼은 카드 밖에 둔다 — 안에 두면 .article a(본문 링크 색)가 번진다(readplay 시험) -->
+	{#if lead}
+		<div class="body article lead-part">
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- 본문은 articles.ts에 빌드 시점에 박힌 우리 글이다 -->
 			{@html lead}
-			<div class="ctas mid">
-				<a class="cta" href={data.article.cta.href} use:ctaTrack={'read_top'}
-					>{data.article.cta.label} <span aria-hidden="true">→</span></a
-				>
-			</div>
-		{/if}
+		</div>
+		<div class="ctas mid">
+			<a class="cta press block" href={data.article.cta.href} use:ctaTrack={'read_top'}
+				>{data.article.cta.label} <span aria-hidden="true">→</span></a
+			>
+		</div>
+	{/if}
+	<div class="body article">
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -- 본문은 articles.ts에 빌드 시점에 박힌 우리 글이다 -->
 		{@html rest}
 	</div>
@@ -93,7 +96,7 @@
 	{#if data.article.play}
 		<!-- 글에서 배운 것을 바로 써 보는 문제. 위아래 초록 버튼은 분야로 가니 테두리 카드로 구분한다(초록 큰 버튼은 하나) -->
 		<section class="sec">
-			<a class="play" href={data.article.play.href} use:ctaTrack={'read_play'}>
+			<a class="play tap" href={data.article.play.href} use:ctaTrack={'read_play'}>
 				<span>{data.article.play.lead}</span>
 				<b>{data.article.play.label} <span aria-hidden="true">→</span></b>
 			</a>
@@ -101,8 +104,8 @@
 	{/if}
 
 	<section class="sec ctas">
-		<a class="cta" href={data.article.cta.href} use:ctaTrack={'read_end'}
-			>{data.article.cta.label} <span aria-hidden="true">→</span></a
+		<a class="cta press block" href={data.article.cta.href} use:ctaTrack={'read_end'}
+			>{data.article.cta.label} <span class="nudge-arrow" aria-hidden="true">→</span></a
 		>
 	</section>
 
@@ -110,7 +113,7 @@
 		<h2 class="sh">다른 글도 있어요</h2>
 		<div class="cats">
 			{#each data.others as a (a.slug)}
-				<a class="cat" href="/read/{a.slug}"><b>{a.tag}</b> {a.title}</a>
+				<a class="cat tap" href="/read/{a.slug}"><b>{a.tag}</b> {a.title}</a>
 			{/each}
 		</div>
 	</section>
@@ -136,46 +139,40 @@
 	}
 
 	/* ── 본문 산문 스타일 — {@html}이라 :global로 입힌다 ── */
+	/* 글자 · 소제목 · 목록 모양은 전역 .article(v2.css 5장)이 맡는다. 여기는 이 글 묶음에만 있는 부품만. */
 	.body {
 		margin-top: 20px;
 	}
-	.body :global(h2) {
-		margin: 30px 2px 10px;
-		font-size: 17.5px;
+	.ctas.mid + .body {
+		margin-top: 0;
+	}
+	/* 도입부 첫 문단 = 리드 — {@html}이라 class를 못 달아 자리로 잡는다 */
+	.lead-part > :global(p:first-child) {
+		font-size: 1.125rem;
+		line-height: 1.65;
+		font-weight: 500;
+		color: var(--ink-strong);
+	}
+	.body :global(ol) {
+		margin: 1rem 0;
+		padding-left: 22px;
+	}
+	.body :global(ol > li) {
+		margin-bottom: 10px;
+		padding-left: 2px;
+	}
+	.body :global(ol > li::marker) {
 		font-weight: 800;
-		word-break: keep-all;
-	}
-	.body :global(p) {
-		margin: 0 2px 14px;
-		font-size: 14.5px;
-		line-height: 1.85;
-		word-break: keep-all;
-	}
-	.body :global(b) {
-		font-weight: 700;
-	}
-	.body :global(p a) {
 		color: var(--accent-text);
-		font-weight: 700;
 	}
-	.body :global(ul) {
-		margin: 0 2px 14px;
-		padding-left: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-	.body :global(li) {
-		font-size: 14px;
-		line-height: 1.7;
-		word-break: keep-all;
+	.body :global(table) {
+		margin: 1.25rem 0;
 	}
 	.body :global(.ex) {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		background: var(--panel-2);
+		border-radius: var(--radius-sm);
 		padding: 14px 16px;
-		margin: 0 0 14px;
+		margin: 1.25rem 0;
 	}
 	.body :global(.ex pre) {
 		margin: 0;
@@ -273,37 +270,34 @@
 		max-width: 300px;
 		height: auto;
 		margin: 0 auto;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		background: var(--panel-2);
+		border-radius: var(--radius-sm);
 		padding: 10px;
 	}
 
 	.sh {
-		font-size: 17px;
+		font-size: 18px;
 		font-weight: 800;
-		margin: 0 0 10px 2px;
+		color: var(--ink-strong);
+		margin: 0 0 12px 2px;
 		word-break: keep-all;
 	}
 	.cats {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 10px;
 	}
 	.cat {
-		font-size: 13.5px;
+		font-size: 14.5px;
 		font-weight: 600;
 		color: var(--text);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
-		padding: 11px 14px;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
+		padding: 14px 16px;
 		text-decoration: none;
 		line-height: 1.5;
 		word-break: keep-all;
-	}
-	.cat:hover {
-		background: var(--panel-2);
 	}
 	.cat b {
 		color: var(--accent-text);
@@ -313,43 +307,29 @@
 	.play {
 		display: grid;
 		gap: 8px;
-		padding: 15px 16px;
-		border-radius: 14px;
-		background: var(--panel);
-		border: 1.5px solid var(--accent);
+		padding: 18px;
+		border-radius: var(--radius-lg);
+		background: var(--green-tint);
+		box-shadow: var(--shadow-2);
 		color: var(--text);
-		font-size: 14px;
+		font-size: 15px;
 		line-height: 1.75;
 		text-decoration: none;
 		word-break: keep-all;
 	}
 	.play b {
-		font-size: 15px;
-		color: var(--accent-text);
+		font-size: 16px;
+		color: var(--green-tint-ink);
 	}
 	.ctas {
 		display: flex;
 	}
 	.ctas.mid {
-		margin: 22px 0 26px;
+		margin: 18px 0;
 	}
 	.cta {
 		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
 		min-height: 54px;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 15.5px;
-		font-weight: 800;
-		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
+		font-size: 16px;
 	}
 </style>

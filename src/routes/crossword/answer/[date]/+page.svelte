@@ -21,7 +21,7 @@
 <article class="ans">
 	<span class="kicker">오늘의 낱말퍼즐 해설 · {data.p.date}</span>
 	<h1>{data.p.date} 가로세로 낱말퍼즐 정답</h1>
-	<div class="grid" aria-label="정답 판">
+	<div class="grid play-card" aria-label="정답 판">
 		{#each data.chars as c, i (i)}
 			{#if data.black[i]}<span class="cell blk"></span>
 			{:else}<span class="cell">{#if data.numbers[i]}<small>{data.numbers[i]}</small>{/if}{c}</span>{/if}
@@ -36,7 +36,7 @@
 			{/each}
 		</ol>
 	{/each}
-	<a class="go" href="/crossword" onclick={() => track('cwanswer_play')}>오늘의 낱말퍼즐 풀기 →</a>
+	<a class="go press block" href="/crossword" onclick={() => track('cwanswer_play')}>오늘의 낱말퍼즐 풀기 <span class="nudge-arrow" aria-hidden="true">→</span></a>
 	<nav aria-label="다른 날 해설">
 		{#if data.prev}<a href="/crossword/answer/{data.prev}">← {data.prev}</a>{/if}
 		{#if data.next}<a class="nx" href="/crossword/answer/{data.next}">{data.next} →</a>{/if}
@@ -47,19 +47,19 @@
 
 <style>
 	.ans { padding-bottom: 40px; line-height: var(--lh-reading); } /* 폭 · 좌우 여백은 레이아웃 .wrap이 준다 */
-	.kicker { font-size: 13px; font-weight: 800; color: var(--accent); }
+	.kicker { font-size: 13px; font-weight: 800; color: var(--accent-text); }
 	h1 { font-size: 22px; margin: 6px 0 12px; overflow-wrap: anywhere; }
-	.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: min(100%, 300px); margin: 8px auto; }
-	.cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; background: var(--panel-2); font-size: 22px; font-weight: 800; }
+	.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: min(100%, 320px); margin: 8px auto; padding: 10px; box-sizing: border-box; }
+	.cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--radius-xs); background: #fff; border: 2px solid #8a7d68; font-size: 22px; font-weight: 800; color: var(--ink-strong); }
 	.cell small { position: absolute; top: 2px; left: 5px; font-size: 11px; font-weight: 700; color: var(--muted); }
-	.blk { background: var(--text); }
+	.blk { background: var(--text); border-color: var(--text); }
 	.note { margin: 10px 0 0; }
 	h2 { font-size: 17px; margin: 22px 0 6px; }
-	ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-	li { padding: 10px 12px; border-radius: 12px; background: var(--panel-2); }
+	ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+	li { padding: 12px 14px; border-radius: var(--radius-md); background: var(--panel); box-shadow: var(--shadow-1); }
 	li span { display: block; font-size: 14px; color: var(--muted); }
 	li .clue { color: var(--text); }
-	.go { display: block; margin: 18px 0; padding: 14px 16px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 800; text-decoration: none; text-align: center; }
+	.go { margin: 18px 0; font-weight: 800; text-decoration: none; }
 	nav { display: flex; justify-content: space-between; }
 	nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--accent-text); }
 	.nx { margin-left: auto; }

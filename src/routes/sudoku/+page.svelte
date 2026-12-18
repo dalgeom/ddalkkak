@@ -42,7 +42,7 @@
 		{/snippet}
 	</PracticeShell>
 
-	<section class="card rules">
+	<section class="card rules article">
 		<h2>어떻게 푸나요</h2>
 		<p class="note">
 			4×4 판에는 1부터 4까지, 6×6 판에는 1부터 6까지 들어가요. 가로줄 하나, 세로줄 하나, 굵은 선으로 묶인 칸 하나마다 그 수가 꼭 한 번씩만
@@ -60,7 +60,7 @@
 		</p>
 	</section>
 
-	<section class="card rules">
+	<section class="card rules article">
 		<h2>한 판 같이 풀어 보기</h2>
 		<p class="note">
 			4×4 판으로 예를 들어 볼게요. 1행 1열이 비어 있고, 그 가로줄에 3, 세로줄에 2, 묶음에 4가 있다고 해요. 가로줄만 보면 남는 수는
@@ -86,10 +86,7 @@
 	.kroot { padding-bottom: 20px; }
 	.cover h1 { font-size: 28px; line-height: 1.25; margin: 6px 0 8px; }
 	.cover h1 .kicker { display: block; }
-	.kicker { font-size: 13px; font-weight: 800; color: var(--accent); }
-	.lead, .note { color: var(--muted); font-size: 15px; line-height: 1.6; word-break: keep-all; }
-	.note + .note { margin-top: 8px; }
-	.card { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
-	.card h2 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
-	.note a { color: var(--accent); }
+	.kicker { font-size: 13px; font-weight: 800; color: var(--accent-text); }
+	.lead { color: var(--muted); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+	.rules { margin-top: 16px; }
 </style>

@@ -54,8 +54,9 @@
 	.card {
 		margin-top: 0;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
+		border: 0;
+		box-shadow: var(--shadow-1);
+		border-radius: var(--radius-lg);
 		padding: 18px 16px;
 	}
 	.prh {

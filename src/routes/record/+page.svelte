@@ -178,7 +178,7 @@
 			{#if ps === 'unsupported'}
 				<p class="pb-no">이 브라우저에서는 알림을 지원하지 않아요. 홈 화면에 추가하면 켤 수 있습니다.</p>
 			{:else}
-				<button class="pb-go" onclick={turnOnPush}>알림 켜기</button>
+				<button class="pb-go press sm" onclick={turnOnPush}>알림 켜기</button>
 			{/if}
 		</section>
 	{/if}
@@ -188,15 +188,15 @@
 
 	{#if summary && summary.days === 0}
 		<section class="sec ctas">
-			<a class="cta" href="/">오늘의 10문제 풀러 가기 <span aria-hidden="true">→</span></a>
+			<a class="cta press block" href="/">오늘의 10문제 풀러 가기 <span aria-hidden="true">→</span></a>
 		</section>
 	{/if}
 
 	<section class="sec">
 		<div class="mnav">
-			<button class="mv" onclick={() => move(-1)} disabled={atFirst} aria-label="이전 달">←</button>
+			<button class="mv tap" onclick={() => move(-1)} disabled={atFirst} aria-label="이전 달">←</button>
 			<h2>{year}년 {month}월</h2>
-			<button class="mv" onclick={() => move(1)} disabled={atLast} aria-label="다음 달">→</button>
+			<button class="mv tap" onclick={() => move(1)} disabled={atLast} aria-label="다음 달">→</button>
 		</div>
 
 		<div class="cal" role="grid" aria-label="{year}년 {month}월 완주 기록">
@@ -209,7 +209,8 @@
 					<div class="cell out"></div>
 				{:else}
 					<button
-						class="cell lv{level(r)}"
+						class="cell lv{level(r)} tap"
+						class:pop-ok={picked?.dayNum === c.dayNum}
 						class:today={c.dayNum === today}
 						class:sel={picked?.dayNum === c.dayNum}
 						disabled={!r}
@@ -229,7 +230,7 @@
 
 	{#if picked && pickedDate}
 		<section class="sec">
-			<div class="detail">
+			{#key picked.dayNum}<div class="detail rise-soft">
 				<div class="dhead">
 					<b>{pickedDate.m}월 {pickedDate.d}일</b>
 					<span>딸깍 #{puzzleNumber(picked.dayNum)}</span>
@@ -244,16 +245,16 @@
 					{/if}
 				</div>
 				<a class="dlink" href={picked.dayNum === today ? '/today' : `/archive/${picked.dayNum}`}>그날 문제 다시 보기 →</a>
-			</div>
+			</div>{/key}
 		</section>
 	{/if}
 
 	{#if summary && summary.days > 0}
 		<section class="sec ctas">
 			{#if !todayDone}
-				<a class="cta" href="/">오늘의 10문제 풀러 가기 <span aria-hidden="true">→</span></a>
+				<a class="cta press block" href="/">오늘의 10문제 풀러 가기 <span aria-hidden="true">→</span></a>
 			{:else}
-				<a class="cta" href="/archive">지난 날 문제 풀기 <span aria-hidden="true">→</span></a>
+				<a class="cta press block" href="/archive">지난 날 문제 풀기 <span aria-hidden="true">→</span></a>
 			{/if}
 		</section>
 	{/if}
@@ -266,8 +267,8 @@
 			두면 새 기기에서 그대로 이어갈 수 있습니다.
 		</p>
 		<div class="brow">
-			<button class="bbtn" onclick={exportRecord}>기록 내보내기</button>
-			<button class="bbtn" onclick={() => fileInput?.click()}>기록 가져오기</button>
+			<button class="bbtn press white sm" onclick={exportRecord}>기록 내보내기</button>
+			<button class="bbtn press white sm" onclick={() => fileInput?.click()}>기록 가져오기</button>
 		</div>
 		<input
 			bind:this={fileInput}
@@ -288,9 +289,10 @@
 		gap: 12px;
 		margin-top: 18px;
 		padding: 14px 16px;
-		background: var(--correct-bg, var(--accent-soft));
-		border: 1px solid var(--accent);
-		border-radius: 14px;
+		background: var(--green-tint);
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-1);
 	}
 	.pb-t {
 		display: flex;
@@ -309,17 +311,10 @@
 		color: var(--muted);
 		word-break: keep-all;
 	}
+	/* 버튼 모양은 전역 .press가 맡는다 — 여기는 배치만 */
 	.pb-go {
 		flex: none;
-		padding: 10px 14px;
-		border: none;
-		border-radius: 10px;
-		background: var(--accent);
-		color: #fff;
-		font-family: inherit;
-		font-size: 13.5px;
-		font-weight: 800;
-		cursor: pointer;
+		padding: 10px 16px;
 	}
 	.pb-no {
 		font-size: 12.5px;
@@ -337,8 +332,9 @@
 
 	.backup {
 		background: var(--panel);
-		border: 1px solid var(--border);
-		border-radius: 16px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-1);
 		padding: 20px;
 	}
 	.bh {
@@ -360,19 +356,7 @@
 	}
 	.bbtn {
 		flex: 1 1 140px;
-		min-height: 46px;
 		padding: 10px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel-2);
-		color: var(--text);
-		font-size: 14px;
-		font-weight: 700;
-		font-family: inherit;
-		cursor: pointer;
-	}
-	.bbtn:hover {
-		background: var(--panel);
 	}
 	.bmsg {
 		margin: 12px 0 0;
@@ -394,11 +378,12 @@
 		font-weight: 800;
 	}
 	.mv {
-		width: 40px;
-		height: 40px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		min-width: 44px;
+		min-height: 44px;
+		border-radius: var(--radius-pill);
+		border: 0;
 		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		color: var(--text);
 		font-size: 17px;
 		font-weight: 800;
@@ -406,10 +391,8 @@
 	}
 	.mv:disabled {
 		opacity: 0.35;
+		box-shadow: none;
 		cursor: default;
-	}
-	.mv:not(:disabled):hover {
-		background: var(--panel-2);
 	}
 
 	.cal {
@@ -426,7 +409,7 @@
 	}
 	.cell {
 		aspect-ratio: 1;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--border);
 		background: var(--panel);
 		display: flex;
@@ -497,9 +480,10 @@
 
 	.detail {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px 18px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px 20px;
 	}
 	.dhead {
 		display: flex;
@@ -543,23 +527,9 @@
 	.ctas {
 		display: flex;
 	}
+	/* 모양은 전역 .press가 맡는다 */
 	.cta {
 		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
 		min-height: 54px;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 15.5px;
-		font-weight: 800;
-		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
 	}
 </style>

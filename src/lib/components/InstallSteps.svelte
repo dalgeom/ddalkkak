@@ -8,7 +8,7 @@
 
 <ol class="steps">
 	{#each steps as s, i (i)}
-		<li>
+		<li class="rise" style="--i:{i}">
 			<span class="n">{i + 1}</span>
 			{#if s.icon === 'share'}
 				<span class="ico" aria-hidden="true">
@@ -45,7 +45,7 @@
 		margin: 13px 0 0;
 		padding: 13px;
 		background: var(--panel-2);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		display: flex;
 		flex-direction: column;
 		gap: 11px;
@@ -72,9 +72,9 @@
 		flex: none;
 		width: 30px;
 		height: 30px;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
+		box-shadow: var(--shadow-1);
 		color: var(--accent-text);
 		display: flex;
 		align-items: center;

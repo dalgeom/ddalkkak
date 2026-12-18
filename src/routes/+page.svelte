@@ -1121,12 +1121,12 @@
 	<NewsSheet />
 	<NewsBar />
 	<!-- ① 히어로 -->
-	<section class="hero-card reveal">
+	<section class="hero-card rise">
 		<div class="mark"><Bulb size={44} /></div>
-		<h1 class="slogan">매일 두뇌를 깨우는<br /><b>10분의 딸깍</b></h1>
-		<p class="tagline">규칙을 발견하는 순간, 머릿속에서 딸깍 소리가 나요.</p>
+		<h1 class="slogan rise" style="--i:1">매일 두뇌를 깨우는<br /><b>10분의 딸깍</b></h1>
+		<p class="tagline rise" style="--i:2">규칙을 발견하는 순간, 머릿속에서 딸깍 소리가 나요.</p>
 
-		<div class="date" class:solo={untouched}>{todayLabel}</div>
+		<div class="date rise" style="--i:3" class:solo={untouched}>{todayLabel}</div>
 
 		<!-- 아직 시작 안 한 사람에게 "다음 문제까지 07:23"과 빈 점 열 개는 혼란일 뿐이다.
 		     이 둘을 접어 첫 화면을 낮추면 아래 맛보기 문제가 스크롤 없이 보인다. -->
@@ -1163,14 +1163,14 @@
 			{#if loading}
 				불러오는 중…
 			{:else if savedProgress.done}
-				오늘의 결과 보기 <span class="arr" aria-hidden="true">→</span>
+				오늘의 결과 보기 <span class="arr nudge-arrow" aria-hidden="true">→</span>
 			{:else if resumable}
-				<span class="cta-main">이어서 풀기 <span class="arr" aria-hidden="true">→</span></span>
+				<span class="cta-main">이어서 풀기 <span class="arr nudge-arrow" aria-hidden="true">→</span></span>
 				<span class="cta-sub">{Math.min(savedProgress.marks.length, DAILY_SIZE)} / {DAILY_SIZE}문제 풀었어요</span>
 			{:else if challenge}
-				도전 받고 10문제 시작 <span class="arr" aria-hidden="true">→</span>
+				도전 받고 10문제 시작 <span class="arr nudge-arrow" aria-hidden="true">→</span>
 			{:else}
-				오늘의 10문제 시작하기 <span class="arr" aria-hidden="true">→</span>
+				오늘의 10문제 시작하기 <span class="arr nudge-arrow" aria-hidden="true">→</span>
 			{/if}
 		</button>
 
@@ -1186,18 +1186,18 @@
 	     그 유형의 홈으로 간다(GameCards). 상식 분야 19개는 상식 홈(/trivia#fields)에 있다.
 	     11/17: 첫 화면의 「오늘의 미션」 세 칸(10문제 · 성냥 · 초성)은 걷었다 — 성냥은 10문제 안의 유형이고
 	     초성은 따로 노는 놀이라 「오늘 할 일」로 나란히 둘 까닭이 없다(사용자 지시). -->
-	<div class="adwrap reveal d1"><AdSlot label="랜딩 중단" /></div>
+	<div class="adwrap rise" style="--i:2"><AdSlot label="랜딩 중단" /></div>
 
-	<section class="hsec reveal d2">
+	<section class="hsec rise" style="--i:3">
 		<h2 class="sec-h">놀이 고르기</h2>
 		<GameCards counts={KIND_COUNT} />
 		<!-- 상식 새 분야(11/12) — 카드는 상식 홈으로만 가서 새 분야까지 두 번 눌러야 했다 -->
 		<div class="new-fields">
-			<a class="tools-in" href="/play?filter=trivia&field=flag" onclick={() => track('new_field_home', { field: 'flag' })}>
+			<a class="tools-in tap" href="/play?filter=trivia&field=flag" onclick={() => track('new_field_home', { field: 'flag' })}>
 				<span><b>국기 퀴즈</b>새 분야 · 20문제</span>
 				<span class="ar" aria-hidden="true">→</span>
 			</a>
-			<a class="tools-in" href="/play?filter=trivia&field=capital" onclick={() => track('new_field_home', { field: 'capital' })}>
+			<a class="tools-in tap" href="/play?filter=trivia&field=capital" onclick={() => track('new_field_home', { field: 'capital' })}>
 				<span><b>수도 퀴즈</b>새 분야 · 20문제</span>
 				<span class="ar" aria-hidden="true">→</span>
 			</a>
@@ -1211,29 +1211,29 @@
 			<a href="/trivia/sports" onclick={() => track('home_field_link', { field: 'sports' })}>스포츠</a>
 		</p>
 		<!-- 도구 모음(11/4) — 띄우기 · 만들기 · 학습지 · 찾기. 놀이 카드 아래 한 줄로 들어가는 길 -->
-		<a class="tools-in" href="/tools" onclick={() => track('tools_in_home')}>
+		<a class="tools-in tap" href="/tools" onclick={() => track('tools_in_home')}>
 			<span><b>수업 · 모임에 쓰는 도구</b>퀴즈 띄우기 · 문제 만들기 · 학습지 인쇄</span>
 			<span class="ar" aria-hidden="true">→</span>
 		</a>
 	</section>
 
-	<div class="adwrap reveal d2"><AdSlot label="랜딩 하단" /></div>
+	<div class="adwrap rise" style="--i:4"><AdSlot label="랜딩 하단" /></div>
 
 	<!-- ⑥ 짧은 소개. 8/24에 애드센스 대응으로 소개 다섯 꼭지(2,216자)와 읽을거리 카드 3편을
 	     「더 풀고 싶다면?」 위에 두었는데, 놀러 온 사람에게는 스크롤만 길었다(9/30 사용자 지적).
 	     긴 글은 /about으로 옮기고 여기엔 짧은 세 단락(무엇 · 놀이 · 운영, 11/30 애드센스 P1-1)과 글 제목만 남긴다. 순서도 맨 아래로. -->
-	<section class="hsec reveal d2 intro">
-		<h2 class="sec-h">딸깍은 이런 곳이에요</h2>
-		<p class="intro-p">
+	<section class="hsec intro article rise" style="--i:4">
+		<h2>딸깍은 이런 곳이에요</h2>
+		<p class="lead">
 			한국어로 즐기는 두뇌 퍼즐 사이트예요. 매일 자정마다 글자 섞기 · 상식 · 그림 방정식
 			· 쌓기나무 · 규칙 찾기 · 성냥개비 · 전개도에 보너스 한 문제까지 열 문제가 열리고, 그날 온 사람은 모두 같은
 			문제를 풀어요.
 		</p>
-		<p class="intro-p">
+		<p>
 			열 문제 말고도 <a href="/chosung">초성퀴즈</a> · <a href="/kkeut">끝말잇기</a> ·
 			<a href="/crossword">가로세로 낱말퍼즐</a>을 따로 즐길 수 있어요. 가입도 결제도 없어요.
 		</p>
-		<p class="intro-p">
+		<p>
 			문제는 하나하나 직접 풀어 보고 내며, 다 풀면 해설을 볼 수 있어요. 풀다 걸린 곳을 고친 내용은
 			<a href="/news/fixes">다듬은 기록</a>에 남겨요. <a href="/about">딸깍 소개 더 보기 →</a>
 		</p>
@@ -1263,7 +1263,7 @@
 
 	{#key pos}
 		<section
-			class="card"
+			class="card q-enter"
 			class:bonus={current.bonus}
 			class:hit={judged && feedback?.ok}
 			class:miss={feedback && !feedback.ok}
@@ -1337,6 +1337,8 @@
 							class="cubeopt"
 							class:ok={judged && i === current.cube.answer}
 							class:bad={picked === i && i !== current.cube.answer}
+							class:pop-ok={judged && i === current.cube.answer}
+							class:shake={picked === i && i !== current.cube.answer}
 							disabled={judged}
 							onclick={() => submitCube(i)}
 						>
@@ -1355,6 +1357,8 @@
 								class="choice"
 								class:ok={judged && i === current.problem.answerIndex}
 								class:bad={picked === i && i !== current.problem.answerIndex}
+								class:pop-ok={judged && i === current.problem.answerIndex}
+								class:shake={picked === i && i !== current.problem.answerIndex}
 								disabled={judged}
 								onclick={() => submitChoice(i)}
 							>
@@ -1409,7 +1413,11 @@
 
 			{#if feedback}
 				<div class="feedback" class:ok={feedback.ok} bind:this={feedbackEl}>
-					<span class="fmark">{feedback.ok ? '✓' : '✕'}</span>
+					<span class="fmark"
+						>{feedback.ok ? '✓' : '✕'}{#if feedback.ok}<span class="burst" aria-hidden="true"
+								>{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span
+							>{/if}</span
+					>
 					<span>{feedback.msg}</span>
 				</div>
 			{/if}
@@ -1425,7 +1433,7 @@
 				{#if current.problem && current.problem.type !== 'choice' && feedback && !feedback.ok}
 					<div class="answer-line">정답은 <b>{current.problem.answers?.[0]}</b></div>
 				{/if}
-				<div class="explain">
+				<div class="explain rise-soft">
 					<b>해설</b>
 					{#if current.eq}
 						{moveSentence(current.eq)} 그러면 <b>{current.eq.solution.replace('-', '−')}</b>, 참이 돼요.
@@ -1693,27 +1701,14 @@
 
 <style>
 	/* ── 랜딩 ── */
-	/* 스크롤 없이 위에서부터 순서대로 떠오른다. 과하지 않게 8px·150ms. */
-	.reveal {
-		animation: rise 420ms var(--ease-out) both;
-	}
-	.reveal.d1 {
-		animation-delay: 90ms;
-	}
-	.reveal.d2 {
-		animation-delay: 160ms;
-	}
-	@keyframes rise {
-		from {
-			opacity: 0;
-			transform: translateY(10px);
-		}
-	}
+	/* 등장은 전역 .rise(v2.css) — 위에서부터 --i × 50ms 간격으로 떠오른다 */
 
 	.hero-card {
+		position: relative;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 22px;
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		border-radius: var(--radius-xl);
+		box-shadow: var(--shadow-2);
 		padding: 32px 24px 30px;
 		text-align: center;
 	}
@@ -1763,63 +1758,56 @@
 		display: block;
 		width: 100%;
 		min-height: 64px;
-		border-radius: 16px;
-		background: var(--accent);
+		border-radius: var(--radius-md);
+		background: var(--btn-face);
 		color: #fff;
 		font-size: 18px;
 		font-weight: 800;
 		border: none;
-		box-shadow: 0 6px 0 var(--accent-press);
+		box-shadow: 0 5px 0 var(--btn-edge);
 		cursor: pointer;
 		font-family: inherit;
 		padding: 12px;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+		/* 복귀는 느리게(250ms) — 누름은 :active에서 80ms */
 		transition:
-			transform var(--dur-tap) var(--ease-out),
-			box-shadow var(--dur-tap) var(--ease-out);
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft),
+			filter 200ms;
 	}
-	.cta:active {
-		transform: translateY(3px);
-		box-shadow: 0 3px 0 var(--accent-press);
+	.cta:active:not(:disabled) {
+		transform: translateY(5px);
+		box-shadow: 0 0 0 var(--btn-edge);
+		transition-duration: var(--dur-press);
 	}
-	.cta:hover {
-		filter: brightness(1.03);
+	.cta:active:not(:disabled) .arr {
+		animation: none;
+		transform: translateX(6px);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.cta:hover:not(:disabled) {
+			filter: brightness(1.06);
+		}
+	}
+	.cta:focus-visible {
+		outline: none;
+		box-shadow:
+			0 5px 0 var(--btn-edge),
+			0 0 0 2px var(--panel),
+			0 0 0 5px var(--accent);
 	}
 	.cta:disabled {
-		background: var(--border-strong);
-		color: var(--muted-2);
-		box-shadow: none;
+		background: #d9cfbd;
+		color: var(--muted);
+		box-shadow: 0 5px 0 #bfb39d;
 		cursor: default;
 	}
 	.cta-main {
 		display: block;
 		font-size: 18px;
 	}
-	/* 화살표가 앞으로 밀렸다 돌아온다 — 누르라는 신호 */
-	.arr {
-		display: inline-block;
-		animation: arr-nudge 1.6s var(--ease-out) infinite;
-	}
-	@keyframes arr-nudge {
-		0%,
-		55%,
-		100% {
-			transform: translateX(0);
-		}
-		70% {
-			transform: translateX(5px);
-		}
-		85% {
-			transform: translateX(1px);
-		}
-	}
-	.cta:hover .arr {
-		animation-duration: 900ms;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.arr {
-			animation: none;
-		}
-	}
+	/* 화살표 톡톡은 전역 .nudge-arrow — 이 화면의 주 CTA 하나에만 */
 	/* 맛보기 카드 안에서 쓰는 전환 버튼 — .cta와 같은 색·눌림감, 크기만 카드에 맞춘다 */
 	.tomorrow {
 		margin-top: 22px;
@@ -1868,14 +1856,24 @@
 		margin-top: 14px;
 		min-height: 44px;
 		padding: 10px 18px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		border: 2px solid var(--border-strong);
 		background: var(--panel);
 		color: var(--text);
 		font-size: 14px;
 		font-weight: 700;
 		font-family: inherit;
 		cursor: pointer;
+		box-shadow: 0 3px 0 var(--border-strong);
+		-webkit-tap-highlight-color: transparent;
+		transition:
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft);
+	}
+	.remind:active {
+		transform: translateY(3px);
+		box-shadow: 0 0 0 var(--border-strong);
+		transition-duration: var(--dur-press);
 	}
 	.remind svg {
 		width: 17px;
@@ -1913,21 +1911,35 @@
 		margin-top: 26px;
 	}
 	.field-links {
-		margin: 12px 0 0 2px;
+		margin: 14px 0 0 2px;
 		display: flex;
 		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 4px 12px;
+		align-items: center;
+		gap: 8px;
 		font-size: 14px;
 		word-break: keep-all;
 	}
 	.fl-h {
 		font-size: 13px;
 		color: var(--muted);
+		margin-right: 2px;
 	}
 	.field-links a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 36px;
+		padding: 6px 14px;
+		border-radius: var(--radius-pill);
+		background: var(--green-tint);
+		color: var(--green-tint-ink);
 		font-weight: 700;
-		color: var(--accent-text);
+		text-decoration: none;
+		-webkit-tap-highlight-color: transparent;
+		transition: transform 160ms var(--ease-out);
+	}
+	.field-links a:active {
+		transform: scale(0.95);
+		transition-duration: var(--dur-press);
 	}
 	.new-fields {
 		display: grid;
@@ -1935,15 +1947,16 @@
 		gap: 10px;
 	}
 	.tools-in {
-		margin-top: 10px;
+		margin-top: 12px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 10px;
-		padding: 14px 16px;
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		padding: 16px;
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		border-radius: var(--radius-md);
 		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		color: var(--text);
 		text-decoration: none;
 	}
@@ -1960,7 +1973,14 @@
 		color: var(--text);
 	}
 	.tools-in .ar {
-		color: var(--accent);
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		background: var(--green-tint);
+		color: var(--green-tint-ink);
 		font-weight: 800;
 	}
 	.sec-h {
@@ -1975,43 +1995,32 @@
 	.adwrap {
 		margin: 0;
 	}
+	/* main이 flex라 안쪽 여백이 바깥으로 빠지지 않는다 — 내용이 있을 때만 바깥 틀이 여백을 갖는다 */
+	.adwrap:not(:empty) {
+		margin-top: 24px;
+	}
+	.adwrap > :global(.ad-slot) {
+		margin-top: 0;
+	}
 
 	/* ── 유형 소개 ── */
 
-	.intro-p {
-		font-size: 14px;
-		line-height: 1.85;
-		color: var(--muted);
-		word-break: keep-all;
-	}
-	.intro-p a {
-		color: var(--accent-text);
-		font-weight: 700;
-		white-space: nowrap;
+	/* 글 모양은 전역 .article(v2.css 5장) — 여기선 글 제목 목록만 */
+	.intro h2 {
+		font-size: 1.1875rem;
 	}
 	.reads {
-		margin: 12px 0 0;
-		padding: 0;
-		list-style: none;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
+		margin: 1.25rem 0 0;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
+	}
+	.reads li:last-child {
+		margin-bottom: 0;
 	}
 	.reads a {
-		display: block;
-		font-size: 13.5px;
-		font-weight: 700;
-		color: var(--text);
-		text-decoration: none;
+		font-size: 15px;
 		line-height: 1.55;
 		word-break: keep-all;
-	}
-	.reads a::before {
-		content: '· ';
-		color: var(--accent-text);
-	}
-	.reads a:hover {
-		color: var(--accent-text);
 	}
 
 
@@ -2042,8 +2051,8 @@
 		margin: 18px auto 0;
 		max-width: 320px;
 		padding: 12px 14px;
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		border: 1px solid hsl(var(--shadow-color) / 0.08);
+		border-radius: var(--radius-sm);
 		background: var(--panel-2);
 	}
 	.challenge p {
@@ -2081,6 +2090,9 @@
 		border-radius: 3px;
 		border: 1px solid var(--border);
 		background: transparent;
+		transition:
+			background var(--dur-move) var(--ease-out-soft),
+			border-color var(--dur-move) var(--ease-out-soft);
 	}
 	.tick.done {
 		background: var(--accent);
@@ -2109,14 +2121,23 @@
 		font-family: inherit;
 		color: var(--muted);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 10px;
+		border: 1px solid hsl(var(--shadow-color) / 0.1);
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-1);
 		cursor: pointer;
-		transition: background var(--dur-move) ease;
+		transition:
+			background var(--dur-move) ease,
+			transform 250ms var(--ease-out-soft);
 	}
-	.exit:hover {
-		background: var(--panel-2);
-		color: var(--text);
+	.exit:active {
+		transform: scale(0.95);
+		transition-duration: 80ms;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.exit:hover {
+			background: var(--panel-2);
+			color: var(--text);
+		}
 	}
 	.exit .ar {
 		font-size: 14px;
@@ -2142,9 +2163,10 @@
 		color: var(--gold-text);
 	}
 	.card {
-		border: 1px solid var(--border-strong);
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
 		background: var(--panel);
-		border-radius: 18px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 20px;
 		/* 문제 길이에 따라 카드가 조각처럼 작아지거나 화면이 출렁이지 않도록 바닥을 깐다 */
 		min-height: 380px;
@@ -2232,20 +2254,25 @@
 	input[type='text'] {
 		width: 100%;
 		margin-top: 16px;
-		height: 50px;
+		min-height: 50px;
 		flex: none;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		border: 2px solid hsl(var(--shadow-color) / 0.12);
 		padding: 0 14px;
 		/* 16px 미만이면 모바일 사파리가 포커스 시 자동 확대해 레이아웃이 깨진다 */
 		font-size: 16px;
 		background: #fff;
 		color: var(--text);
 		font-family: inherit;
+		box-shadow: inset 0 1px 2px hsl(var(--shadow-color) / 0.06);
+		transition:
+			border-color var(--dur-move) ease,
+			box-shadow var(--dur-move) ease;
 	}
 	input[type='text']:focus {
 		outline: none;
-		border: 1.5px solid var(--accent);
+		border-color: var(--accent);
+		box-shadow: 0 0 0 4px var(--green-tint);
 	}
 
 	.choices {
@@ -2265,15 +2292,26 @@
 		color: var(--text);
 		-webkit-text-fill-color: currentColor;
 		padding: 12px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		border: 2px solid hsl(var(--shadow-color) / 0.1);
 		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		cursor: pointer;
 		text-align: left;
 		font-family: inherit;
 		transition:
 			background var(--dur-move) ease,
-			border-color var(--dur-move) ease;
+			border-color var(--dur-move) ease,
+			transform 250ms var(--ease-out-soft);
+	}
+	.choice:active:not(:disabled) {
+		transform: scale(0.97);
+		transition-duration: 80ms;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.choice:hover:not(:disabled) {
+			border-color: hsl(var(--shadow-color) / 0.22);
+		}
 	}
 	.choice:disabled {
 		cursor: default;
@@ -2340,10 +2378,15 @@
 		color: var(--gold-text);
 		background: var(--gold-bg);
 		border: 1px solid var(--gold);
-		border-radius: 10px;
+		border-radius: var(--radius-pill);
 		padding: 5px 12px;
 		cursor: pointer;
 		font-family: inherit;
+		transition: transform 250ms var(--ease-out-soft);
+	}
+	.hint-btn:active:not(:disabled) {
+		transform: scale(0.95);
+		transition-duration: 80ms;
 	}
 	.hint-btn:disabled {
 		color: var(--muted-2);
@@ -2370,16 +2413,20 @@
 		}
 	}
 
+	/* 정답: 스프링으로 한 번 부풀고 초록 링. 오답: 폭이 줄어드는 흔들림(보기 쪽 .shake와 겹쳐 작게) */
 	.card.hit {
 		border-color: var(--accent-text);
-		animation: pop 420ms var(--ease-out);
+		box-shadow:
+			0 0 0 3px var(--green-tint),
+			var(--shadow-2);
+		animation: pop var(--dur-spring) var(--ease-spring);
 	}
 	.card.miss {
-		animation: nudge 420ms ease;
+		animation: nudge 400ms ease-in-out;
 	}
 	@keyframes pop {
 		40% {
-			transform: scale(1.012);
+			transform: scale(1.015);
 		}
 	}
 	@keyframes nudge {
@@ -2387,11 +2434,17 @@
 		100% {
 			transform: translateX(0);
 		}
-		25% {
-			transform: translateX(-7px);
+		15% {
+			transform: translateX(-5px);
+		}
+		35% {
+			transform: translateX(4px);
+		}
+		55% {
+			transform: translateX(-2px);
 		}
 		75% {
-			transform: translateX(7px);
+			transform: translateX(1px);
 		}
 	}
 	.feedback {
@@ -2402,7 +2455,7 @@
 		flex: none;
 		animation: fb-in 320ms var(--ease-out) both;
 		padding: 11px 14px;
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--danger);
 		background: var(--danger-bg);
 		color: var(--danger);
@@ -2420,14 +2473,16 @@
 			transform: translateY(6px);
 		}
 	}
+	/* 정답이면 안에 .burst 점 8개가 터진다 — 부모 기준점 */
 	.fmark {
+		position: relative;
 		font-weight: 800;
 		display: inline-flex;
-		animation: mark-pop 380ms var(--ease-out) both;
+		animation: mark-pop var(--dur-spring) var(--ease-spring) both;
 	}
 	@keyframes mark-pop {
 		0% {
-			transform: scale(0.4);
+			transform: scale(0.9);
 			opacity: 0;
 		}
 		60% {
@@ -2477,10 +2532,19 @@
 		min-height: 124px;
 		padding: 16px 8px 10px;
 		background: var(--panel);
-		border: 2px solid var(--border-strong);
-		border-radius: 14px;
+		border: 2px solid hsl(var(--shadow-color) / 0.1);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		font-family: inherit;
 		cursor: pointer;
+		transition:
+			background var(--dur-move) ease,
+			border-color var(--dur-move) ease,
+			transform 250ms var(--ease-out-soft);
+	}
+	.cubeopt:active:not(:disabled) {
+		transform: scale(0.97);
+		transition-duration: 80ms;
 	}
 	.cubeopt:disabled {
 		cursor: default;
@@ -2574,7 +2638,7 @@
 		margin-top: 14px;
 		flex: none;
 		background: var(--panel-2);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		padding: 13px 14px;
 		font-size: 13.5px;
 		color: var(--muted);
@@ -2587,25 +2651,37 @@
 
 	.submit {
 		width: 100%;
-		height: 52px;
+		min-height: 52px;
 		flex: none;
-		border-radius: 14px;
-		background: var(--accent);
+		border-radius: var(--radius-md);
+		background: var(--btn-face);
 		color: #fff;
 		font-size: 16px;
 		font-weight: 800;
 		border: none;
 		margin-top: 16px;
 		cursor: pointer;
-		box-shadow: 0 6px 0 var(--accent-press);
+		box-shadow: 0 5px 0 var(--btn-edge);
 		transition:
-			transform var(--dur-tap) var(--ease-out),
-			box-shadow var(--dur-tap) var(--ease-out);
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft),
+			filter 160ms ease;
 		font-family: inherit;
 	}
-	.submit:active {
-		transform: translateY(3px);
-		box-shadow: 0 3px 0 var(--accent-press);
+	.submit:active:not(:disabled) {
+		transform: translateY(5px);
+		box-shadow: 0 0 0 var(--btn-edge);
+		transition-duration: 80ms;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.submit:hover:not(:disabled) {
+			filter: brightness(1.06);
+		}
+	}
+	.submit:focus-visible,
+	.ghost:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 3px;
 	}
 	.submit.inline {
 		flex: 2;
@@ -2619,19 +2695,30 @@
 	}
 	.ghost {
 		flex: 1 0 auto;
-		height: 52px;
 		min-height: 52px;
-		border-radius: 14px;
-		background: transparent;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		background: var(--panel);
+		border: 2px solid hsl(var(--shadow-color) / 0.12);
 		color: var(--text);
 		font-size: 14px;
 		font-weight: 700;
 		cursor: pointer;
 		font-family: inherit;
+		box-shadow: 0 4px 0 hsl(var(--shadow-color) / 0.14);
+		transition:
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft),
+			background var(--dur-move) ease;
 	}
-	.ghost:hover {
-		background: var(--panel-2);
+	.ghost:active:not(:disabled) {
+		transform: translateY(4px);
+		box-shadow: 0 0 0 hsl(var(--shadow-color) / 0.14);
+		transition-duration: 80ms;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.ghost:hover:not(:disabled) {
+			background: var(--panel-2);
+		}
 	}
 	.ghost:disabled {
 		color: var(--muted-2);
@@ -2663,10 +2750,10 @@
 	}
 	/* 완주 순간(11/5) — 점수가 끝 숫자에 닿으면 한 번 튀고, 아래 줄은 60ms씩 차례로 올라온다 */
 	.score .num.landed {
-		animation: score-pop 260ms ease-out;
+		animation: score-pop var(--dur-spring) var(--ease-spring);
 	}
 	@keyframes score-pop {
-		50% {
+		40% {
 			transform: scale(1.18);
 		}
 	}
@@ -2746,8 +2833,9 @@
 		font-weight: 700;
 		color: var(--muted);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
+		border: 1px solid hsl(var(--shadow-color) / 0.08);
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-1);
 		padding: 5px 9px;
 	}
 	.row b {
@@ -2761,9 +2849,10 @@
 	.myrec {
 		margin-top: 14px;
 		padding: 14px 16px;
-		border-radius: 16px;
+		border-radius: var(--radius-lg);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		box-shadow: var(--shadow-2);
 		text-align: center;
 	}
 	.mr-line {
@@ -2799,25 +2888,37 @@
 		align-items: center;
 		justify-content: center;
 		min-height: 42px;
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		background: var(--panel-2);
 		border: 1px solid var(--border);
 		font-size: 13.5px;
 		font-weight: 700;
 		color: var(--text);
 		text-decoration: none;
+		transition: transform 250ms var(--ease-out-soft);
+	}
+	.mr-links a:active {
+		transform: scale(0.96);
+		transition-duration: 80ms;
 	}
 	.np-practice {
 		display: block;
 		margin-top: 10px;
 		padding: 12px 14px;
-		border-radius: 14px;
-		border: 1px dashed var(--border-strong);
+		border-radius: var(--radius-md);
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		font-size: 13.5px;
 		color: var(--muted);
 		text-decoration: none;
 		text-align: center;
 		word-break: keep-all;
+		transition: transform 250ms var(--ease-out-soft);
+	}
+	.np-practice:active {
+		transform: scale(0.97);
+		transition-duration: 80ms;
 	}
 	.np-practice b {
 		color: var(--text);
@@ -2883,22 +2984,34 @@
 		align-items: center;
 		justify-content: center;
 		gap: 7px;
-		height: 52px;
-		border-radius: 14px;
+		min-height: 52px;
+		border-radius: var(--radius-md);
 		font-size: 14.5px;
 		font-weight: 700;
 		font-family: inherit;
 		cursor: pointer;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
+		border: 2px solid hsl(var(--shadow-color) / 0.12);
 		color: var(--text);
+		box-shadow: 0 4px 0 hsl(var(--shadow-color) / 0.14);
 		transition:
 			background var(--dur-move) ease,
-			transform var(--dur-tap) var(--ease-out),
-			box-shadow var(--dur-tap) var(--ease-out);
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft);
 	}
-	.sh-btn:hover {
-		background: var(--panel-2);
+	.sh-btn:active {
+		transform: translateY(4px);
+		box-shadow: 0 0 0 hsl(var(--shadow-color) / 0.14);
+		transition-duration: 80ms;
+	}
+	.sh-btn:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 3px;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.sh-btn:hover {
+			background: var(--panel-2);
+		}
 	}
 	.sh-btn svg {
 		width: 18px;
@@ -2906,19 +3019,21 @@
 		flex: none;
 	}
 	.sh-btn.primary {
-		background: var(--accent);
+		background: var(--btn-face);
 		border: none;
 		color: #fff;
 		font-weight: 800;
-		box-shadow: 0 5px 0 var(--accent-press);
+		box-shadow: 0 5px 0 var(--btn-edge);
 	}
-	.sh-btn.primary:hover {
-		background: var(--accent);
-		filter: brightness(1.04);
+	@media (hover: hover) and (pointer: fine) {
+		.sh-btn.primary:hover {
+			background: var(--btn-face);
+			filter: brightness(1.06);
+		}
 	}
 	.sh-btn.primary:active {
-		transform: translateY(3px);
-		box-shadow: 0 2px 0 var(--accent-press);
+		transform: translateY(5px);
+		box-shadow: 0 0 0 var(--btn-edge);
 	}
 
 
@@ -2933,7 +3048,8 @@
 		font-size: 13px;
 		font-weight: 600;
 		padding: 10px 18px;
-		border-radius: 12px;
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-3);
 		z-index: 60;
 	}
 </style>

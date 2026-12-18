@@ -8,7 +8,7 @@
 	let { from }: { from: 'match' | 'guide' | 'kind' | 'read' } = $props();
 </script>
 
-<a class="solve-entry" href="/matchstick/solve" onclick={() => track(`msolve_in_${from}`)}>
+<a class="solve-entry tap" href="/matchstick/solve" onclick={() => track(`msolve_in_${from}`)}>
 	<span class="t">
 		<b>다른 데서 본 성냥 문제가 있나요?</b>
 		<span>식을 넣으면 답을 찾아 드려요</span>
@@ -24,13 +24,17 @@
 		margin-top: 14px;
 		padding: 13px 16px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-1);
 		text-decoration: none;
 		color: var(--text);
+		transition: box-shadow var(--dur-s) var(--ease-out-soft);
 	}
-	.solve-entry:hover {
-		background: var(--panel-2);
+	@media (hover: hover) {
+		.solve-entry:hover {
+			box-shadow: var(--shadow-2);
+		}
 	}
 	.t {
 		flex: 1;

@@ -81,7 +81,7 @@
 		aspect-ratio: 1;
 		height: auto;
 		border-radius: 7px;
-		box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.16);
+		box-shadow: inset 0 -3px 5px hsl(var(--shadow-color) / 0.22);
 		display: flex;
 		align-items: center;
 		justify-content: center;

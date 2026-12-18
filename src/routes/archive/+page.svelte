@@ -56,7 +56,7 @@
 		</p>
 		{#if doneCount > 0}
 			<div class="prog">
-				<span class="pb"><span class="pf" style="width:{(doneCount / data.days.length) * 100}%"></span></span>
+				<span class="pb"><span class="pf" style="--p:{doneCount / data.days.length}"></span></span>
 				<span class="pt">{data.days.length}일 중 <b>{doneCount}일</b> 완료</span>
 			</div>
 		{/if}
@@ -64,9 +64,9 @@
 
 	<section>
 		<ul class="days">
-			{#each data.days as d (d.day)}
-				<li>
-					<a href="/archive/{d.day}" class:done={doneDays.has(d.day)}>
+			{#each data.days as d, i (d.day)}
+				<li class="rise" style="--i:{Math.min(i, 8)}">
+					<a class="tap" href="/archive/{d.day}" class:done={doneDays.has(d.day)}>
 						<span class="top">
 							<span class="label">{d.label}</span>
 							{#if doneDays.has(d.day)}
@@ -105,12 +105,16 @@
 		background: var(--border);
 		overflow: hidden;
 	}
+	/* 너비 대신 scaleX — 레이아웃을 다시 계산하지 않는다 */
 	.pf {
 		display: block;
+		width: 100%;
 		height: 100%;
 		border-radius: 999px;
 		background: var(--accent);
-		transition: width var(--dur-move) var(--ease-out);
+		transform: scaleX(var(--p, 0));
+		transform-origin: left;
+		transition: transform var(--dur-move) var(--ease-out-soft);
 	}
 	.pt {
 		display: block;
@@ -126,7 +130,7 @@
 		list-style: none;
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 8px;
+		gap: 10px;
 		padding: 0;
 		margin: 0;
 	}
@@ -134,23 +138,21 @@
 		display: flex;
 		flex-direction: column;
 		gap: 7px;
-		padding: 15px 16px;
+		padding: 16px 18px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-1);
 		text-decoration: none;
 		color: var(--text);
-		transition:
-			transform var(--dur-tap) var(--ease-out),
-			border-color var(--dur-move) ease;
 	}
-	.days a:hover {
-		transform: translateY(-2px);
-		border-color: var(--accent-text);
+	@media (hover: hover) and (pointer: fine) {
+		.days a:hover {
+			box-shadow: var(--shadow-2);
+		}
 	}
 	.days a.done {
-		background: var(--correct-bg);
-		border-color: #cfe3d6;
+		background: var(--green-tint);
 	}
 	.top {
 		display: flex;
@@ -164,8 +166,8 @@
 	.badge {
 		font-size: 11px;
 		font-weight: 800;
-		border-radius: 7px;
-		padding: 3px 9px;
+		border-radius: var(--radius-pill);
+		padding: 3px 10px;
 	}
 	.badge.done {
 		background: var(--accent);

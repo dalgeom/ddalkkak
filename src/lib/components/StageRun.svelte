@@ -102,32 +102,37 @@
 </script>
 
 {#if locked && prev}
-	<section class="card result">
+	<section class="card result rise-soft">
 		<span class="kicker">{label} 단계 도전 · {title}</span>
 		<h1>아직 잠긴 판이에요</h1>
 		<p class="lead">앞 판을 3문제 이상 맞히면 열려요.</p>
-		<a class="cta" href="{base}/{prev.key}">{tierName(prev.tier)} {prev.inTier}판 하러 가기 <span aria-hidden="true">→</span></a>
-		<a class="ghost" href={base}>단계 지도 보기</a>
+		<a class="cta press block" href="{base}/{prev.key}">{tierName(prev.tier)} {prev.inTier}판 하러 가기 <span class="nudge-arrow" aria-hidden="true">→</span></a>
+		<a class="ghost press white block" href={base}>단계 지도 보기</a>
 	</section>
 {:else if !done}
 	<div class="topbar">
 		<a class="back" href={base}>단계 지도</a>
 		<span class="sc">{title} · {pos + 1} / {count}</span>
 	</div>
-	<div class="bar"><i style="width:{(marks.length / count) * 100}%"></i></div>
+	<div class="bar pbar"><b style="--p:{marks.length / count}"></b></div>
 	<section class="card">
 		<div class="chiprow"><span class="lv lv{current.tier}">{tierName(current.tier)}</span><span>{label}</span></div>
 		{#key pos}
-			{@render card(pos, onsettle)}
+			<div class="q-enter">
+				{@render card(pos, onsettle)}
+			</div>
 		{/key}
 		{#if settled}
-			<button class="cta" onclick={go}>{pos + 1 < count ? '다음 문제' : '결과 보기'} <span aria-hidden="true">→</span></button>
+			<button class="cta press block rise" onclick={go}>{pos + 1 < count ? '다음 문제' : '결과 보기'} <span class="nudge-arrow" aria-hidden="true">→</span></button>
 		{/if}
 	</section>
 {:else}
-	<section class="card result">
+	<section class="card result rise-soft">
 		<span class="kicker">{label} 단계 도전 · {title}</span>
-		<div class="stars" aria-label="별 {stars}개">{'★'.repeat(stars)}<span>{'★'.repeat(3 - stars)}</span></div>
+		<div class="starwrap">
+			<div class="stars" class:pop-ok={stars > 0} aria-label="별 {stars}개">{'★'.repeat(stars)}<span>{'★'.repeat(3 - stars)}</span></div>
+			{#if stars}<span class="burst" aria-hidden="true">{#each Array(8) as _, i}<i style="--i:{i}"></i>{/each}</span>{/if}
+		</div>
 		<h1>{stars ? `${title} 통과!` : '조금만 더!'}</h1>
 		<p class="lead">
 			{count}문제 중 {score}문제 맞혔어요.
@@ -136,16 +141,16 @@
 		<div class="marks">{marks.map((m) => (m ? '✅' : '❌')).join(' ')}</div>
 		{#if tierEnd}<TierEndNote tier={current.tier} />{/if}
 		{#if stars && next}
-			<a class="cta" href="{base}/{next.key}">
-				{next.tier !== current.tier ? `${tierName(next.tier)} 단계로 올라가기` : `${tierName(next.tier)} ${next.inTier}판으로`} <span aria-hidden="true">→</span>
+			<a class="cta press block" href="{base}/{next.key}">
+				{next.tier !== current.tier ? `${tierName(next.tier)} 단계로 올라가기` : `${tierName(next.tier)} ${next.inTier}판으로`} <span class="nudge-arrow" aria-hidden="true">→</span>
 			</a>
 		{:else if tierEnd && alt}
-			<a class="cta" href="{alt.href}#tier-{current.tier}" onclick={() => track(`${event}_tier_end_alt`)}>
-				{alt.label} {tierName(current.tier)} 도전하기 <span aria-hidden="true">→</span>
+			<a class="cta press block" href="{alt.href}#tier-{current.tier}" onclick={() => track(`${event}_tier_end_alt`)}>
+				{alt.label} {tierName(current.tier)} 도전하기 <span class="nudge-arrow" aria-hidden="true">→</span>
 			</a>
 		{/if}
-		<button class="ghost" class:first={!stars} onclick={again}>이 판 다시 하기</button>
-		<a class="ghost" href={base}>단계 지도 보기</a>
+		<button class="ghost press white block" class:first={!stars} onclick={again}>이 판 다시 하기</button>
+		<a class="ghost press white block" href={base}>단계 지도 보기</a>
 	</section>
 	{#if tierEnd}<PushPrompt dayNum={kstDayNumber(Date.now())} slot="stage" />{/if}
 	<OtherGames current={otherKey} />
@@ -154,18 +159,18 @@
 <style>
 	.card {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 22px 18px;
 	}
 	.kicker {
 		display: inline-block;
 		font-size: 12px;
 		font-weight: 800;
-		color: var(--accent-text);
-		background: var(--correct-bg);
-		border-radius: 7px;
-		padding: 3px 9px;
+		color: var(--green-tint-ink);
+		background: var(--green-tint);
+		border-radius: var(--radius-pill);
+		padding: 4px 10px;
 	}
 	h1 {
 		margin-top: 10px;
@@ -197,18 +202,10 @@
 	.sc {
 		color: var(--accent-text);
 	}
+	/* 진행 막대 — 전역 .pbar(scaleX)를 조금 얇게 */
 	.bar {
-		height: 6px;
-		border-radius: 4px;
-		background: var(--border);
-		overflow: hidden;
+		height: 10px;
 		margin-bottom: 14px;
-	}
-	.bar i {
-		display: block;
-		height: 100%;
-		background: var(--accent);
-		transition: width 0.25s ease-out;
 	}
 	.chiprow {
 		display: flex;
@@ -217,36 +214,48 @@
 	.chiprow span {
 		font-size: 12px;
 		font-weight: 800;
-		border-radius: 7px;
-		padding: 3px 8px;
+		border-radius: var(--radius-pill);
+		padding: 3px 9px;
 		color: var(--muted);
 		background: var(--panel-2);
 	}
+	/* 단계 배지 — StageMap과 같은 파스텔(가설값) */
 	.chiprow .lv {
-		color: var(--accent-text);
-		background: var(--correct-bg);
+		color: #2b2620;
+		background: #a9d48a;
+		box-shadow: inset 0 0 0 1.5px #7fae5f;
+	}
+	.chiprow .lv2 {
+		background: #a9c5ee;
+		box-shadow: inset 0 0 0 1.5px #7d9fcf;
 	}
 	.chiprow .lv3 {
-		color: var(--gold-text);
-		background: var(--gold-bg);
+		background: #f6d77a;
+		box-shadow: inset 0 0 0 1.5px #d6b14a;
 	}
 	.chiprow .lv4,
 	.chiprow .lv5 {
-		color: var(--danger);
-		background: var(--danger-bg);
+		background: #c9a7e0;
+		box-shadow: inset 0 0 0 1.5px #a07fbe;
 	}
 	.result {
 		text-align: center;
 	}
-	.stars {
+	.starwrap {
+		position: relative;
+		display: inline-block;
 		margin-top: 12px;
+	}
+	.stars {
 		font-size: 44px;
 		letter-spacing: 6px;
-		color: var(--gold-text);
+		color: var(--gold);
+		text-shadow: 0 2px 0 var(--mustard-edge, #d6b14a);
 		line-height: 1.1;
 	}
 	.stars span {
-		color: var(--border-strong);
+		color: var(--border);
+		text-shadow: none;
 	}
 	.marks {
 		margin-top: 10px;
@@ -254,44 +263,20 @@
 		letter-spacing: 3px;
 	}
 	.cta {
-		display: block;
-		width: 100%;
-		margin-top: 18px;
-		padding: 15px;
-		border: none;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 16px;
-		font-weight: 800;
-		font-family: inherit;
-		text-decoration: none;
-		text-align: center;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
-		box-sizing: border-box;
+		margin-top: 20px;
 	}
 	.ghost {
-		display: block;
-		width: 100%;
-		margin-top: 10px;
-		padding: 13px;
-		border-radius: 14px;
-		border: 1px solid var(--border-strong);
-		background: transparent;
-		color: var(--text);
-		font-size: 14.5px;
-		font-weight: 700;
-		font-family: inherit;
-		text-decoration: none;
-		text-align: center;
-		cursor: pointer;
-		box-sizing: border-box;
+		margin-top: 12px;
+		font-size: 15.5px;
 	}
+	/* 0점이면 「다시 하기」가 주 버튼 — 초록 면으로 */
 	.ghost.first {
-		margin-top: 18px;
-		background: var(--accent);
-		border-color: var(--accent);
+		--face: var(--btn-face);
+		--edge: var(--btn-edge);
+		--depth: 4px;
+		margin-top: 20px;
+		border-color: transparent;
 		color: #fff;
+		font-weight: 800;
 	}
 </style>

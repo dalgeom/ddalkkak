@@ -38,7 +38,7 @@
 		{/snippet}
 	</PracticeShell>
 
-	<section class="card rules">
+	<section class="card rules article">
 		<h2>어떻게 푸나요</h2>
 		<p class="note">
 			식이 몇 줄 있고, 같은 그림은 어느 줄에서나 같은 수예요. 그림 한 가지만 여러 번 나오는 줄이 있으면 거기서부터 보세요. 그 그림의 수가
@@ -56,7 +56,7 @@
 		</p>
 	</section>
 
-	<section class="card rules">
+	<section class="card rules article">
 		<h2>한 판 같이 풀어 보기</h2>
 		<p class="note">
 			식이 네 줄 있다고 해요. 첫째 줄은 사과 + 사과 + 사과 = 12, 둘째 줄은 사과 + 바나나 + 바나나 = 14, 셋째 줄은 바나나 × 포도 + 사과 =
@@ -79,10 +79,7 @@
 	.kroot { padding-bottom: 20px; }
 	.cover h1 { font-size: 28px; line-height: 1.25; margin: 6px 0 8px; }
 	.cover h1 .kicker { display: block; }
-	.kicker { font-size: 13px; font-weight: 800; color: var(--accent); }
-	.lead, .note { color: var(--muted); font-size: 15px; line-height: 1.6; word-break: keep-all; }
-	.note + .note { margin-top: 8px; }
-	.card { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
-	.card h2 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
-	.note a { color: var(--accent); }
+	.kicker { font-size: 13px; font-weight: 800; color: var(--accent-text); }
+	.lead { color: var(--muted); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+	.rules { margin-top: 16px; }
 </style>

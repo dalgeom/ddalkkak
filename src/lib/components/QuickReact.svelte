@@ -75,12 +75,12 @@
 {#if stage === 'thanks' && !picked}
 	<!-- 예전에 이미 답한 결과 — 아무것도 그리지 않는다 -->
 {:else}
-	<section class="react" use:seen>
+	<section class="react rise-soft" use:seen>
 		{#if stage === 'ask'}
 			<p class="q">{question}</p>
 			<div class="opts">
 				{#each CHOICES as c (c.kind)}
-					<button class="opt" onclick={() => pick(c.kind)}>
+					<button class="opt tap" onclick={() => pick(c.kind)}>
 						<span class="em" aria-hidden="true">{c.emoji}</span>{c.label}
 					</button>
 				{/each}
@@ -94,10 +94,10 @@
 					placeholder={picked === 'fun' ? '어떤 문제가 좋았어요?' : picked === 'hard' ? '몇 번이 어려웠어요?' : '어떤 점이 아쉬웠어요?'}
 					onkeydown={(e) => e.key === 'Enter' && !e.isComposing && sendMore()}
 				/>
-				<button class="send" disabled={!text.trim() || stage === 'sending'} onclick={sendMore}>보내기</button>
+				<button class="send press sm" disabled={!text.trim() || stage === 'sending'} onclick={sendMore}>보내기</button>
 			</div>
 		{:else}
-			<p class="q done">고마워요! 잘 받았어요 🙌</p>
+			<p class="q done pop-ok">고마워요! 잘 받았어요 🙌</p>
 		{/if}
 	</section>
 {/if}
@@ -106,9 +106,10 @@
 	.react {
 		margin-top: 14px;
 		padding: 14px 14px 16px;
-		border-radius: 16px;
+		border-radius: var(--radius-lg);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
+		border: 0;
+		box-shadow: var(--shadow-1);
 	}
 	.q {
 		font-size: 14.5px;
@@ -132,9 +133,10 @@
 		gap: 4px;
 		min-height: 64px;
 		padding: 8px 4px;
-		border-radius: 14px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel-2);
+		border-radius: var(--radius-md);
+		border: 2px solid var(--border);
+		box-shadow: 0 3px 0 var(--border);
+		background: var(--panel);
 		color: var(--text);
 		font-size: 13.5px;
 		font-weight: 700;
@@ -142,7 +144,7 @@
 		cursor: pointer;
 	}
 	.opt:active {
-		background: var(--correct-bg);
+		background: var(--green-tint);
 		border-color: var(--accent);
 	}
 	.em {
@@ -158,8 +160,8 @@
 		flex: 1;
 		min-width: 0;
 		padding: 11px 12px;
-		border-radius: 12px;
-		border: 1.5px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		border: 2px solid var(--border-strong);
 		background: #fff;
 		color: var(--text);
 		font-size: 16px;
@@ -168,22 +170,12 @@
 	input:focus {
 		outline: none;
 		border-color: var(--accent);
+		box-shadow: 0 0 0 3px var(--accent-soft);
 	}
+	/* 버튼 모양은 전역 .press.sm이 맡는다 */
 	.send {
 		flex: none;
 		padding: 0 16px;
-		border: none;
-		border-radius: 12px;
-		background: var(--accent);
-		color: #fff;
 		font-size: 15px;
-		font-weight: 800;
-		font-family: inherit;
-		cursor: pointer;
-	}
-	.send:disabled {
-		background: var(--border-strong);
-		color: var(--muted);
-		cursor: default;
 	}
 </style>

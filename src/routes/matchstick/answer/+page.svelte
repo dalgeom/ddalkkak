@@ -43,7 +43,7 @@
 	<section class="sec">
 		<div class="exs">
 			{#each LIST as e (e.q)}
-				<a class="ex" href="/matchstick/answer/{answerSlug(e.q)}">
+				<a class="ex tap" href="/matchstick/answer/{answerSlug(e.q)}">
 					<span class="eq-q">{pretty(e.q)}</span>
 					<span class="eq-r">성냥 {RULE_LABEL[e.rule]}</span>
 					<span class="eq-a">{e.answers.map(pretty).join(', ')}</span>
@@ -58,9 +58,9 @@
 		</p>
 	{/snippet}
 
-	<section class="sec guide">
+	<section class="sec guide article">
 		<h2>이 {LIST.length}개 식에서 답이 숨는 자리</h2>
-		<p>
+		<p class="lead">
 			많이 찾는 식을 모아 보면 막히는 자리가 몇 군데로 모여요. 숫자만 들여다보다 시간이 가는 경우가 많은데, 아래 세
 			갈래 중 어디에 드는지 먼저 짚으면 답이 훨씬 빨리 보여요.
 		</p>
@@ -83,15 +83,15 @@
 			자리에서 함께 옮기거나, 두 자리에서 하나씩 옮기는 길을 찾아보세요.{#if BOTH.length}
 				기호 갈래의 {BOTH.map((e) => pretty(e.q)).join(' · ')}도 여기에 들어요.{/if}
 		</p>
-		<p>
+		<p class="tip">
 			<a href="/matchstick/guide">성냥개비 문제 푸는 법</a>의 한 획 차이 숫자표를 옆에 두고 기호 → 두 숫자 → 두 개 순서로
 			살펴보면 처음 보는 식도 풀 수 있어요.
 		</p>
 	</section>
 
 	<section class="sec">
-		<a class="cta" href="/matchstick" onclick={() => track('manswer_play')}>
-			성냥개비 문제 직접 풀어 보기 <span aria-hidden="true">→</span>
+		<a class="cta press block" href="/matchstick" onclick={() => track('manswer_play')}>
+			성냥개비 문제 직접 풀어 보기 <span class="nudge-arrow" aria-hidden="true">→</span>
 		</a>
 	</section>
 </article>
@@ -114,13 +114,11 @@
 		gap: 3px 10px;
 		padding: 12px 14px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
+		border: 0;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		text-decoration: none;
 		color: var(--text);
-	}
-	.ex:hover {
-		background: var(--panel-2);
 	}
 	.eq-q {
 		grid-area: q;
@@ -150,29 +148,6 @@
 		color: var(--muted);
 		font-weight: 600;
 	}
-	.guide h2 {
-		font-size: 17px;
-		font-weight: 800;
-		margin: 0 0 8px;
-		word-break: keep-all;
-	}
-	.guide h3 {
-		font-size: 15px;
-		font-weight: 800;
-		margin: 18px 0 6px;
-		word-break: keep-all;
-	}
-	.guide p {
-		margin: 0 0 10px;
-		font-size: 14px;
-		line-height: 1.8;
-		color: var(--muted);
-		word-break: keep-all;
-	}
-	.guide a {
-		color: var(--accent-text);
-		font-weight: 700;
-	}
 	.eqs {
 		display: flex;
 		flex-wrap: wrap;
@@ -183,20 +158,8 @@
 		white-space: nowrap;
 	}
 	.cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
 		min-height: 52px;
-		border-radius: 14px;
-		background: var(--panel);
-		color: var(--text);
-		border: 1px solid var(--border-strong);
 		font-size: 15px;
-		font-weight: 700;
 		text-decoration: none;
-	}
-	.cta:hover {
-		background: var(--panel-2);
 	}
 </style>

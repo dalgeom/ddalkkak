@@ -23,9 +23,13 @@
 		const d = v.replace(/[^0-9]/g, '').slice(-1);
 		cells[i] = d && Number(d) >= 1 && Number(d) <= n ? d : '';
 	}
+	let fx = $state<'' | 'pop-ok' | 'shake'>('');
 	function submit() {
 		if (judged || !filled) return;
-		if (cells.every((c, i) => Number(c) === data.solution[i])) onsolve();
+		const ok = cells.every((c, i) => Number(c) === data.solution[i]);
+		fx = '';
+		requestAnimationFrame(() => (fx = ok ? 'pop-ok' : 'shake'));
+		if (ok) onsolve();
 		else onwrong();
 	}
 	const edge = (i: number) => {
@@ -41,7 +45,7 @@
 <div class="qtext">
 	가로줄 · 세로줄 · 굵은 칸 묶음마다 1부터 {n}까지가 한 번씩 들어가요. 빈칸을 채워 주세요.
 </div>
-<div class="grid" style="--n:{n}">
+<div class="grid {fx}" style="--n:{n}" onanimationend={() => (fx = '')}>
 	{#each data.givens as g, i (i)}
 		{@const e = edge(i)}
 		{#if g}
@@ -69,7 +73,7 @@
 	{/each}
 </div>
 {#if !judged}
-	<button class="go" disabled={!filled} onclick={submit}>확인</button>
+	<button class="go press block" disabled={!filled} onclick={submit}>확인</button>
 {/if}
 
 <style>
@@ -86,8 +90,9 @@
 		width: min(100%, calc(var(--n) * 56px));
 		margin: 16px auto;
 		border: 2px solid var(--text);
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		overflow: hidden;
+		box-shadow: var(--shadow-2);
 	}
 	.cell {
 		aspect-ratio: 1;
@@ -118,31 +123,21 @@
 		background: var(--panel-2);
 	}
 	.inp {
-		color: var(--accent);
+		color: var(--accent-text);
+		transition: background-color var(--dur-s) var(--ease-out);
 	}
 	.inp:focus {
 		outline: 2px solid var(--accent);
 		outline-offset: -2px;
+		background: var(--correct-bg);
 	}
 	.shown {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.shown.bad {
 		color: var(--danger);
 	}
 	.go {
-		width: 100%;
-		min-height: 48px;
-		border-radius: 12px;
-		border: 0;
-		font-family: inherit;
-		font-weight: 800;
 		font-size: 16px;
-		background: var(--accent);
-		color: #fff;
-		cursor: pointer;
-	}
-	.go:disabled {
-		opacity: 0.5;
 	}
 </style>

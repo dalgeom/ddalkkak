@@ -15,7 +15,7 @@
 	{#if !open}<div class="fade" aria-hidden="true"></div>{/if}
 </div>
 {#if !open}
-	<button class="more" onclick={() => (open = true)}>{label} <span aria-hidden="true">↓</span></button>
+	<button class="more press white block" onclick={() => (open = true)}>{label} <span aria-hidden="true">↓</span></button>
 {/if}
 
 <style>
@@ -35,18 +35,9 @@
 		background: linear-gradient(to bottom, rgba(239, 231, 216, 0), var(--bg));
 		pointer-events: none;
 	}
+	/* 버튼 모양은 전역 .press.white.block이 맡는다 */
 	.more {
-		display: block;
-		width: 100%;
 		margin-top: 8px;
-		padding: 12px;
-		border-radius: 14px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel-2);
-		color: var(--text);
 		font-size: 14.5px;
-		font-weight: 700;
-		font-family: inherit;
-		cursor: pointer;
 	}
 </style>

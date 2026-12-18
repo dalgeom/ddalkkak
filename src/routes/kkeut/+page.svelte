@@ -273,7 +273,7 @@
 		</header>
 
 		{#if puzzle}
-			<section class="card today">
+			<section class="card today rise" style="--i:0">
 				<div class="top">
 					<span class="kicker">오늘의 끝말잇기 · {pn}수 안에 막기</span>
 					{#if shownStreak(streak, day) > 0}<span class="streak">🔥 {shownStreak(streak, day)}일 연속</span>{/if}
@@ -293,32 +293,32 @@
 							: `내 말 ${pn}개 안에 컴퓨터가 더 이을 말이 없게 만드세요.`}
 						{#if tries > 0}<em>{tries}번 놓쳤어요 · {3 - tries}번 남았어요</em>{/if}
 					</p>
-					<button class="big" disabled={!dict} onclick={startPuzzle}>{dict ? '풀어 보기' : loadErr ? '사전을 못 불러왔어요' : '사전 불러오는 중'}</button>
+					<button class="big press block" disabled={!dict} onclick={startPuzzle}>{dict ? '풀어 보기' : loadErr ? '사전을 못 불러왔어요' : '사전 불러오는 중'}{#if dict}<span class="nudge-arrow once" aria-hidden="true">→</span>{/if}</button>
 				{/if}
-				{#if answer}<a class="ghost" href="/kkeut/answer/{answer.date}" onclick={() => track('kkeut_answer_open', { from: 'today' })}>어제 퍼즐 해설 보기</a>{/if}
+				{#if answer}<a class="ghost tap" href="/kkeut/answer/{answer.date}" onclick={() => track('kkeut_answer_open', { from: 'today' })}>어제 퍼즐 해설 보기</a>{/if}
 			</section>
 		{/if}
 
-		<section class="card" id="duel">
+		<section class="card rise" style="--i:1" id="duel">
 			<h2>컴퓨터와 대결</h2>
 			<p class="note">이기면 다음 단계가 열려요. {DUEL_LIMIT}번 받아치면 이겨요.</p>
 			{#if loadErr}<p class="msg" role="alert">사전을 못 불러왔어요 · 새로 고침해 주세요.</p>{/if}
 			<div class="tiers">
 				{#each TIERS as t (t.tier)}
-					<button class="tier" disabled={!dict || t.tier > cleared + 1} onclick={() => startDuel(t.tier)}>
+					<button class="tier tap" disabled={!dict || t.tier > cleared + 1} onclick={() => startDuel(t.tier)}>
 						<b>{t.name}</b><span>{t.tier <= cleared ? '깼어요' : t.tier > cleared + 1 ? '잠김' : t.who}</span>
 					</button>
 				{/each}
 			</div>
 		</section>
 
-		<section class="card free">
+		<section class="card free rise" style="--i:2">
 			<h2>진검승부</h2>
 			<p class="note">수 제한 없이 고수 컴퓨터와 겨뤄요. 먼저 막히는 쪽이 져요.{#if freeBest} 내 최고 기록은 <b>{freeBest}수</b>예요.{/if}</p>
-			<button class="big" disabled={!dict} onclick={startFree}>진검승부 시작</button>
+			<button class="big press block" disabled={!dict} onclick={startFree}>진검승부 시작</button>
 		</section>
 
-		<section class="card rules">
+		<section class="card rules article rise" style="--i:3">
 			<h2>끝말잇기 규칙</h2>
 			<ul class="note">
 				<li>앞말의 끝 글자로 시작하는 <b>두 글자 이상 명사</b>를 이어요. 사전은 국립국어원 한국어기초사전 명사 {KKEUT_WORDS.toLocaleString()}개예요.</li>
@@ -353,10 +353,10 @@
 	{:else}
 		<div class="playing">
 			<div class="bar">
-				<button class="ghost" onclick={back}>← 나가기</button>
+				<button class="ghost tap" onclick={back}>← 나가기</button>
 				<span>{game.mode === 'puzzle' ? `오늘의 퍼즐 · ${mineCount}/${game.n}수` : game.mode === 'duel' ? `${tierName(game.tier)} · ${mineCount}/${DUEL_LIMIT}` : `진검승부 · ${mineCount}수${freeBest ? ` · 최고 ${freeBest}` : ''}`}</span>
 			</div>
-			{#if goal}<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax={goal} aria-valuenow={mineCount} aria-label="받아친 수"><i style="width:{(mineCount / goal) * 100}%"></i></div>{/if}
+			{#if goal}<div class="prog pbar" role="progressbar" aria-valuemin="0" aria-valuemax={goal} aria-valuenow={mineCount} aria-label="받아친 수"><b style="--p:{mineCount / goal}"></b></div>{/if}
 
 			<!-- 풀이 화면에 「0/1수」만 있어 무엇을 하라는지 몰랐다 — 첫 화면의 목표를 여기서도 말한다(11/11 점검) -->
 			{#if !game.end && game.mode === 'puzzle'}
@@ -371,9 +371,9 @@
 					{#if game.chain.length > 7}<li class="more">…</li>{/if}
 					{#each trail as x, i (game.chain.length - 7 + i)}<li class:me={x.who === 'me'}>{x.word}</li>{/each}
 				</ol>
-				<div class="now">
+				<div class="now play-card">
 					<span>{now.who === 'cpu' ? '컴퓨터' : '나'}</span>
-					<b>{now.word.slice(0, -1)}<u>{last(now.word)}</u></b>
+					{#key game.chain.length}<b class="q-enter">{now.word.slice(0, -1)}<u>{last(now.word)}</u></b>{/key}
 				</div>
 				<div class="dock">
 					<form onsubmit={submit}>
@@ -388,24 +388,24 @@
 							placeholder="「{last(now.word)}」(으)로 시작하는 말"
 							aria-label="이을 말 입력"
 						/>
-						<button class="big" type="submit" onpointerdown={(e) => e.preventDefault()}>내기</button>
+						<button class="big press" type="submit" onpointerdown={(e) => e.preventDefault()}>내기</button>
 					</form>
 					<p class="msg" aria-live="assertive">{msg}</p>
 				</div>
 				{#if game.mode === 'puzzle' && puzzle && tries > 0}
 					{#if hint}<p class="note">힌트: 내 첫 말의 끝 글자는 「{last(puzzle.line[0])}」예요.</p>
-					{:else}<button class="ghost" onclick={() => (hint = true)}>힌트 보기</button>{/if}
+					{:else}<button class="ghost tap" onclick={() => (hint = true)}>힌트 보기</button>{/if}
 				{/if}
-				{#if game.mode !== 'puzzle'}<button class="ghost" onclick={quit}>모르겠어요</button>{/if}
+				{#if game.mode !== 'puzzle'}<button class="ghost tap" onclick={quit}>모르겠어요</button>{/if}
 			{:else}
-				<section class="end">
+				<section class="end rise-soft">
 					{#if game.mode === 'puzzle'}
-						<h2>{game.end === 'win' ? '막았어요!' : '컴퓨터가 받아쳤어요'}</h2>
+						<h2 class:pop-ok={game.end === 'win'}>{game.end === 'win' ? '막았어요!' : '컴퓨터가 받아쳤어요'}{#if game.end === 'win'}<span class="burst" aria-hidden="true">{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span>{/if}</h2>
 						{#if failWhy}<p class="note">{failWhy}</p>{/if}
 					{:else if game.mode === 'duel'}
-						<h2>{game.end === 'win' ? `${tierName(game.tier)} 단계를 이겼어요!` : game.end === 'lose' ? '이을 말이 없어요, 졌어요' : '이런 말이 있었어요'}</h2>
+						<h2 class:pop-ok={game.end === 'win'}>{game.end === 'win' ? `${tierName(game.tier)} 단계를 이겼어요!` : game.end === 'lose' ? '이을 말이 없어요, 졌어요' : '이런 말이 있었어요'}</h2>
 					{:else}
-						<h2>{game.end === 'win' ? `컴퓨터가 막혔어요! ${mineCount}수로 이겼어요` : `${mineCount}번 받아쳤어요`}</h2>
+						<h2 class:pop-ok={game.end === 'win'}>{game.end === 'win' ? `컴퓨터가 막혔어요! ${mineCount}수로 이겼어요` : `${mineCount}번 받아쳤어요`}</h2>
 						{#if freeBest}<p class="note">{freeNew ? '새 최고 기록이에요!' : `최고 기록은 ${freeBest}수예요.`}</p>{/if}
 					{/if}
 					{#if giveHints.length}<p class="note">낼 수 있었던 말: {giveHints.join(' · ')}</p>{/if}
@@ -413,7 +413,7 @@
 					<h3>이번 판 흐름 · {game.chain.length}마디</h3>
 					<ol class="chain">
 						{#each game.chain as x, i (i)}
-							<li class:me={x.who === 'me'}><b>{x.word}</b>{#if defs[x.word]}<span>{defs[x.word]}</span>{/if}</li>
+							<li class="rise" style="--i:{Math.min(i, 7)}" class:me={x.who === 'me'}><b>{x.word}</b>{#if defs[x.word]}<span>{defs[x.word]}</span>{/if}</li>
 						{/each}
 					</ol>
 
@@ -421,30 +421,30 @@
 						{#if game.end === 'win'}
 							<!-- 막은 뒤 「처음으로」뿐이었다 — 성냥 · 초성처럼 연속 기록 · 오늘의 10문제로 잇는다(11/11 점검) -->
 							<p class="note">🔥 <b>{streak?.streak ?? 1}일 연속</b> · 내일 자정에 새 퍼즐이 열려요</p>
-							<button class="big alt" onclick={share}>기록 공유하기</button>
+							<button class="big press block white alt" onclick={share}>기록 공유하기</button>
 							<DailyNext pitch="오늘의 10문제도 풀어 볼까요?" />
-							<button class="big" onclick={toDuel}>컴퓨터와 대결하러 가기</button>
+							<button class="big press block" onclick={toDuel}>컴퓨터와 대결하러 가기</button>
 						{:else if tries < 3}
-							<button class="big" onclick={startPuzzle}>다시 풀기 ({3 - tries}번 남음)</button>
+							<button class="big press block" onclick={startPuzzle}>다시 풀기 ({3 - tries}번 남음)</button>
 						{:else}
 							<p class="note">세 번 놓쳐서 정답 길을 보여 드려요.</p>
-							<button class="big" onclick={back}>정답 길 보기</button>
+							<button class="big press block" onclick={back}>정답 길 보기</button>
 						{/if}
-						{#if answer}<a class="ghost" href="/kkeut/answer/{answer.date}" onclick={() => track('kkeut_answer_open', { from: 'end' })}>어제 퍼즐 해설 보기</a>{/if}
+						{#if answer}<a class="ghost tap" href="/kkeut/answer/{answer.date}" onclick={() => track('kkeut_answer_open', { from: 'end' })}>어제 퍼즐 해설 보기</a>{/if}
 					{:else if game.mode === 'duel'}
 						<div class="row">
-							<button class="big" onclick={() => game && startDuel(game.tier)}>다시 하기</button>
-							{#if game.end === 'win' && game.tier < 5}<button class="big alt" onclick={() => game && startDuel((game.tier + 1) as Tier)}>다음 단계</button>{/if}
+							<button class="big press block" onclick={() => game && startDuel(game.tier)}>다시 하기</button>
+							{#if game.end === 'win' && game.tier < 5}<button class="big press block white alt" onclick={() => game && startDuel((game.tier + 1) as Tier)}>다음 단계</button>{/if}
 						</div>
-						{#if game.end === 'win' && game.tier === 5}<button class="big alt" onclick={startFree}>진검승부 하기</button>{/if}
+						{#if game.end === 'win' && game.tier === 5}<button class="big press block white alt" onclick={startFree}>진검승부 하기</button>{/if}
 						<!-- 대결이 끝나면 다시 하기 · 다른 단계뿐이라 검색 · 지식iN으로 온 사람이 10문제로 못 갔다(11/12 점검) -->
 						<DailyNext pitch="오늘의 10문제도 풀어 볼까요?" />
-						<button class="ghost" onclick={back}>오늘의 퍼즐 · 다른 단계</button>
+						<button class="ghost tap" onclick={back}>오늘의 퍼즐 · 다른 단계</button>
 					{:else}
-						<button class="big" onclick={startFree}>다시 겨루기</button>
-						<button class="ghost" onclick={back}>오늘의 퍼즐 · 단계 대결</button>
+						<button class="big press block" onclick={startFree}>다시 겨루기</button>
+						<button class="ghost tap" onclick={back}>오늘의 퍼즐 · 단계 대결</button>
 					{/if}
-					<a class="ghost" href="/games">다른 놀이</a>
+					<a class="ghost tap" href="/games">다른 놀이</a>
 				</section>
 			{/if}
 		</div>
@@ -464,54 +464,65 @@
 	.cover h1 { font-size: 28px; line-height: 1.25; margin: 6px 0 8px; }
 	.kicker { font-size: 13px; font-weight: 800; color: var(--accent); }
 	.lead, .note { color: var(--muted); font-size: 15px; line-height: 1.6; }
-	.rules h2 + .note { margin-bottom: 14px; }
-.rules .note + .note { margin-top: 8px; }
-.rules .note + h2 { margin-top: 14px; }
-.goal { margin: 10px 0 0; text-align: center; font-size: 14px; }
-	.rules ul { padding-left: 18px; }
-	.rules li + li { margin-top: 4px; }
+	/* 규칙 카드는 .article(전역) — 글자 크기 · 줄 간격 · 소제목 막대는 거기서. 흐린 .note 색만 본문 색으로 */
+	.rules.article .note { color: var(--text); font-size: inherit; line-height: inherit; }
+	.rules.article ul.note { margin: 0.75rem 0 0; }
+	.rules.article h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+	.rules.article > h2:first-child { margin-top: 0; }
+	.rules .note + .note { margin-top: 0.9em; }
+	.goal { margin: 10px 0 0; text-align: center; font-size: 14px; }
 	.note em { display: block; font-style: normal; color: var(--text); margin-top: 4px; }
-	.card { margin-top: 18px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
-	.card h2, .end h2 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+	/* 1px 테두리 카드 → 그림자 카드(12/18 디자인 시스템) */
+	.card { margin-top: 18px; padding: 18px; border: 0; border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow-2); }
+	.card:not(.article) h2, .end h2 { font-size: 19px; font-weight: 900; margin-bottom: 6px; }
+	.card.rules { padding: 22px 20px 24px; }
 	.top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+	.streak { font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--orange-tint); color: var(--btn2-edge); }
 	.start { font-size: 20px; margin: 10px 0 6px; }
-	.big { display: block; width: 100%; min-height: 48px; margin-top: 12px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 800; box-shadow: 0 4px 0 var(--accent-press); }
-	.big:disabled { opacity: 0.5; }
-	.big.alt { background: var(--panel-2); color: var(--text); box-shadow: none; border: 1px solid var(--border); }
-	.ghost { display: block; min-height: 44px; margin-top: 12px; background: none; border: 0; color: var(--muted); font-size: 15px; text-decoration: underline; text-align: center; width: 100%; }
-	.tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
-	.tier { min-height: 56px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); text-align: left; }
-	.tier b { display: block; font-size: 16px; }
+	.start b { font-weight: 900; color: var(--ink-strong); }
+	/* 버튼 면 · 두께 · 눌림은 전역 .press — 여기서는 자리만 */
+	.big { margin-top: 14px; }
+	.big:disabled { opacity: 0.5; cursor: default; }
+	.big:disabled:active { transform: none; box-shadow: 0 var(--depth) 0 var(--edge); }
+	.ghost { display: block; min-height: 44px; margin-top: 12px; background: none; border: 0; color: var(--muted); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; text-align: center; width: 100%; }
+	.tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+	.tier { min-height: 60px; padding: 10px 12px; border: 2px solid var(--border-strong); border-radius: var(--radius-md); background: var(--panel); text-align: left; box-shadow: 0 3px 0 var(--border-strong); color: var(--text); }
+	.tier:not(:disabled):hover { border-color: var(--accent); box-shadow: 0 3px 0 var(--accent); }
+	.tier b { display: block; font-size: 16px; font-weight: 800; }
 	.tier span { font-size: 13px; color: var(--muted); }
-	.tier:disabled { opacity: 0.45; }
+	.tier:disabled { opacity: 0.45; box-shadow: none; }
 	.bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+	.bar > span { font-size: 14px; font-weight: 800; color: var(--ink-strong); }
 	.bar .ghost { width: auto; margin: 0; }
 	.chain, .line { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-direction: column; gap: 6px; }
-	.chain li, .line li { align-self: flex-start; max-width: 85%; padding: 8px 12px; border-radius: 14px; background: var(--panel-2); overflow-wrap: anywhere; }
-	.chain li.me, .line li.me { align-self: flex-end; background: var(--accent); color: #fff; }
+	.chain li, .line li { align-self: flex-start; max-width: 85%; padding: 9px 14px; border-radius: 18px 18px 18px 6px; background: var(--panel); box-shadow: var(--shadow-1); overflow-wrap: anywhere; }
+	.chain li.me, .line li.me { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: var(--accent); color: #fff; }
 	.chain li span, .line li span { display: block; font-size: 13px; opacity: 0.85; margin-top: 2px; }
 	/* 진행 중은 한 화면 — 지난 말은 위에 한 줄(최근 여섯), 지금 말은 가운데 크게, 입력은 그 아래. 전체 흐름은 판 끝에 */
-	.prog { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--panel-2); overflow: hidden; }
-	.prog i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s; }
+	.prog { margin-top: 10px; } /* 모양은 전역 .pbar — 너비 대신 scaleX로 찬다 */
 	.trail { list-style: none; padding: 0; margin: 16px auto 0; width: max-content; max-width: 100%; display: flex; justify-content: flex-end; align-items: center; gap: 4px; min-height: 28px; overflow: hidden; font-size: 13px; color: var(--muted); white-space: nowrap; }
-	.trail li { flex: none; padding: 3px 8px; border-radius: 10px; background: var(--panel-2); }
+	.trail li { flex: none; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--panel); box-shadow: var(--shadow-1); }
 	.trail li.me { color: var(--accent); font-weight: 700; }
-	.trail li.more { background: none; padding: 0; }
+	.trail li.more { background: none; padding: 0; box-shadow: none; }
 	.trail:has(.more) { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px); mask-image: linear-gradient(to right, transparent, #000 32px); } /* 좁으면 오래된 쪽(왼쪽)이 잘린다 — 최근 말은 늘 다 보인다 */
-	.now { margin-top: 14px; padding: 22px 12px 26px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); text-align: center; scroll-margin: 12px; }
+	.now { margin-top: 14px; padding: 22px 12px 26px; text-align: center; scroll-margin: 12px; }
 	.now span { display: block; font-size: 13px; font-weight: 800; color: var(--muted); }
-	.now b { display: block; margin-top: 6px; font-size: clamp(30px, 11vw, 44px); font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+	.now b { display: block; margin-top: 6px; font-size: clamp(30px, 11vw, 44px); font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; color: var(--ink-strong); }
 	.now u { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 4px; text-underline-offset: 8px; }
+	.end h2 { position: relative; }
 	.end h3 { font-size: 15px; font-weight: 800; margin-top: 16px; color: var(--muted); }
 	.dock { position: sticky; bottom: var(--tab-h, 0px); padding: 12px 0 8px; background: var(--bg); }
 	form { display: flex; gap: 8px; }
-	form input { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 17px; background: var(--panel); color: var(--text); }
-	form .big { width: auto; margin: 0; padding: 0 18px; }
+	form input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid var(--border-strong); border-radius: var(--radius-md); font-size: 17px; background: var(--panel); color: var(--text); transition: border-color var(--dur-s, 160ms) var(--ease-out), box-shadow var(--dur-s, 160ms) var(--ease-out); }
+	form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--green-tint); }
+	form .big { margin: 0; padding: 0 20px; }
+	/* 거절 문구가 새로 들어올 때마다 한 번 흔든다(비웠다 다시 채우므로 매번 다시 돈다) */
 	.msg { color: var(--danger); font-weight: 700; margin-top: 8px; word-break: keep-all; }
+	.msg:not(:empty) { animation: shake 400ms ease-in-out; }
 	.msg:empty { margin: 0; }
 	.row { display: flex; gap: 8px; }
 	.row .big { flex: 1; }
-	.toast { position: fixed; bottom: calc(24px + var(--tab-h, 0px)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: var(--text); color: #fff; border-radius: 12px; padding: 12px 20px; font-size: 14px; z-index: 30; box-shadow: 0 8px 30px rgba(44, 40, 34, 0.3); }
+	.toast { position: fixed; bottom: calc(24px + var(--tab-h, 0px)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: var(--text); color: #fff; border-radius: var(--radius-sm); padding: 12px 20px; font-size: 14px; z-index: 30; box-shadow: var(--shadow-3); }
 	.end { margin-top: 12px; }
 	.end a.ghost { margin-top: 8px; }
 	.src { margin-top: 28px; font-size: 12px; color: var(--muted-2); line-height: 1.6; }

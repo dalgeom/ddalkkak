@@ -48,7 +48,7 @@
 	<h2 class="sh">직접 채워 보기</h2>
 	<div class="tabs" role="group" aria-label="판 크기">
 		{#each [3, 4, 5] as const as s (s)}
-			<button type="button" class:on={n === s} aria-pressed={n === s} onclick={() => reset(s)}
+			<button type="button" class="press white sm" class:on={n === s} aria-pressed={n === s} onclick={() => reset(s)}
 				>{s}×{s}</button
 			>
 		{/each}
@@ -90,9 +90,9 @@
 	</p>
 
 	{#if solved}
-		<p class="done" role="status">완성! 모든 줄이 {t}입니다.</p>
+		<p class="done pop-ok" role="status">완성! 모든 줄이 {t}입니다.</p>
 	{/if}
-	<button type="button" class="reset" onclick={() => reset(n)}>처음부터</button>
+	<button type="button" class="reset press white sm" onclick={() => reset(n)}>처음부터</button>
 </section>
 
 <style>
@@ -113,17 +113,8 @@
 	.tabs button {
 		flex: 1;
 		min-height: 40px;
-		border-radius: 10px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel);
-		color: var(--text);
-		font-weight: 700;
+		padding: 8px 10px;
 		font-size: 14px;
-	}
-	.tabs button.on {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent-text);
 	}
 	.lead {
 		margin: 0 2px;
@@ -142,9 +133,10 @@
 		width: 100%;
 		aspect-ratio: 1;
 		min-width: 0;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		border: 1.5px solid var(--border-strong);
 		background: var(--panel);
+		transition: border-color var(--dur-tap, 120ms) var(--ease-out, ease-out), box-shadow var(--dur-tap, 120ms) var(--ease-out, ease-out);
 		color: var(--text);
 		font-size: 18px;
 		font-weight: 800;
@@ -155,6 +147,7 @@
 	.cell:focus {
 		outline: none;
 		border-color: var(--accent);
+		box-shadow: 0 0 0 3px var(--green-tint);
 	}
 	.given {
 		display: grid;
@@ -192,7 +185,7 @@
 	.done {
 		margin: 0;
 		padding: 10px 14px;
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		background: var(--correct-bg);
 		font-weight: 800;
 		text-align: center;
@@ -201,10 +194,6 @@
 		justify-self: center;
 		min-height: 40px;
 		padding: 0 18px;
-		border-radius: 10px;
-		border: 1px solid var(--border-strong);
-		background: none;
-		color: var(--muted);
-		font-weight: 700;
+		font-size: 14px;
 	}
 </style>

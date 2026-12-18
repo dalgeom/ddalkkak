@@ -178,7 +178,7 @@
 		</p>
 	</header>
 
-	<section class="tool" aria-label="정답 찾기">
+	<section class="tool rise-soft" aria-label="정답 찾기">
 		<label class="lbl" for="eq">문제 식</label>
 		<input
 			id="eq"
@@ -197,7 +197,7 @@
 			{#each KEYS as k (k)}
 				<button
 					type="button"
-					class="key"
+					class="key tap"
 					class:sym={k === '+' || k === '-' || k === '=' || k === '⌫'}
 					aria-label={k === '⌫' ? '한 글자 지우기' : k === '-' ? '빼기' : undefined}
 					onclick={() => press(k)}>{k === '-' ? '−' : k}</button
@@ -208,7 +208,7 @@
 		<span class="lbl">규칙</span>
 		<div class="rules" role="radiogroup" aria-label="규칙">
 			{#each RULES as r (r)}
-				<button type="button" role="radio" aria-checked={rule === r} class="rule" class:on={rule === r} onclick={() => (rule = r)}>
+				<button type="button" role="radio" aria-checked={rule === r} class="rule tap" class:on={rule === r} onclick={() => (rule = r)}>
 					{RULE_LABEL[r]}
 				</button>
 			{/each}
@@ -222,17 +222,17 @@
 			<p class="err" role="alert">{error}</p>
 		{/if}
 
-		<button type="button" class="go" disabled={!input} onclick={() => run()}>정답 찾기</button>
+		<button type="button" class="go press block" disabled={!input} onclick={() => run()}>정답 찾기<span class="arr nudge-arrow" aria-hidden="true"></span></button>
 	</section>
 
 	{#if result}
-		<section class="sec res" bind:this={resultEl} aria-live="polite">
+		<section class="sec res rise-soft" bind:this={resultEl} aria-live="polite">
 			{#if result.kind === 'found'}
 				<h2 class="sh">답 {result.list.length}개 <span class="rl">· 성냥 {RULE_LABEL[result.rule]}</span></h2>
 				<p class="sub">주황 성냥이 새로 놓은 성냥이고, 주황 점선은 성냥을 뺀 자리예요.</p>
 				<div class="answers">
-					{#each result.list as s (s.text)}
-						<div class="ans">
+					{#each result.list as s, i (s.text)}
+						<div class="ans rise" style="--i:{Math.min(i, 8)}">
 							<MatchEquation cells={s.cells} added={s.added} removed={s.removed} label={'답 ' + pretty(s.text)} />
 							<p class="at">{pretty(s.text)}</p>
 							<p class="ch">{changeLine(result.cells, s.cells)}</p>
@@ -250,8 +250,8 @@
 						확인해 보세요.
 					</p>
 					<div class="answers">
-						{#each result.shown.list as s (s.text)}
-							<div class="ans">
+						{#each result.shown.list as s, i (s.text)}
+							<div class="ans rise" style="--i:{Math.min(i, 8)}">
 								<MatchEquation cells={s.cells} added={s.added} removed={s.removed} label={'답 ' + pretty(s.text)} />
 								<p class="at">{pretty(s.text)}</p>
 								<p class="ch">{changeLine(result.cells, s.cells)}</p>
@@ -263,7 +263,7 @@
 					<p class="sub">{result.shown ? '그 밖에 이 규칙으로도 답이 있어요.' : '다른 규칙으로는 답이 있어요. 문제에 적힌 규칙을 한번 확인해 보세요.'}</p>
 					<div class="alts">
 						{#each result.others as o (o.rule)}
-							<button type="button" class="alt" onclick={() => tryRule(o.rule)}>
+							<button type="button" class="alt tap" onclick={() => tryRule(o.rule)}>
 								<b>{RULE_LABEL[o.rule]}</b><span>답 {o.n}개 보기</span>
 							</button>
 						{/each}
@@ -275,7 +275,7 @@
 					</p>
 				{/if}
 			{/if}
-			<a class="cta" href="/matchstick" onclick={() => track('msolve_play')}>
+			<a class="cta tap" href="/matchstick" onclick={() => track('msolve_play')}>
 				성냥개비 문제 직접 풀어 보기 <span aria-hidden="true">→</span>
 			</a>
 		</section>
@@ -286,14 +286,14 @@
 		<p class="sub">검색으로 자주 찾는 식이에요. 누르면 바로 풀어요.</p>
 		<div class="exs">
 			{#each EXAMPLES as e (e.q)}
-				<a class="ex" href="/matchstick/solve?q={encodeURIComponent(e.q)}&r={e.rule}" onclick={(ev) => pickExample(ev, e.q, e.rule)}>
+				<a class="ex tap" href="/matchstick/solve?q={encodeURIComponent(e.q)}&r={e.rule}" onclick={(ev) => pickExample(ev, e.q, e.rule)}>
 					<span class="eq-q">{pretty(e.q)}</span>
 					<span class="eq-a">{e.answers.map(pretty).join(', ')}</span>
 					<span class="eq-r">성냥 {RULE_LABEL[e.rule]}</span>
 				</a>
 			{/each}
 		</div>
-		<a class="cta more" href="/matchstick/answer">자주 찾는 식 정답과 풀이 모음 <span aria-hidden="true">→</span></a>
+		<a class="cta more tap" href="/matchstick/answer">자주 찾는 식 정답과 풀이 모음 <span aria-hidden="true">→</span></a>
 	</section>
 
 	<section class="sec">
@@ -310,7 +310,7 @@
 		</div>
 	</section>
 
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">답 그림 읽는 법</h2>
 		<p class="mp">
 			답 그림에서 <b>주황 성냥</b>은 새로 놓은 성냥이고, <b>주황 점선</b>은 성냥을 뺀 자리예요. 점선에서 주황으로 성냥
@@ -320,9 +320,9 @@
 		</p>
 	</section>
 
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">이렇게 찾아요</h2>
-		<p class="mp">
+		<p class="mp lead">
 			숫자는 전광판처럼 성냥 7개 자리로 봐요. 1은 오른쪽 세로 2개, 7은 3개, 6과 9는 위아래 가로 성냥까지 6개예요.
 			넣은 식에서 성냥을 규칙대로 하나씩 빼고 놓아 보면서, 모든 자리가 숫자 모양이고 양쪽 값이 같아지는 식만 골라요.
 			사람이 머릿속으로 하나씩 해 보는 일을 빠짐없이 전부 해 보는 셈이에요.
@@ -338,9 +338,9 @@
 		</p>
 	</section>
 
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">답이 없다고 나올 때</h2>
-		<p class="mp">
+		<p class="mp lead">
 			먼저 규칙을 확인해 보세요. 「하나만 옮겨서」인지 「두 개를 옮겨서」인지, 옮기는 건지 빼거나 더하는 건지에 따라
 			답이 완전히 달라져요. 답이 없을 때 아래에 답이 있는 다른 규칙을 알려 드리는 것도 그래서예요.
 		</p>
@@ -350,7 +350,7 @@
 			등호의 성냥 하나를 빼서 빼기로 쓰거나, 숫자를 로마 숫자(Ⅰ · Ⅴ · Ⅹ)로 놓는 문제도 있어요. 이런 문제는 그림을
 			보면서 직접 풀어야 해요.
 		</p>
-		<p class="mp">
+		<p class="mp tip">
 			답을 보기 전에 직접 풀어 보고 싶다면 <a href="/matchstick/guide">성냥개비 문제 푸는 법</a>에 한 획 차이 숫자표와
 			풀이 순서를 정리해 두었어요.
 		</p>
@@ -361,9 +361,10 @@
 	.tool {
 		margin-top: 18px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px 16px;
 		display: flex;
 		flex-direction: column;
 	}
@@ -415,8 +416,9 @@
 		font-weight: 800;
 		color: var(--text);
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 10px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-1);
 		cursor: pointer;
 		padding: 0;
 	}
@@ -424,7 +426,6 @@
 		color: var(--accent-text);
 	}
 	.key:active {
-		transform: translateY(1px);
 		background: var(--border);
 	}
 	.rules {
@@ -440,14 +441,18 @@
 		font-weight: 700;
 		color: var(--text);
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 10px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-1);
 		cursor: pointer;
+		transition:
+			background var(--dur-s) var(--ease-out),
+			color var(--dur-s) var(--ease-out);
 	}
 	.rule.on {
 		color: #fff;
 		background: var(--accent);
-		border-color: var(--accent);
+		box-shadow: var(--shadow-2);
 	}
 	.pre {
 		margin-bottom: 14px;
@@ -459,24 +464,17 @@
 		word-break: keep-all;
 	}
 	.go {
-		font: inherit;
 		min-height: 54px;
-		border: 0;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 16px;
-		font-weight: 800;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
+		margin-bottom: 4px;
 	}
-	.go:active:not(:disabled) {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
+	.go .arr::before {
+		content: '→';
 	}
 	.go:disabled {
-		opacity: 0.45;
 		cursor: default;
+	}
+	.go:disabled .arr {
+		animation: none;
 	}
 
 	.res {
@@ -508,9 +506,10 @@
 	}
 	.ans {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 12px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 14px 12px;
 	}
 	.at {
 		margin: 10px 0 2px;
@@ -542,8 +541,9 @@
 		min-height: 50px;
 		padding: 0 16px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
+		border: 0;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		cursor: pointer;
 		color: var(--text);
 	}
@@ -561,16 +561,14 @@
 		justify-content: center;
 		gap: 6px;
 		min-height: 52px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		background: var(--panel);
 		color: var(--text);
-		border: 1px solid var(--border-strong);
+		border: 0;
+		box-shadow: var(--shadow-1);
 		font-size: 15px;
 		font-weight: 700;
 		text-decoration: none;
-	}
-	.cta:hover {
-		background: var(--panel-2);
 	}
 	.cta.more {
 		margin-top: 10px;
@@ -589,13 +587,11 @@
 		gap: 3px 10px;
 		padding: 12px 14px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
+		border: 0;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		text-decoration: none;
 		color: var(--text);
-	}
-	.ex:hover {
-		background: var(--panel-2);
 	}
 	.eq-q {
 		grid-area: q;
@@ -632,8 +628,9 @@
 	}
 	.rn {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		border: 0;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		padding: 13px 15px;
 	}
 	.rn b {
@@ -651,18 +648,13 @@
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 	}
-	.mp b {
-		font-weight: 800;
+	/* 설명 — 전역 .article(5장)이 카드 · 글자 크기 · 단락 간격을 맡는다 */
+	.article .sh {
+		font-size: 1.25rem;
+		margin: 0 0 0.625rem;
 	}
-	.mp {
-		margin: 0 2px 12px;
-		font-size: 14px;
-		line-height: 1.8;
-		color: var(--text);
-		word-break: keep-all;
-	}
-	.mp a {
-		color: var(--accent-text);
-		font-weight: 700;
+	.mp.tip {
+		font-size: 0.9375rem;
+		line-height: 1.7;
 	}
 </style>

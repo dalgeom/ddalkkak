@@ -56,8 +56,8 @@
 			발견해야만 풀립니다.
 		</p>
 		<div class="samples">
-			{#each data.samples as s (s.id)}
-				<div class="sample">
+			{#each data.samples as s, i0 (s.id)}
+				<div class="sample rise" style="--i:{Math.min(i0, 7)}">
 					<span class="chip">{s.chip}</span>
 					{#each s.blocks as b, i (i)}
 						{#if b.kind === 'text'}
@@ -84,14 +84,14 @@
 		</p>
 		<div class="fields">
 			{#each data.fields as f (f.slug)}
-				<a class="field" href="/discover/{f.slug}">{f.name} <b>{f.count}</b></a>
+				<a class="field tap" href="/discover/{f.slug}">{f.name} <b>{f.count}</b></a>
 			{/each}
 		</div>
 	</section>
 
 	<section class="sec">
 		<h2 class="sh">'문제적 남자' 같은 문제를 찾고 있다면</h2>
-		<div class="card">
+		<div class="card rise-soft">
 			<p class="cd">
 				tvN에서 방영했던 <b>문제적 남자</b>(2015~2020)를 기억하나요? 뇌섹남들이 모여 숨은 규칙을
 				찾아내던 그 문제들 — 방송이 끝난 뒤 "그런 문제 어디서 풀지?" 하던 분들이 많습니다. 딸깍의
@@ -145,20 +145,22 @@
 	.fields {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 8px;
 	}
+	/* 분야 알약 — 선 대신 그림자, 누르면 살짝 작아짐(.tap) */
 	.field {
-		font-size: 13px;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 40px;
+		font-size: 13.5px;
 		font-weight: 700;
 		color: var(--text);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
-		padding: 7px 11px;
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-1);
+		padding: 8px 14px;
 		text-decoration: none;
-	}
-	.field:hover {
-		background: var(--panel-2);
 	}
 	.field b {
 		color: var(--accent-text);
@@ -168,23 +170,24 @@
 	.samples {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 14px;
 	}
+	/* 문제 카드 — 1px 선 대신 그림자 카드 */
 	.sample {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px 16px;
 	}
 	.chip {
 		display: inline-block;
 		font-size: 12px;
-		font-weight: 700;
-		background: var(--panel-2);
-		color: var(--muted);
-		padding: 3px 9px;
-		border-radius: 7px;
-		margin-bottom: 8px;
+		font-weight: 800;
+		background: var(--green-tint);
+		color: var(--green-tint-ink);
+		padding: 4px 10px;
+		border-radius: var(--radius-pill);
+		margin-bottom: 10px;
 	}
 	.q {
 		font-size: 15px;
@@ -194,16 +197,19 @@
 		margin-bottom: 8px;
 	}
 	details {
-		margin-top: 10px;
+		margin-top: 12px;
 		background: var(--panel-2);
-		border-radius: 12px;
+		border-radius: var(--radius-sm);
 		padding: 10px 14px;
 	}
 	summary {
-		font-size: 13px;
-		font-weight: 700;
-		color: var(--muted);
+		font-size: 13.5px;
+		font-weight: 800;
+		color: var(--accent-text);
 		cursor: pointer;
+		min-height: 28px;
+		display: flex;
+		align-items: center;
 	}
 	.ans {
 		margin: 10px 0 6px;
@@ -222,9 +228,9 @@
 
 	.card {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px 16px;
 	}
 	.cd {
 		font-size: 13.5px;
@@ -246,12 +252,14 @@
 		flex-direction: column;
 		gap: 8px;
 	}
+	/* 품질 기준 — 왼쪽 띠는 안쪽 그림자로, 테두리 대신 옅은 그림자 */
 	.rule {
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-left: 3px solid var(--accent);
-		border-radius: 12px;
-		padding: 13px 15px;
+		background: var(--panel);
+		box-shadow:
+			inset 4px 0 0 var(--accent),
+			var(--shadow-1);
+		border-radius: var(--radius-sm);
+		padding: 14px 16px 14px 18px;
 	}
 	.rule b {
 		display: block;

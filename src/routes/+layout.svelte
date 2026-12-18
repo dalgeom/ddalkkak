@@ -21,10 +21,14 @@
 		if (!document.startViewTransition || nav.from?.url.pathname === nav.to?.url.pathname) return;
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const vt = document.startViewTransition(async () => {
 				resolve();
 				await nav.complete;
 			});
+			// 창 크기가 바뀌면 전환이 끊긴다(InvalidStateError) — 화면은 그대로 넘어가니 예외만 삼킨다
+			vt.ready.catch(() => {});
+			vt.finished.catch(() => {});
+			vt.updateCallbackDone.catch(() => {});
 		});
 	});
 	const year = new Date().getFullYear();

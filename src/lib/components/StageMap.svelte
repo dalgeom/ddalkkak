@@ -51,7 +51,7 @@
 				<h3><span class="lv lv{g.tier}">{g.tier}단계</span>{g.name}</h3>
 				<p>{g.who} · {g.list.length}판 중 {cleared}판 통과{#if newN}<b class="newn">{` · 새 판 ${newN}개`}</b>{/if}</p>
 			</div>
-			<a class="go" href={hrefOf(goIn)}>{cleared ? '이어하기' : '시작'}</a>
+			<a class="go press sm" href={hrefOf(goIn)}>{cleared ? '이어하기' : '시작'}</a>
 		</div>
 		<div class="sgrid">
 			{#each g.list as s (s.key)}
@@ -59,15 +59,16 @@
 				{@const isNew = fresh.has(s.key)}
 				{#if isOpen(stages, progress, s.key)}
 					<a
-						class="stile"
+						class="stile tap"
 						class:cleared={st > 0}
+						class:now={s.key === goIn && st === 0}
 						class:new={isNew}
 						href={hrefOf(s.key)}
 						onclick={() => isNew && track(`${event}_new_click`)}
 						aria-label={st ? `${g.name} ${s.inTier}판 별 ${st}개` : `${g.name} ${s.inTier}판${isNew ? ' 새 판' : ''}`}
 					>
 						{#if isNew}<i class="nb" aria-hidden="true">새</i>{/if}
-						<b>{s.inTier}</b><span>{'★'.repeat(st)}</span>
+						<b>{s.inTier}</b><span class:stamp={st > 0}>{'★'.repeat(st)}</span>
 					</a>
 				{:else}
 					<span class="stile locked" class:new={isNew} aria-label="{g.name} {s.inTier}판 잠김{isNew ? ' 새 판' : ''}"
@@ -102,44 +103,46 @@
 		color: var(--muted);
 		word-break: keep-all;
 	}
+	/* 단계 배지 — 파스텔 면 + 진한 테두리(디자인 4-2, 색값은 가설) */
 	.lv {
 		font-size: 11.5px;
 		font-weight: 800;
-		border-radius: 7px;
-		padding: 3px 8px;
-		color: var(--accent-text);
-		background: var(--correct-bg);
+		border-radius: var(--radius-pill);
+		padding: 3px 9px;
+		color: #2b2620;
+		background: #a9d48a;
+		box-shadow: inset 0 0 0 1.5px #7fae5f;
+	}
+	.lv2 {
+		background: #a9c5ee;
+		box-shadow: inset 0 0 0 1.5px #7d9fcf;
 	}
 	.lv3 {
-		color: var(--gold-text);
-		background: var(--gold-bg);
+		background: #f6d77a;
+		box-shadow: inset 0 0 0 1.5px #d6b14a;
 	}
 	.lv4,
 	.lv5 {
-		color: var(--danger);
-		background: var(--danger-bg);
+		background: #c9a7e0;
+		box-shadow: inset 0 0 0 1.5px #a07fbe;
 	}
 	.go {
 		flex: none;
-		padding: 9px 14px;
-		border-radius: 12px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 14px;
-		font-weight: 800;
-		text-decoration: none;
 	}
 	.sgrid {
 		display: grid;
 		grid-template-columns: repeat(6, 1fr);
-		gap: 6px;
+		gap: 8px;
 		margin-top: 12px;
 	}
+	/* 칸 = 그림자 타일. 누르면 .tap 이 살짝 줄인다 */
 	.stile {
-		min-height: 48px;
-		border-radius: 10px;
-		border: 1px solid var(--border);
+		position: relative;
+		min-height: 52px;
+		border-radius: var(--radius-sm);
+		border: 2px solid transparent;
 		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		color: var(--text);
 		display: flex;
 		flex-direction: column;
@@ -149,25 +152,36 @@
 		text-decoration: none;
 	}
 	.stile b {
-		font-size: 14px;
+		font-size: 15px;
 		font-weight: 800;
 	}
 	.stile span {
+		display: inline-block;
 		font-size: 10px;
 		line-height: 1;
 		min-height: 10px;
-		color: var(--accent-text);
+		color: var(--gold-text);
+		letter-spacing: -1px;
 	}
+	/* 통과한 판 — 초록 면에 별 도장 */
 	.stile.cleared {
+		background: var(--green-tint);
+		border-color: #a9d48a;
+		color: var(--green-tint-ink);
+	}
+	/* 지금 할 판 — 초록 고리로 눈에 띄게 */
+	.stile.now {
 		border-color: var(--accent);
+		box-shadow:
+			var(--shadow-1),
+			0 0 0 3px rgba(47, 143, 91, 0.18);
 	}
 	.stile.locked {
 		opacity: 0.35;
+		box-shadow: none;
+		background: var(--panel-2);
 	}
 	/* 새 판 — 칸 테두리와 귀퉁이 「새」. 잠긴 새 판도 흐려지지 않게 해 어디에 붙었는지 보인다 */
-	.stile {
-		position: relative;
-	}
 	.stile.new {
 		border-color: var(--gold-text);
 	}

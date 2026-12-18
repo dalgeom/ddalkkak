@@ -205,7 +205,7 @@
 		</p>
 	</header>
 
-	<section class="box" aria-label="문제 만들기">
+	<section class="box rise-soft" aria-label="문제 만들기">
 		<label class="lbl" for="eq">정답 식</label>
 		<input
 			id="eq"
@@ -225,7 +225,7 @@
 			{#each KEYS as k (k)}
 				<button
 					type="button"
-					class="key"
+					class="key tap"
 					class:sym={k === '+' || k === '-' || k === '=' || k === '⌫'}
 					aria-label={k === '⌫' ? '한 글자 지우기' : k === '-' ? '빼기' : undefined}
 					onclick={() => press(k)}>{k === '-' ? '−' : k}</button
@@ -240,7 +240,7 @@
 					type="button"
 					role="radio"
 					aria-checked={rule === r}
-					class="rule"
+					class="rule tap"
 					class:on={rule === r}
 					onclick={() => {
 						rule = r;
@@ -260,17 +260,17 @@
 			</p>
 		{/if}
 
-		<button type="button" class="go" disabled={!input} onclick={() => run()}>문제 만들기</button>
+		<button type="button" class="go press block" disabled={!input} onclick={() => run()}>문제 만들기<span class="arr nudge-arrow" aria-hidden="true"></span></button>
 		<div class="exs">
 			<span>예시</span>
 			{#each EXAMPLES as q (q)}
-				<button type="button" class="exq" onclick={() => example(q)}>{pretty(q)}</button>
+				<button type="button" class="exq tap" onclick={() => example(q)}>{pretty(q)}</button>
 			{/each}
 		</div>
 	</section>
 
 	{#if made}
-		<section class="sec res" bind:this={resEl} aria-live="polite">
+		<section class="sec res rise-soft" bind:this={resEl} aria-live="polite">
 			{#if made.list.length}
 				<h2 class="sh">문제 {made.list.length}개 <span class="rl">· 성냥 {RULE_LABEL[made.rule]} · 답 {pretty(made.text)}</span></h2>
 				<p class="sub">
@@ -281,9 +281,9 @@
 					<label class="chk"><input type="checkbox" bind:checked={onlyOne} /> 답이 하나뿐인 문제만 보기</label>
 				{/if}
 				<ul class="plist">
-					{#each shown as m (m.text)}
+					{#each shown as m, i (m.text)}
 						{@const k = keyOf(made.rule, m)}
-						<li class="pi">
+						<li class="pi rise" style="--i:{Math.min(i, 8)}">
 							<div class="ph">
 								<b class="pt">{pretty(m.text)}</b>
 								<span class="badge" class:one={m.answers.length === 1}
@@ -308,10 +308,10 @@
 								{/if}
 							{/if}
 							<div class="pb">
-								<button type="button" class="sm" onclick={() => (open[k] = !open[k])}
+								<button type="button" class="sm press white" onclick={() => (open[k] = !open[k])}
 									>{open[k] ? '문제로 되돌리기' : '답 보기'}</button
 								>
-								<button type="button" class="sm" class:on={inTray(k)} onclick={() => togglePick(m)}
+								<button type="button" class="sm press white" class:on={inTray(k)} onclick={() => togglePick(m)}
 									>{inTray(k) ? '담음 ✓' : '담기'}</button
 								>
 							</div>
@@ -328,15 +328,15 @@
 	{#if set.length}
 		<div class="dock">
 			<span class="dn">{tray.length ? `담은 문제 ${tray.length}개` : `보이는 문제 ${set.length}개`}</span>
-			<button type="button" class="db" onclick={show}>크게 띄우기</button>
-			<button type="button" class="db" onclick={print}>인쇄</button>
-			{#if tray.length}<button type="button" class="db x" onclick={() => (tray = [])}>비우기</button>{/if}
+			<button type="button" class="db press sm" onclick={show}>크게 띄우기</button>
+			<button type="button" class="db press sm" onclick={print}>인쇄</button>
+			{#if tray.length}<button type="button" class="db x press white sm" onclick={() => (tray = [])}>비우기</button>{/if}
 		</div>
 	{/if}
 
-	<section class="sec">
+	<section class="sec article">
 		<h2 class="sh">이렇게 만들어요</h2>
-		<p class="mp">
+		<p class="mp lead">
 			정답 찾기를 거꾸로 돌려요. 1개 옮기기 문제는 정답 식에서 성냥 하나를 다른 자리로 옮겨 만들고, 1개 빼기 문제는 정답에
 			성냥 하나를 <b>더해서</b>, 1개 더하기 문제는 정답에서 성냥 하나를 <b>빼서</b> 만들어요. 그렇게 나온 식 가운데 모든 자리가
 			숫자 모양이고, 틀린 식이고, 0으로 시작하는 두 자리 수가 없는 것만 남겨요.
@@ -360,7 +360,7 @@
 			</li>
 			<li><b>인쇄</b>를 누르면 A4에 문제 쪽과 답 쪽이 따로 나와요. 답 쪽은 진행자가 들고 있으면 돼요.</li>
 		</ol>
-		<p class="mp">
+		<p class="mp tip">
 			좋은 문제를 고르는 요령도 있어요. 숫자만 바뀌는 문제보다 + 가 − 로 바뀌는 문제가 더 오래 걸리고, 5 · 9처럼 한 획 차이
 			짝이 많은 숫자가 들어가면 막히는 사람이 많아요. 자세한 숫자표는 <a href="/matchstick/guide">성냥개비 문제 푸는 법</a>에
 			있어요.
@@ -408,8 +408,8 @@
 		<div class="bar">
 			<span class="pos">{ended ? '끝' : `${pos + 1} / ${deck.length}`}</span>
 			<span class="tools">
-				{#if canFull}<button class="tl" onclick={full}>전체 화면</button>{/if}
-				<button class="tl" onclick={close}>끝내기</button>
+				{#if canFull}<button class="tl press white sm" onclick={full}>전체 화면</button>{/if}
+				<button class="tl press white sm" onclick={close}>끝내기</button>
 			</span>
 		</div>
 		{#if cur}
@@ -423,7 +423,7 @@
 						label={pretty(step ? cur.m.mine.text : cur.m.text)}
 					/>
 				</span>
-				<span class="answer" class:show={step >= 1}>{pretty(cur.m.mine.text)}</span>
+				<span class="answer" class:show={step >= 1} class:pop-ok={step >= 1}>{pretty(cur.m.mine.text)}</span>
 				{#if step >= 1 && cur.m.answers.length > 1}
 					<span class="also2"
 						>이것도 정답 · {cur.m.answers
@@ -434,16 +434,16 @@
 				{/if}
 			</button>
 			<div class="ctl">
-				<button class="c" onclick={back} disabled={pos === 0 && step === 0}>← 이전</button>
-				<button class="c" onclick={() => (step = 1)} disabled={step >= 1}>답</button>
-				<button class="c go2" onclick={next}>{pos === deck.length - 1 ? '끝내기' : '다음'} →</button>
+				<button class="c press white" onclick={back} disabled={pos === 0 && step === 0}>← 이전</button>
+				<button class="c press white" onclick={() => (step = 1)} disabled={step >= 1}>답</button>
+				<button class="c go2 press" onclick={next}>{pos === deck.length - 1 ? '끝내기' : '다음'} →</button>
 			</div>
 		{:else}
 			<div class="end">
 				<p class="endbig">{deck.length}문제 끝!</p>
 				<div class="ctl two">
-					<button class="c" onclick={back}>← 마지막 문제</button>
-					<button class="c go2" onclick={close}>문제 더 만들기</button>
+					<button class="c press white" onclick={back}>← 마지막 문제</button>
+					<button class="c go2 press" onclick={close}>문제 더 만들기</button>
 				</div>
 			</div>
 		{/if}
@@ -454,9 +454,10 @@
 	.box {
 		margin-top: 18px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px 16px;
 		display: flex;
 		flex-direction: column;
 	}
@@ -507,8 +508,9 @@
 		font-weight: 800;
 		color: var(--text);
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 10px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-1);
 		cursor: pointer;
 		padding: 0;
 	}
@@ -516,7 +518,6 @@
 		color: var(--accent-text);
 	}
 	.key:active {
-		transform: translateY(1px);
 		background: var(--border);
 	}
 	.rules {
@@ -532,15 +533,19 @@
 		font-weight: 700;
 		color: var(--text);
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 10px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-1);
 		cursor: pointer;
 		word-break: keep-all;
+		transition:
+			background var(--dur-s, 160ms) var(--ease-out),
+			color var(--dur-s, 160ms) var(--ease-out);
 	}
 	.rule.on {
 		color: #fff;
 		background: var(--accent);
-		border-color: var(--accent);
+		box-shadow: var(--shadow-2);
 	}
 	.pre {
 		margin-bottom: 14px;
@@ -557,24 +562,17 @@
 		font-weight: 800;
 	}
 	.go {
-		font: inherit;
 		min-height: 54px;
-		border: 0;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 16px;
-		font-weight: 800;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
+		margin-bottom: 4px;
 	}
-	.go:active:not(:disabled) {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
+	.go .arr::before {
+		content: '→';
 	}
 	.go:disabled {
-		opacity: 0.45;
 		cursor: default;
+	}
+	.go:disabled .arr {
+		animation: none;
 	}
 	.exs {
 		display: flex;
@@ -593,9 +591,10 @@
 		font-variant-numeric: tabular-nums;
 		min-height: 36px;
 		padding: 0 10px;
-		border-radius: 999px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-pill);
+		border: 0;
 		background: var(--panel-2);
+		box-shadow: var(--shadow-1);
 		color: var(--text);
 		cursor: pointer;
 		white-space: nowrap;
@@ -648,9 +647,10 @@
 	}
 	.pi {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 12px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 14px 12px;
 	}
 	.ph {
 		display: flex;
@@ -703,18 +703,12 @@
 		margin-top: 10px;
 	}
 	.sm {
-		font: inherit;
-		min-height: 44px;
-		border-radius: 10px;
-		border: 1px solid var(--border);
-		background: var(--panel-2);
-		color: var(--text);
+		padding: 8px 10px;
 		font-size: 14px;
-		font-weight: 800;
-		cursor: pointer;
 	}
 	.sm.on {
-		background: var(--accent);
+		--face: var(--accent);
+		--edge: var(--accent-press);
 		border-color: var(--accent);
 		color: #fff;
 	}
@@ -729,9 +723,9 @@
 		margin-top: 14px;
 		padding: 8px 8px 8px 14px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-3);
 	}
 	.dn {
 		flex: 1;
@@ -741,39 +735,24 @@
 		word-break: keep-all;
 	}
 	.db {
-		font: inherit;
-		min-height: 44px;
-		padding: 0 12px;
-		border-radius: 10px;
-		border: 0;
-		background: var(--accent);
-		color: #fff;
+		padding: 8px 12px;
 		font-size: 14px;
-		font-weight: 800;
-		cursor: pointer;
 		white-space: nowrap;
 	}
 	.db.x {
-		background: var(--panel-2);
 		color: var(--muted);
-		border: 1px solid var(--border);
 	}
-	.mp {
-		margin: 0 2px 12px;
-		font-size: 14px;
-		line-height: 1.8;
-		word-break: keep-all;
+	/* 설명 — 전역 .article(5장)이 카드 · 글자 크기 · 단락 간격 · steps 번호를 맡는다 */
+	.article .sh {
+		font-size: 1.25rem;
+		margin: 1.75rem 0 0.625rem;
 	}
-	.mp a {
-		color: var(--accent-text);
-		font-weight: 700;
+	.article .sh:first-child {
+		margin-top: 0;
 	}
-	.steps {
-		margin: 0 0 12px;
-		padding-left: 22px;
-		font-size: 14px;
-		line-height: 1.8;
-		word-break: keep-all;
+	.mp.tip {
+		font-size: 0.9375rem;
+		line-height: 1.7;
 	}
 
 	/* 인쇄 쪽 — 화면에서는 PrintSheet가 숨긴다 */
@@ -832,16 +811,9 @@
 		gap: 6px;
 	}
 	.tl {
-		min-height: 44px;
 		padding: 0 14px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel);
-		font: inherit;
 		font-size: max(14px, 2.4vh);
 		font-weight: 800;
-		color: var(--text);
-		cursor: pointer;
 		white-space: nowrap;
 	}
 	.board {
@@ -900,24 +872,13 @@
 	}
 	.c {
 		min-height: 50px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel);
-		color: var(--text);
-		font: inherit;
+		padding: 8px 6px;
 		font-size: 15px;
 		font-weight: 800;
-		cursor: pointer;
 		word-break: keep-all;
 	}
 	.c:disabled {
-		opacity: 0.4;
 		cursor: default;
-	}
-	.c.go2 {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: #fff;
 	}
 	.end {
 		flex: 1;

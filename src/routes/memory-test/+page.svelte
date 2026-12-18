@@ -149,18 +149,18 @@
 				숫자가 <b>한 자리씩</b> 나왔다 사라져요. 다 나오면 본 순서대로 숫자 칸을 누르세요. 3자리부터
 				시작해 맞힐 때마다 한 자리씩 늘어나요. 같은 길이에서 두 번 틀리면 끝나요.
 			</p>
-			<button class="btn wide" onclick={start}>테스트 시작</button>
+			<button class="press block wide start" onclick={start}>테스트 시작 <span class="nudge-arrow" aria-hidden="true">→</span></button>
 		</header>
 
-		<section class="about">
-			<h2 class="mh">이 테스트는 무엇을 재나요</h2>
-			<p class="mp long">
+		<section class="article about">
+			<h2>이 테스트는 무엇을 재나요</h2>
+			<p class="lead">
 				방금 본 것을 잠깐 붙잡아 두는 힘, 곧 <b>숫자 기억 폭</b>(digit span)을 잽니다. 숫자가 1초에 하나씩
 				나왔다 사라지고, 마지막 숫자가 사라지면 숫자 칸이 열려요. 본 순서 그대로 누르면 맞고, 다음 판은 한
 				자리 더 길어집니다. 한 번 틀려도 같은 길이로 한 번 더 기회가 있고, 같은 길이에서 두 번 틀리면 끝나요.
 				결과에는 <b>순서대로 맞힌 가장 긴 자릿수</b>가 나와요.
 			</p>
-			<p class="mp long">
+			<p>
 				숫자는 판마다 무작위로 새로 뽑고, 같은 숫자가 잇달아 나오지 않게 했어요. 키보드가 있다면 숫자 키와
 				지우기 키로 입력해도 됩니다. 기록은 어디에도 남기지 않으니 몇 번이든 다시 해도 돼요. 재미로 보는
 				숫자이고 공인된 검사 결과가 아니에요.
@@ -202,13 +202,13 @@
 		</section>
 	{:else}
 		<div class="topbar">
-			<button class="tback" onclick={back}>← 처음</button>
+			<button class="tback tap" onclick={back}>← 처음</button>
 			<span class="tno">{phase === 'done' ? '결과' : `${len}자리 · 기회 ${2 - misses}번`}</span>
 		</div>
 		{#if phase !== 'done'}
-			<div class="stage">
+			<div class="stage play-card">
 				{#if phase === 'show'}
-					<p class="flash" aria-live="polite">{shown >= 0 ? digits[shown] : ''}</p>
+					<p class="flash" aria-live="polite">{#key shown}<span class="pop-ok">{shown >= 0 ? digits[shown] : ''}</span>{/key}</p>
 					<p class="hint">{shown >= 0 ? `${shown + 1} / ${digits.length}` : '잘 보세요'}</p>
 				{:else if phase === 'input'}
 					<p class="typed">
@@ -216,35 +216,35 @@
 					</p>
 					<p class="hint">본 순서대로 누르세요</p>
 				{:else}
-					<p class="verdict {phase}">{phase === 'right' ? '맞았어요!' : '아쉬워요'}</p>
+					<p class="verdict {phase}" class:pop-ok={phase === 'right'} class:shake={phase === 'wrong'}>{phase === 'right' ? '맞았어요!' : '아쉬워요'}</p>
 					<p class="hint">
 						{#if phase === 'wrong'}정답 <b>{trials[trials.length - 1].digits}</b> · 내 답 {trials[trials.length - 1].answer}<br />같은 {len}자리로 한 번 더{:else}다음은 {len}자리{/if}
 					</p>
-					<button class="btn wide" onclick={play}>다음 판</button>
+					<button class="press block wide" onclick={play}>다음 판</button>
 				{/if}
 			</div>
 			{#if phase === 'input'}
 				<div class="pad">
 					{#each ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as d (d)}
-						<button class="key" onclick={() => key(d)}>{d}</button>
+						<button class="key press white" onclick={() => key(d)}>{d}</button>
 					{/each}
-					<button class="key sub" onclick={erase}>지우기</button>
-					<button class="key" onclick={() => key('0')}>0</button>
+					<button class="key sub press white" onclick={erase}>지우기</button>
+					<button class="key press white" onclick={() => key('0')}>0</button>
 					<span></span>
 				</div>
 			{/if}
 		{:else}
-			<div class="card result">
-				<p class="score"><b>{span}</b>자리</p>
+			<div class="card result play-card rise-soft">
+				<p class="score"><b class="pop-ok">{span}</b>자리<span class="burst" aria-hidden="true">{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span></p>
 				<p class="sub">순서대로 맞힌 가장 긴 숫자</p>
-				<h2 class="ptitle">{grade.title}</h2>
-				<p class="mp long">{grade.body}</p>
-				<button class="btn wide" onclick={start}>다시 하기</button>
-				<a class="btn ghost wide alink" href="/hide">동물 숨바꼭질 하러 가기 →</a>
+				<h2 class="ptitle stamp">{grade.title}</h2>
+				<p class="body">{grade.body}</p>
+				<button class="press block wide" onclick={start}>다시 하기 <span class="nudge-arrow" aria-hidden="true">→</span></button>
+				<a class="press white block wide alink" href="/hide">동물 숨바꼭질 하러 가기 →</a>
 			</div>
 			<ol class="review">
 				{#each trials as t, i (i)}
-					<li class:ok={t.ok}><b>{t.digits.length}자리</b> {t.ok ? '○' : '×'} — {t.digits}{t.ok ? '' : ` · 내 답 ${t.answer}`}</li>
+					<li class="rise" style="--i:{Math.min(i, 7) + 4}" class:ok={t.ok}><b>{t.digits.length}자리</b> {t.ok ? '○' : '×'} — {t.digits}{t.ok ? '' : ` · 내 답 ${t.answer}`}</li>
 				{/each}
 			</ol>
 		{/if}
@@ -272,58 +272,16 @@
 		cursor: pointer;
 		font-family: inherit;
 	}
+	.start {
+		margin-top: 16px;
+	}
 	.about {
-		margin-top: 22px;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 18px 16px;
-	}
-	.mh {
-		font-size: 16px;
-		font-weight: 800;
-		margin: 0 0 8px;
-	}
-	.mp.long {
-		font-size: 13.5px;
-		line-height: 1.8;
-		color: var(--muted);
-		margin: 0 0 12px;
+		margin-top: 28px;
 		word-break: keep-all;
 	}
-	.mp.long b {
-		color: var(--text);
-		font-weight: 700;
-	}
+	/* 질문 묶음은 상자 없이 h3 + p로 글 흐름에 녹인다 */
 	.about .qa {
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		padding: 13px 15px;
-		margin-bottom: 12px;
-	}
-	.about .qa:last-child {
-		margin-bottom: 0;
-	}
-	.about .qa h3 {
-		margin: 0 0 6px;
-		font-size: 13.5px;
-		font-weight: 800;
-		word-break: keep-all;
-	}
-	.about .qa p {
-		margin: 0;
-		font-size: 13px;
-		line-height: 1.8;
-		color: var(--muted);
-		word-break: keep-all;
-	}
-	.about .qa b {
-		color: var(--text);
-	}
-	.about .qa a {
-		color: var(--accent-text);
-		font-weight: 700;
+		display: contents;
 	}
 	.topbar {
 		display: flex;
@@ -342,10 +300,7 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 20px 16px;
+		padding: 24px 18px;
 		box-sizing: border-box;
 		text-align: center;
 	}
@@ -357,6 +312,10 @@
 		min-height: 1.1em;
 		color: var(--accent-text);
 		font-variant-numeric: tabular-nums;
+	}
+	/* 숫자가 바뀔 때마다 톡 튀어나온다 */
+	.flash span {
+		display: inline-block;
 	}
 	.hint {
 		margin: 8px 0 0;
@@ -398,6 +357,9 @@
 	.verdict.right {
 		color: var(--accent-text);
 	}
+	.verdict.wrong {
+		color: var(--accent-2);
+	}
 	.pad {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
@@ -406,53 +368,57 @@
 	}
 	.key {
 		min-height: 56px;
+		padding: 8px;
 		font-size: 24px;
 		font-weight: 800;
-		font-family: inherit;
-		color: var(--text);
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		cursor: pointer;
-		touch-action: manipulation;
-		-webkit-tap-highlight-color: transparent;
-	}
-	.key:active {
-		background: var(--border);
 	}
 	.key.sub {
 		font-size: 15px;
 		color: var(--muted);
 	}
 	.card {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 4px 16px 20px;
+		padding: 24px 18px 20px;
 	}
 	.result {
 		text-align: center;
-		padding-top: 20px;
 	}
 	.score {
+		position: relative;
 		margin: 0;
 		font-size: 18px;
+		font-weight: 800;
 		color: var(--muted);
 	}
 	.score b {
-		font-size: 40px;
+		display: inline-block;
+		font-size: 56px;
 		font-weight: 900;
+		line-height: 1.1;
 		color: var(--accent-text);
+		font-variant-numeric: tabular-nums;
 	}
 	.sub {
-		margin: 2px 0 0;
-		font-size: 13px;
+		margin: 4px 0 0;
+		font-size: 14px;
 		color: var(--muted);
 	}
+	/* 도장처럼 찍히는 등급 */
 	.ptitle {
-		margin: 8px 0 10px;
-		font-size: 19px;
+		display: inline-block;
+		margin: 16px 0 12px;
+		padding: 4px 16px;
+		font-size: 20px;
 		font-weight: 900;
+		color: var(--accent-text);
+		border: 2.5px solid var(--accent);
+		border-radius: var(--radius-sm);
+	}
+	.body {
+		margin: 0 0 6px;
+		font-size: 15px;
+		line-height: 1.7;
+		color: var(--text);
+		word-break: keep-all;
 	}
 	.review {
 		list-style: none;
@@ -464,39 +430,24 @@
 	}
 	.review li {
 		background: var(--panel);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		padding: 12px 14px;
-		font-size: 14px;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
+		padding: 13px 16px;
+		font-size: 15px;
+		font-variant-numeric: tabular-nums;
 		word-break: break-all;
 	}
 	.review li.ok {
-		border-color: var(--accent);
+		background: var(--green-tint);
+		box-shadow:
+			var(--shadow-1),
+			inset 0 0 0 2px var(--accent);
 	}
-	.btn {
-		background: var(--accent);
-		color: #fff;
-		border: none;
-		border-radius: 12px;
-		font-size: 16px;
-		font-weight: 800;
-		padding: 15px 20px;
-		cursor: pointer;
-		font-family: inherit;
-	}
-	.btn.ghost {
-		background: transparent;
-		color: var(--muted);
-		border: 1px solid var(--border);
-	}
-	.btn.wide {
-		width: 100%;
+	.wide {
+		box-sizing: border-box;
 		margin-top: 12px;
 	}
 	.alink {
-		display: block;
-		box-sizing: border-box;
 		text-align: center;
-		text-decoration: none;
 	}
 </style>

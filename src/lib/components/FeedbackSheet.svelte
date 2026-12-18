@@ -69,8 +69,8 @@
 
 <BottomSheet bind:open id="feedback" title={status === 'done' ? '' : '의견을 보내주세요'}>
 	{#if status === 'done'}
-		<div class="done">
-			<p class="big" aria-hidden="true">🙌</p>
+		<div class="done rise-soft">
+			<p class="big pop-ok" aria-hidden="true">🙌</p>
 			<h2>고마워요! 잘 받았어요</h2>
 			<p class="sub">보내 주신 의견은 하나하나 읽고 딸깍을 고치는 데 써요.</p>
 			<button class="send" onclick={() => (open = false)}>확인</button>
@@ -123,6 +123,13 @@
 		background: none;
 		border: none;
 		cursor: pointer;
+		transition:
+			transform 250ms var(--ease-out-soft),
+			color 150ms;
+	}
+	.fbtn:active {
+		transform: scale(0.92);
+		transition-duration: 80ms;
 	}
 	.fbtn svg {
 		width: 22px;
@@ -156,9 +163,10 @@
 	.kind {
 		min-height: 42px;
 		padding: 8px 10px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel-2);
+		border-radius: var(--radius-md);
+		border: 2px solid transparent;
+		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		color: var(--text);
 		font-size: 14px;
 		font-weight: 700;
@@ -166,6 +174,14 @@
 		text-align: center;
 		word-break: keep-all;
 		cursor: pointer;
+		transition:
+			transform 250ms var(--ease-out-soft),
+			border-color 150ms,
+			background 150ms;
+	}
+	.kind:active {
+		transform: scale(0.96);
+		transition-duration: 80ms;
 	}
 	.kind:last-child:nth-child(odd) {
 		grid-column: 1 / -1;
@@ -186,9 +202,12 @@
 		min-height: 120px;
 		resize: vertical;
 		padding: 12px 14px 26px;
-		border-radius: 14px;
-		border: 1.5px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		border: 2px solid var(--border-strong);
 		background: #fff;
+		transition:
+			border-color 150ms,
+			box-shadow 200ms var(--ease-out-soft);
 		color: var(--text);
 		font-size: 16px;
 		line-height: 1.6;
@@ -197,6 +216,7 @@
 	textarea:focus {
 		outline: none;
 		border-color: var(--accent);
+		box-shadow: 0 0 0 4px var(--green-tint);
 	}
 	textarea::placeholder {
 		color: var(--muted-2);
@@ -229,14 +249,26 @@
 		margin-top: 12px;
 		padding: 14px;
 		border: none;
-		border-radius: 14px;
-		background: var(--accent);
+		border-radius: var(--radius-md);
+		background: var(--btn-face);
 		color: #fff;
 		font-size: 16px;
 		font-weight: 800;
 		font-family: inherit;
 		cursor: pointer;
-		box-shadow: 0 4px 0 var(--accent-press);
+		box-shadow: 0 5px 0 var(--btn-edge);
+		transition:
+			transform 250ms var(--ease-out-soft),
+			box-shadow 250ms var(--ease-out-soft);
+	}
+	.send:active:not(:disabled) {
+		transform: translateY(5px);
+		box-shadow: 0 0 0 var(--btn-edge);
+		transition-duration: 80ms;
+	}
+	.send:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 3px;
 	}
 	.send:disabled {
 		background: var(--border-strong);

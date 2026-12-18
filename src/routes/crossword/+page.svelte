@@ -240,10 +240,10 @@
 		<section class="card">
 			<h2>{day < CROSSWORD_FIRST_DAY ? '첫 퍼즐은 11월 17일에 열려요' : '오늘 퍼즐을 준비하고 있어요'}</h2>
 			<p class="note">그동안 오늘의 10문제나 끝말잇기를 풀어 보세요.</p>
-			<a class="big link" href="/kkeut">끝말잇기 하러 가기</a>
+			<a class="big link press block" href="/kkeut">끝말잇기 하러 가기</a>
 		</section>
 	{:else if g && puzzle}
-		<section class="card today" bind:this={board}>
+		<section class="card today play-card" class:done bind:this={board}>
 			<div class="top">
 				<span class="kicker">{puzzle.date.slice(5).replace('-', '월 ')}일 · 낱말 {g.words.length}개</span>
 				{#if shownStreak(streak, day) > 0}<span class="streak">🔥 {shownStreak(streak, day)}일 연속</span>{/if}
@@ -271,9 +271,9 @@
 			{#if !done}
 				<div class="dock">
 					<div class="curbar">
-						<button class="nav" type="button" aria-label="이전 낱말" onclick={() => step(-1)} onpointerdown={(e) => e.preventDefault()}>◀</button>
+						<button class="nav tap" type="button" aria-label="이전 낱말" onclick={() => step(-1)} onpointerdown={(e) => e.preventDefault()}>◀</button>
 						{#if word}<p class="cur"><b>{word.num} {dirName(word)}</b> {puzzle.clues[word.answer]} <em>({word.cells.length}글자)</em></p>{/if}
-						<button class="nav" type="button" aria-label="다음 낱말" onclick={() => step(1)} onpointerdown={(e) => e.preventDefault()}>▶</button>
+						<button class="nav tap" type="button" aria-label="다음 낱말" onclick={() => step(1)} onpointerdown={(e) => e.preventDefault()}>▶</button>
 					</div>
 					<form onsubmit={submit}>
 						<input
@@ -287,7 +287,7 @@
 							enterkeyhint="send"
 							onfocus={toBoard}
 						/>
-						<button class="big" type="submit" onpointerdown={(e) => e.preventDefault()}>넣기</button>
+						<button class="big press" type="submit" onpointerdown={(e) => e.preventDefault()}>넣기</button>
 					</form>
 					<p class="msg" aria-live="assertive">{msg}</p>
 				</div>
@@ -295,10 +295,11 @@
 		</section>
 
 		{#if done}
-			<section class="card end" id="cw-end">
-				<h2>다 풀었어요!</h2>
+			<section class="card end rise-soft" id="cw-end">
+				<span class="burst" aria-hidden="true">{#each Array(8) as _, i}<i style="--i:{i}"></i>{/each}</span>
+				<h2 class="pop-ok">다 풀었어요!</h2>
 				<p class="score">{clock(sec)} · {hints ? `글자 열기 ${hints}번` : '글자 열기 없이'}</p>
-				<button class="big" type="button" onclick={share}>결과 공유하기</button>
+				<button class="big press block" type="button" onclick={share}>결과 공유하기</button>
 				<h3>오늘의 낱말 뜻풀이</h3>
 				<ul class="words">
 					{#each g.words as w (w.num + w.dir)}
@@ -315,45 +316,48 @@
 				<h2>가로 열쇠</h2>
 				<ol>
 					{#each across as { w, i } (i)}
-						<li><button type="button" class:on={sel === i} class:full={filled(w)} onclick={() => choose(i)}><b>{w.num}</b> {puzzle.clues[w.answer]} <em>({w.cells.length}글자)</em></button></li>
+						<li><button type="button" class="tap" class:on={sel === i} class:full={filled(w)} onclick={() => choose(i)}><b>{w.num}</b> {puzzle.clues[w.answer]} <em>({w.cells.length}글자)</em></button></li>
 					{/each}
 				</ol>
 				<h2>세로 열쇠</h2>
 				<ol>
 					{#each down as { w, i } (i)}
-						<li><button type="button" class:on={sel === i} class:full={filled(w)} onclick={() => choose(i)}><b>{w.num}</b> {puzzle.clues[w.answer]} <em>({w.cells.length}글자)</em></button></li>
+						<li><button type="button" class="tap" class:on={sel === i} class:full={filled(w)} onclick={() => choose(i)}><b>{w.num}</b> {puzzle.clues[w.answer]} <em>({w.cells.length}글자)</em></button></li>
 					{/each}
 				</ol>
 			</section>
 		{/if}
 	{/if}
 
-	<section class="card rules">
+	<section class="article rules">
 		<h2>어떻게 푸나요</h2>
-		<p class="note">
+		<p class="lead">
 			판의 흰 칸을 누르거나 아래 열쇠를 누르면 그 낱말이 골라져요. 같은 칸을 한 번 더 누르면 가로와 세로가 바뀌어요. 열쇠를 읽고 떠오른
-			낱말을 판 바로 아래 칸에 통째로 써 넣으면 판에 들어가요. 열쇠 옆 ◀ ▶로 앞뒤 낱말을 넘길 수도 있어요. 가로 낱말과 세로 낱말은 글자 하나를 나눠 쓰니, 쉬운 낱말부터 채우면 엇갈리는 칸이
+			낱말을 판 바로 아래 칸에 통째로 써 넣으면 판에 들어가요. 열쇠 옆 ◀ ▶로 앞뒤 낱말을 넘길 수도 있어요. 가로 낱말과 세로 낱말은 글자 하나를 나눠 쓰니, <span class="hl">쉬운 낱말부터 채우면</span> 엇갈리는 칸이
 			다음 낱말의 실마리가 돼요.
 		</p>
-		<p class="note">
-			판이 다 차면 맞는지 봐 드려요. 틀린 칸은 빨갛게 보이니 그 칸이 든 낱말을 다시 써 보세요. 도저히 막히면 「글자 하나 열기」로 고른
+		<p>
+			판이 다 차면 맞는지 봐 드려요. <span class="hl">틀린 칸은 빨갛게</span> 보이니 그 칸이 든 낱말을 다시 써 보세요. 도저히 막히면 「글자 하나 열기」로 고른
 			낱말의 한 칸을 열 수 있어요. 연 칸은 결과에 노란 칸으로 남아요. 낱말은 모두 국립국어원 한국어기초사전에 실린 쉬운 명사에서 골랐고,
 			다 풀면 사전 뜻풀이를 함께 보여 드려요.
 		</p>
 		<h2>잘 푸는 요령</h2>
-		<p class="note">
-			먼저 칸 수를 보세요. 열쇠가 「과일」을 말해도 두 칸이면 사과 · 포도 · 참외처럼 길이로 후보가 확 줄어요. 다음은 열쇠의 끝말을
+		<p>
+			먼저 <span class="hl">칸 수</span>를 보세요. 열쇠가 「과일」을 말해도 두 칸이면 사과 · 포도 · 참외처럼 길이로 후보가 확 줄어요. 다음은 <span class="hl">열쇠의 끝말</span>을
 			봅니다. 「~하는 기계」로 끝나면 답도 「기」나 「계」로 끝나는 일이 많고, 「~하는 사람」이면 「사」 · 「원」 · 「가」로 끝나는 낱말을
 			떠올려 보세요. 뜻풀이가 길수록 오히려 실마리가 많으니 긴 열쇠를 먼저 읽는 것도 방법이에요.
 		</p>
-		<p class="note">
-			한 낱말에 오래 머물지 마세요. 세 칸짜리 낱말에서 막히면 그 칸과 엇갈리는 다른 줄로 넘어가, 한 글자만 얻어 와도 대개 바로 풀려요.
-			첫 글자보다 가운데 글자를 얻었을 때 더 잘 떠오르는 경우가 많아요. 판이 거의 찼는데 한두 칸이 안 맞으면 받침을 의심해 보세요.
-			「갓」과 「갔」, 「낫」과 「낮」처럼 소리는 같아도 글자가 다르면 엇갈리는 낱말이 함께 틀려요. 그래도 막히면 글자 하나 열기를 쓰되,
-			가로와 세로가 만나는 칸을 골라 열면 두 줄이 함께 풀려요.
-		</p>
-		<p class="note">지난 판의 정답과 뜻풀이는 <a href="/crossword/answer">지난 낱말퍼즐 정답 모음</a>에서 날짜별로 볼 수 있어요.</p>
-		<p class="note">내 낱말로 퍼즐을 내고 싶다면 <a href="/crossword/make">낱말퍼즐 만들기</a>에서 판을 짜고 A4로 인쇄할 수 있어요.</p>
+		<div class="tip">
+			<p>
+				한 낱말에 오래 머물지 마세요. 세 칸짜리 낱말에서 막히면 그 칸과 엇갈리는 다른 줄로 넘어가, 한 글자만 얻어 와도 대개 바로 풀려요.
+				첫 글자보다 가운데 글자를 얻었을 때 더 잘 떠오르는 경우가 많아요. 판이 거의 찼는데 한두 칸이 안 맞으면 <span class="hl">받침을 의심</span>해 보세요.
+				「갓」과 「갔」, 「낫」과 「낮」처럼 소리는 같아도 글자가 다르면 엇갈리는 낱말이 함께 틀려요. 그래도 막히면 글자 하나 열기를 쓰되,
+				<span class="hl">가로와 세로가 만나는 칸</span>을 골라 열면 두 줄이 함께 풀려요.
+			</p>
+		</div>
+		<hr />
+		<p>지난 판의 정답과 뜻풀이는 <a href="/crossword/answer">지난 낱말퍼즐 정답 모음</a>에서 날짜별로 볼 수 있어요.</p>
+		<p>내 낱말로 퍼즐을 내고 싶다면 <a href="/crossword/make">낱말퍼즐 만들기</a>에서 판을 짜고 A4로 인쇄할 수 있어요.</p>
 	</section>
 
 	{#if toastMsg}<div class="toast" role="status">{toastMsg}</div>{/if}
@@ -369,52 +373,74 @@
 	.kroot { padding-bottom: 20px; }
 	.cover h1 { font-size: 28px; line-height: 1.25; margin: 6px 0 8px; }
 	.cover h1 .kicker { display: block; }
-	.kicker { font-size: 13px; font-weight: 800; color: var(--accent); }
-	.lead, .note { color: var(--muted); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+	.kicker { font-size: 13px; font-weight: 800; color: var(--accent-text); }
+	.cover .lead, .note { color: var(--muted); font-size: 15px; line-height: 1.6; word-break: keep-all; }
 	.note + .note { margin-top: 8px; }
-	.card { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
-	.card h2 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+	/* 평평한 1px 테두리 대신 그림자 카드(4장 놀이 문법 — .play-card와 같은 면) */
+	.card { margin-top: 14px; padding: 14px 16px; border: 0; border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow-2); }
+	.card h2 { font-size: 18px; font-weight: 900; margin-bottom: 6px; color: var(--ink-strong); }
+	.rules { margin-top: 16px; }
 	.top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-	.streak { font-size: 13px; font-weight: 800; }
+	.streak { font-size: 13px; font-weight: 800; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--orange-tint); color: var(--orange-tint-ink); }
 	/* 판 아래 열쇠 · 입력창(약 200px)과 하단 탭을 뺀 높이(키보드가 열리면 그만큼 뺀다) 안에 판 · 입력창이 함께 보이게 */
 	.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: min(100%, 340px, calc(var(--vvh, 100svh) - 200px - var(--tab-h, 0px))); min-width: 180px; margin: 8px auto 0; }
+	/* 글자 타일: 따뜻한 2px 테두리 · 반경 8 · 굵게. 고른 칸은 흰 바탕 + 초록 안쪽 링 */
 	.cell {
 		position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-		border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);
-		font-size: clamp(20px, 7vw, 28px); font-weight: 900; padding: 0;
+		border: 2px solid #d9cdb8; border-radius: var(--radius-xs); background: var(--bg); color: var(--text);
+		font-size: clamp(20px, 7vw, 28px); font-weight: 800; padding: 0;
+		transition: background var(--dur-s) var(--ease-out), box-shadow var(--dur-s) var(--ease-out), transform 160ms var(--ease-out);
+		-webkit-tap-highlight-color: transparent; touch-action: manipulation;
 	}
+	button.cell:active { transform: scale(0.95); transition-duration: var(--dur-press); }
 	.cell small { position: absolute; top: 2px; left: 4px; font-size: 11px; font-weight: 700; color: var(--muted); }
 	.cell.black { background: var(--text); border-color: var(--text); }
-	.cell.on { background: var(--panel-2); border-color: var(--accent); }
+	.cell.on { background: #fff; border-color: #8a7d68; box-shadow: inset 0 0 0 2px var(--accent); }
 	.cell.opened { color: #b7791f; }
-	.cell.wrong { border-color: var(--danger); color: var(--danger); }
+	.cell.wrong { border-color: var(--danger); color: var(--danger); animation: shake 400ms ease-in-out; }
+	/* 다 풀면 칸이 한 번 톡 — 판정은 그대로, done 클래스만 본다 */
+	.today.done .cell:not(.black) { border-color: #8a7d68; animation: pop-ok var(--dur-spring) var(--ease-spring) both; }
 	.clues ol { list-style: none; padding: 0; margin: 0 0 12px; }
 	.clues li + li { margin-top: 4px; }
 	.clues button {
-		display: block; width: 100%; min-height: 44px; padding: 8px 10px; text-align: left; border: 1px solid transparent;
-		border-radius: 10px; background: none; color: var(--text); font-size: 15px; line-height: 1.5; word-break: keep-all;
+		display: block; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; border: 0;
+		border-radius: var(--radius-sm); background: none; color: var(--text); font-size: 15px; line-height: 1.5; word-break: keep-all;
 	}
-	.clues button.on { border-color: var(--accent); background: var(--panel-2); }
+	.clues button.on { background: #fff; box-shadow: inset 0 0 0 2px var(--accent); }
 	.clues button.full { color: var(--muted); }
 	.clues em, .cur em { font-style: normal; color: var(--muted); font-size: 13px; }
-	.big { display: block; width: 100%; min-height: 48px; margin-top: 12px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 800; box-shadow: 0 4px 0 var(--accent-press); }
-	a.big { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+	/* 모양은 전역 .press(눌림 바닥면)가 맡고, 여기는 자리만 */
+	.big { margin-top: 12px; font-size: 16px; }
 	.ghost { display: block; min-height: 44px; margin-top: 12px; background: none; border: 0; color: var(--muted); font-size: 15px; text-decoration: underline; text-align: center; width: 100%; line-height: 44px; }
-	.end .score { font-size: 20px; font-weight: 900; }
+	.end { position: relative; }
+	.end .burst { top: 28px; left: 72px; }
+	.end .score { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
 	.end h3 { font-size: 15px; font-weight: 800; margin-top: 16px; color: var(--muted); }
 	.words { list-style: none; padding: 0; margin: 8px 0 0; }
-	.words li + li { margin-top: 8px; }
+	.words li { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg); }
+	.words li + li { margin-top: 6px; }
 	.words li span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
 	.dock { margin-top: 10px; }
 	.curbar { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
-	.nav { flex: none; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 14px; }
+	.nav {
+		flex: none; width: 44px; min-height: 44px; border: 2px solid var(--border-strong); border-radius: var(--radius-sm);
+		background: var(--panel); color: var(--text); font-size: 14px; box-shadow: 0 2px 0 var(--border-strong);
+	}
 	.cur { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; word-break: keep-all; }
 	form { display: flex; gap: 8px; }
-	form input { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 17px; background: var(--panel); color: var(--text); }
-	form .big { width: auto; margin: 0; padding: 0 18px; }
-	.hint { min-height: 36px; margin-left: auto; padding: 0 4px; background: none; border: 0; color: var(--muted); font-size: 14px; text-decoration: underline; }
+	form input {
+		flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid var(--border-strong); border-radius: var(--radius-md);
+		font-size: 17px; background: var(--panel); color: var(--text);
+		transition: border-color var(--dur-s) var(--ease-out), box-shadow var(--dur-s) var(--ease-out);
+	}
+	form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--hl); }
+	form .big { margin: 0; padding: 0 20px; }
+	.hint {
+		min-height: 36px; margin-left: auto; padding: 0 12px; border: 0; border-radius: var(--radius-pill);
+		background: var(--orange-tint); color: var(--orange-tint-ink); font-size: 14px; font-weight: 700;
+	}
 	.msg { color: var(--danger); font-weight: 700; margin-top: 8px; word-break: keep-all; }
 	.msg:empty { margin: 0; }
-	.toast { position: fixed; bottom: calc(24px + var(--tab-h, 0px)); left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; border-radius: 12px; padding: 12px 20px; z-index: 30; }
+	.toast { position: fixed; bottom: calc(24px + var(--tab-h, 0px)); left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; border-radius: var(--radius-md); padding: 12px 20px; z-index: 30; box-shadow: var(--shadow-3); }
 	.src { margin-top: 28px; font-size: 12px; color: var(--muted-2); line-height: 1.6; }
 </style>

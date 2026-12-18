@@ -96,22 +96,27 @@
 		gap: 10px;
 		width: 100%;
 		padding: 11px 13px;
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-left: 3px solid var(--accent);
-		border-radius: 12px;
+		background: var(--panel);
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		border-left: 4px solid var(--accent);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		font-family: inherit;
 		cursor: pointer;
 		text-align: left;
+		transition: transform 250ms var(--ease-out-soft);
+	}
+	.hint:active {
+		transform: scale(0.97);
+		transition-duration: 80ms;
 	}
 	.ico {
 		flex: none;
-		width: 26px;
-		height: 26px;
-		border-radius: 7px;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		color: var(--accent-text);
+		width: 28px;
+		height: 28px;
+		border-radius: var(--radius-sm);
+		background: var(--green-tint);
+		color: var(--green-tint-ink);
 		display: flex;
 		align-items: center;
 		justify-content: center;

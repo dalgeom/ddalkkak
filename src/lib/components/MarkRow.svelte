@@ -48,7 +48,7 @@
 	.miss .shade { fill: #d3c4a8; }
 	.miss .eyes { stroke: #706757; }
 	.pop .cell {
-		animation: mark-pop 220ms cubic-bezier(0.3, 1.5, 0.6, 1) both;
+		animation: mark-pop 220ms var(--ease-pop) both;
 		animation-delay: calc(var(--i) * 40ms);
 	}
 	@keyframes mark-pop {

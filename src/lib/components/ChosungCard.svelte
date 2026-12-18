@@ -52,11 +52,11 @@
 {#if hintOpen || result}
 	<p class="hint"><span>힌트</span>{word.hint}</p>
 {:else}
-	<button class="hint-btn" onclick={() => (hintOpen = true)}>힌트 보기</button>
+	<button class="hint-btn tap" onclick={() => (hintOpen = true)}>힌트 보기</button>
 {/if}
 
 {#if result}
-	<p class="answer" class:ok={result === 'won'}>{msg} · 정답은 <b>{shownWord(word.word)}</b></p>
+	<p class="answer" class:ok={result === 'won'} class:pop-ok={result === 'won'}>{#if result === 'won'}<span class="burst" aria-hidden="true">{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span>{/if}{msg} · 정답은 <b>{shownWord(word.word)}</b></p>
 {:else}
 	<input
 		type="text"
@@ -67,10 +67,10 @@
 		autocomplete="off"
 		onkeydown={(e) => e.key === 'Enter' && !e.isComposing && submit()}
 	/>
-	{#if msg}<p class="msg">{msg}</p>{/if}
+	{#key tries}{#if msg}<p class="msg">{msg}</p>{/if}{/key}
 	<div class="actions">
-		<button class="btn-outline" onclick={giveUp}>모르겠어요</button>
-		<button class="btn-primary" onclick={submit}>확인</button>
+		<button class="btn-outline press white" onclick={giveUp}>모르겠어요</button>
+		<button class="btn-primary press" onclick={submit}>확인</button>
 	</div>
 {/if}
 
@@ -101,8 +101,8 @@
 		display: block;
 		margin: 0 auto 12px;
 		padding: 8px 14px;
-		border-radius: 10px;
-		border: 1px solid var(--gold);
+		border-radius: var(--radius-pill);
+		border: 2px solid var(--gold);
 		background: var(--gold-bg);
 		color: var(--gold-text);
 		font-size: 13.5px;
@@ -114,8 +114,8 @@
 		margin-bottom: 12px;
 		padding: 10px 13px;
 		background: var(--panel-2);
-		border-left: 3px solid var(--accent);
-		border-radius: 0 12px 12px 0;
+		border-radius: var(--radius-sm);
+		box-shadow: inset 3px 0 0 var(--accent);
 		font-size: 14.5px;
 		line-height: 1.7;
 		word-break: keep-all;
@@ -130,21 +130,24 @@
 		box-sizing: border-box;
 		padding: 14px;
 		border-radius: 12px;
-		border: 1.5px solid var(--border-strong);
+		border: 2px solid var(--border-strong);
 		background: var(--panel);
 		color: var(--text);
 		font-size: 17px;
 		font-family: inherit;
+		transition: border-color var(--dur-s) var(--ease-out), box-shadow var(--dur-s) var(--ease-out);
 	}
 	input[type='text']:focus {
 		outline: none;
 		border-color: var(--accent);
+		box-shadow: 0 0 0 4px var(--green-tint);
 	}
 	.msg {
 		margin-top: 8px;
 		font-size: 14px;
 		font-weight: 700;
 		color: var(--danger);
+		animation: shake 400ms ease-in-out;
 	}
 	.actions {
 		display: flex;
@@ -154,26 +157,14 @@
 	.btn-outline,
 	.btn-primary {
 		flex: 1;
-		padding: 13px;
-		border-radius: 12px;
-		font-size: 15px;
-		font-weight: 800;
-		font-family: inherit;
-		cursor: pointer;
-	}
-	.btn-outline {
-		border: 1px solid var(--border-strong);
-		background: transparent;
-		color: var(--text);
+		padding: 12px;
+		font-size: 16px;
 	}
 	.btn-primary {
 		flex: 1.6;
-		border: none;
-		background: var(--accent);
-		color: #fff;
-		box-shadow: 0 4px 0 var(--accent-press);
 	}
 	.answer {
+		position: relative;
 		margin-top: 4px;
 		padding: 12px 14px;
 		border-radius: 12px;

@@ -129,7 +129,7 @@
 		</p>
 	</header>
 
-	<section class="box" aria-label="초성으로 단어 찾기">
+	<section class="box rise" style="--i:0" aria-label="초성으로 단어 찾기">
 		<label class="field">
 			<span class="lab">초성 (글자를 섞어도 돼요)</span>
 			<input
@@ -143,9 +143,9 @@
 		</label>
 
 		<div class="fields" role="group" aria-label="분야">
-			<button class:on={!field} aria-pressed={!field} onclick={() => (field = '')}>전체</button>
+			<button class="tap" class:on={!field} aria-pressed={!field} onclick={() => (field = '')}>전체</button>
 			{#each FIELDS as f (f.slug)}
-				<button class:on={field === f.slug} aria-pressed={field === f.slug} onclick={() => (field = f.slug)}>{f.name}</button>
+				<button class="tap" class:on={field === f.slug} aria-pressed={field === f.slug} onclick={() => (field = f.slug)}>{f.name}</button>
 			{/each}
 		</div>
 
@@ -166,8 +166,8 @@
 				<label class="chk"><input type="checkbox" bind:checked={onlyEasy} onchange={() => (shown = PAGE)} /> 쉬운 말만</label>
 				{#if list.length}
 					<ul class="words">
-						{#each list.slice(0, shown) as w (w)}
-							<li>
+						{#each list.slice(0, shown) as w, i (w)}
+							<li class="rise" style="--i:{Math.min(i, 7)}">
 								<span class="w">{w}</span>
 								{#if easy.has(w)}<span class="badge">쉬움</span>{/if}
 								{#if defs[w]}<span class="def">{defs[w]}</span>{/if}
@@ -175,7 +175,7 @@
 						{/each}
 					</ul>
 					{#if list.length > shown}
-						<button class="more" onclick={() => (shown += PAGE)}>더 보기 ({(list.length - shown).toLocaleString()}개 남음)</button>
+						<button class="more press block white" onclick={() => (shown += PAGE)}>더 보기 ({(list.length - shown).toLocaleString()}개 남음)</button>
 					{/if}
 				{:else}
 					<p class="msg">쉬운 말 중에는 맞는 말이 없어요. 「쉬운 말만」을 끄면 나와요.</p>
@@ -193,7 +193,7 @@
 		{/if}
 	</section>
 
-	<section class="text">
+	<section class="text article">
 		<h2 class="sh">이렇게 찾아요</h2>
 		<ol class="steps">
 			<li>낱말의 글자 수만큼 초성을 넣어요. 「ㄱㅇㅇ」은 초성이 ㄱ · ㅇ · ㅇ인 세 글자 말을 찾아요.</li>
@@ -214,7 +214,7 @@
 		<ul class="hb">
 			{#each data.common as c (c.cho)}
 				<li>
-					<button class="hc" onclick={() => pick(c.cho)} aria-label="{c.cho}로 찾기">{c.cho}</button>
+					<button class="hc tap" onclick={() => pick(c.cho)} aria-label="{c.cho}로 찾기">{c.cho}</button>
 					<span class="hn">쉬운 말 {c.n}개</span>
 					<span class="hx">{c.ex.join(' · ')}</span>
 				</li>
@@ -245,8 +245,9 @@
 	}
 	.box {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		padding: 18px 16px;
 	}
 	.field {
@@ -272,10 +273,12 @@
 		min-height: 52px;
 		width: 100%;
 		box-sizing: border-box;
+		transition: border-color var(--dur-s) var(--ease-out), box-shadow var(--dur-s) var(--ease-out);
 	}
 	.field input:focus {
 		outline: none;
 		border-color: var(--accent);
+		box-shadow: 0 0 0 4px var(--green-tint);
 	}
 	.msg,
 	.sum {
@@ -303,7 +306,7 @@
 		min-height: 38px;
 		padding: 0 14px;
 		border-radius: 999px;
-		border: 1px solid var(--border-strong);
+		border: 2px solid var(--border-strong);
 		background: transparent;
 		color: var(--text);
 		cursor: pointer;
@@ -312,6 +315,7 @@
 		background: var(--accent);
 		border-color: var(--accent);
 		color: #fff;
+		box-shadow: 0 3px 0 var(--accent-press);
 	}
 	.chk {
 		display: inline-flex;
@@ -340,8 +344,11 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: 2px 8px;
-		padding: 9px 2px;
-		border-top: 1px solid var(--border-strong);
+		padding: 10px 14px;
+		margin-top: 6px;
+		background: var(--panel-2);
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-1);
 	}
 	.w {
 		font-size: 16px;
@@ -352,8 +359,8 @@
 		font-weight: 800;
 		color: #fff;
 		background: var(--accent);
-		border-radius: 6px;
-		padding: 1px 6px;
+		border-radius: var(--radius-pill);
+		padding: 1px 8px;
 	}
 	.def {
 		flex-basis: 100%;
@@ -366,16 +373,6 @@
 	}
 	.more {
 		margin-top: 12px;
-		width: 100%;
-		min-height: 46px;
-		font: inherit;
-		font-size: 14px;
-		font-weight: 700;
-		color: var(--text);
-		background: var(--bg, transparent);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
-		cursor: pointer;
 	}
 	.sh {
 		font-size: 17px;
@@ -383,15 +380,11 @@
 		margin: 24px 0 8px 2px;
 		word-break: keep-all;
 	}
+	.sh:first-child {
+		margin-top: 0;
+	}
 	.steps {
 		margin: 0;
-		padding-left: 22px;
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		font-size: 14px;
-		line-height: 1.8;
-		word-break: keep-all;
 	}
 	.deep {
 		margin-top: 10px;
@@ -399,10 +392,8 @@
 		line-height: 1.85;
 		color: var(--muted);
 		word-break: keep-all;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 15px 16px;
+		background: none;
+		padding: 0 2px;
 	}
 	.deep b {
 		color: var(--text);
@@ -422,8 +413,9 @@
 		column-gap: 8px;
 		align-items: center;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 10px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-1);
 		padding: 6px 8px;
 		min-width: 0;
 	}
@@ -434,7 +426,8 @@
 		font-weight: 800;
 		min-width: 48px;
 		min-height: 40px;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
+		box-shadow: 0 3px 0 var(--accent-press);
 		border: 0;
 		background: var(--accent);
 		color: #fff;

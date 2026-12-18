@@ -209,7 +209,7 @@
 </svelte:head>
 
 {#if phase === 'reply' && data.vs && data.mine}
-	<section class="card result">
+	<section class="card result play-card rise-soft">
 		<span class="kicker">성냥개비 대결</span>
 		<h1 class="reply-h">
 			{replyOutcome === 'win' ? '내가 이겼어요!' : replyOutcome === 'lose' ? '친구가 이겼어요' : '비겼어요'}
@@ -227,11 +227,11 @@
 				<span class="t">{formatDuration(data.vs.secs * 1000)}</span>
 			</div>
 		</div>
-		<button class="cta" onclick={rematch}>
-			{replyOutcome === 'lose' ? '새 문제로 복수전' : '새 문제로 한 판 더'} <span aria-hidden="true">→</span>
+		<button class="cta press block" onclick={rematch}>
+			{replyOutcome === 'lose' ? '새 문제로 복수전' : '새 문제로 한 판 더'} <span class="nudge-arrow" aria-hidden="true">→</span>
 		</button>
 		<p class="note">새 5문제를 풀고 친구에게 다시 도전장을 보내요</p>
-		<button class="ghost" onclick={playThis}>이 5문제 내가 풀어 보기</button>
+		<button class="ghost press white block" onclick={playThis}>이 5문제 내가 풀어 보기</button>
 	</section>
 	<OtherGames current="match" />
 {:else if phase === 'play' && item}
@@ -253,29 +253,30 @@
 		<span class="sc">{started ? `맞힌 수 ${score}` : '성냥을 누르면 시작해요'}</span>
 	</div>
 	<div class="bar"><i style="width:{(results.length / data.items.length) * 100}%"></i></div>
-	<section class="card play">
+	<section class="card play play-card">
 		<p class="rule">성냥 <b>하나</b>를 옮겨 식을 맞게</p>
 		{#if cur}
-			<div class:shaking>
+			<div class="bwrap" class:shaking class:shake={shaking}>
 				<MatchstickBoard board={cur} {picked} onstick={handleStick} animateFrom={animFrom} label={item.displayed} />
+				{#if settled && results.at(-1) === 'win'}<span class="burst" aria-hidden="true">{#each Array(8) as _, i}<i style="--i:{i}"></i>{/each}</span>{/if}
 			</div>
 		{/if}
 		{#if feedback}
-			<p class="verdict" class:right={settled && results.at(-1) === 'win'} role="alert" aria-live="assertive">{feedback}</p>
+			<p class="verdict" class:pop-ok={settled && results.at(-1) === 'win'} class:right={settled && results.at(-1) === 'win'} role="alert" aria-live="assertive">{feedback}</p>
 		{/if}
 		{#if hintText && !settled}
-			<p class="hint">{hintText}</p>
+			<p class="hint rise-soft">{hintText}</p>
 		{/if}
 		{#if !settled}
 			<div class="controls">
-				<button class="ghost" onclick={() => cur && orig && ((cur = cloneBoard(orig)), (picked = null))}>처음부터</button>
-				<button class="ghost" onclick={hint} disabled={hintUsed}>힌트 (+10초)</button>
-				<button class="ghost" onclick={skip}>넘기기</button>
+				<button class="ghost press white sm" onclick={() => cur && orig && ((cur = cloneBoard(orig)), (picked = null))}>처음부터</button>
+				<button class="ghost press white sm" onclick={hint} disabled={hintUsed}>힌트 (+10초)</button>
+				<button class="ghost press white sm" onclick={skip}>넘기기</button>
 			</div>
 		{/if}
 	</section>
 	{#if pos === 0}
-		<section class="howto">
+		<section class="howto article">
 			<h2>대결은 이렇게 해요</h2>
 			<ul>
 				<li>옮길 성냥을 한 번 눌러 집고, 놓을 자리를 한 번 더 눌러요. 컴퓨터에서는 끌어다 놓아도 돼요.</li>
@@ -291,9 +292,9 @@
 		</section>
 	{/if}
 {:else if phase === 'done'}
-	<section class="card result">
+	<section class="card result play-card rise-soft">
 		<span class="kicker">성냥개비 대결</span>
-		<div class="big">{score}<span> / {MDUEL_SIZE}</span></div>
+		<div class="big pop-ok">{score}<span> / {MDUEL_SIZE}</span></div>
 		<p class="time">{formatDuration(secs * 1000)} 걸렸어요</p>
 		{#if data.vs && outcome}
 			<div class="vsres {outcome}">
@@ -308,14 +309,14 @@
 			{:else}
 				<img class="preview" src="/og/mduel-{score}.png" width="1200" height="630" alt="친구 {score}/{MDUEL_SIZE} 대 나 ?/{MDUEL_SIZE} 미리보기 그림" />
 			{/if}
-			<button class="cta" onclick={share}>
-				{data.vs ? '친구에게 결과 보내기' : '친구에게 대결 신청하기'} <span aria-hidden="true">→</span>
+			<button class="cta press block" onclick={share}>
+				{data.vs ? '친구에게 결과 보내기' : '친구에게 대결 신청하기'} <span class="nudge-arrow" aria-hidden="true">→</span>
 			</button>
 			<p class="note">{data.vs ? '친구가 열면 둘의 결과를 나란히 보여 줘요' : '링크를 받은 친구는 같은 5문제를 풀어요'}</p>
 		</div>
 		<QuickReact place="/matchstick/duel?s={data.seed}" question="이번 5문제 어땠어요?" />
-		<button class="ghost" onclick={() => (location.href = '/matchstick/duel')}>새 문제로 다시 대결</button>
-		<a class="ghost" href="/matchstick">성냥개비 더 풀기</a>
+		<button class="ghost press white block" onclick={() => (location.href = '/matchstick/duel')}>새 문제로 다시 대결</button>
+		<a class="ghost press white block" href="/matchstick">성냥개비 더 풀기</a>
 	</section>
 	<OtherGames current="match" />
 {/if}
@@ -326,9 +327,6 @@
 
 <style>
 	.card {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
 		padding: 22px 18px;
 	}
 	.kicker {
@@ -397,11 +395,17 @@
 	.rule b {
 		color: var(--text);
 	}
+	.bwrap {
+		position: relative;
+	}
 	.hint {
 		margin-top: 12px;
+		padding: 10px 14px;
+		border-radius: var(--radius-md);
+		background: var(--green-tint);
 		font-size: 15px;
 		font-weight: 700;
-		color: var(--accent-text);
+		color: var(--green-tint-ink);
 	}
 	.verdict {
 		margin-top: 14px;
@@ -420,21 +424,8 @@
 	.controls .ghost {
 		flex: 1;
 		margin-top: 0;
-	}
-	.shaking {
-		animation: shake 0.3s ease;
-	}
-	@keyframes shake {
-		0%,
-		100% {
-			transform: translateX(0);
-		}
-		25% {
-			transform: translateX(-6px);
-		}
-		75% {
-			transform: translateX(6px);
-		}
+		padding: 10px 6px;
+		font-size: 14px;
 	}
 	.result {
 		text-align: center;
@@ -454,13 +445,13 @@
 		align-items: center;
 		gap: 2px;
 		padding: 16px 8px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		background: var(--panel-2);
-		border: 1.5px solid transparent;
+		border: 0;
 	}
 	.side.won {
-		border-color: var(--accent);
-		background: var(--correct-bg);
+		background: var(--green-tint);
+		box-shadow: var(--shadow-1), inset 0 0 0 1.5px var(--accent);
 	}
 	.side .who {
 		font-size: 13px;
@@ -502,7 +493,7 @@
 	.vsres {
 		margin-top: 14px;
 		padding: 12px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
@@ -535,62 +526,30 @@
 		display: block;
 		width: 100%;
 		height: auto;
-		border-radius: 12px;
-		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 	}
 	.cta {
-		width: 100%;
 		margin-top: 18px;
-		padding: 15px;
-		border: none;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 16px;
-		font-weight: 800;
-		font-family: inherit;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
+		min-height: 54px;
 	}
 	.note {
 		margin-top: 8px;
 		font-size: 12.5px;
 		color: var(--muted);
 	}
+	/* 설명 — 전역 .article(5장)이 카드 · 글자 · 목록 점을 맡는다 */
 	.howto {
 		margin-top: 22px;
-		font-size: 13.5px;
-		line-height: 1.7;
-		color: var(--muted);
-		word-break: keep-all;
+		font-size: 1rem;
 	}
 	.howto h2 {
-		font-size: 15px;
-		font-weight: 800;
-		color: var(--text);
-	}
-	.howto ul {
-		margin: 6px 0 8px;
-		padding-left: 18px;
-	}
-	.howto a {
-		color: var(--accent-text);
-		font-weight: 700;
+		font-size: 1.25rem;
+		margin: 0 0 0.5rem;
 	}
 	.ghost {
-		display: block;
-		width: 100%;
 		margin-top: 10px;
-		padding: 13px;
-		border-radius: 14px;
-		border: 1px solid var(--border-strong);
-		background: transparent;
-		color: var(--text);
-		font-size: 14.5px;
-		font-weight: 700;
-		font-family: inherit;
-		text-decoration: none;
-		cursor: pointer;
+		font-size: 15px;
 		box-sizing: border-box;
 	}
 	.toast {
@@ -602,7 +561,8 @@
 		color: #fff;
 		font-size: 14px;
 		padding: 10px 16px;
-		border-radius: 12px;
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-3);
 		z-index: 70;
 		max-width: 90%;
 		text-align: center;

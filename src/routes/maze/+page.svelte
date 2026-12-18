@@ -127,11 +127,39 @@
 	function moveTo(cell: number) {
 		if (phase !== 'play') return;
 		const d = dirTo(here, cell);
-		if (!d || !(open[here] & d.bit)) return;
+		if (!d) return;
+		if (!(open[here] & d.bit)) {
+			bump(d.dr, d.dc);
+			return;
+		}
 		if (path.length > 1 && path[path.length - 2] === cell) path = path.slice(0, -1);
 		else path = [...path, cell];
 		steps++;
 		if (cell === n * n - 1) finish();
+	}
+
+	// 벽에 부딪히면 그쪽으로 살짝 튕겼다 돌아온다(보이는 것만, 자리는 그대로)
+	let meEl = $state<SVGCircleElement>();
+	function bump(dr: number, dc: number) {
+		meEl?.animate(
+			[{ translate: '0 0' }, { translate: `${dc * 0.12}px ${dr * 0.12}px` }, { translate: '0 0' }],
+			{ duration: 120, easing: 'ease-out' }
+		);
+	}
+
+	// 결과 숫자 올라가기 — Svelte가 그린 글자 노드의 값만 바꾼다
+	function countUp(node: HTMLElement, to: number) {
+		const t = node.firstChild;
+		if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const t0 = performance.now() + 150;
+		let raf = 0;
+		const step = (now: number) => {
+			const k = Math.min(1, Math.max(0, (now - t0) / 600));
+			t.nodeValue = String(Math.round(to * (1 - (1 - k) ** 3)));
+			if (k < 1) raf = requestAnimationFrame(step);
+		};
+		raf = requestAnimationFrame(step);
+		return { destroy: () => cancelAnimationFrame(raf) };
 	}
 
 	function go(k: Dir) {
@@ -242,20 +270,20 @@
 			</p>
 			<div class="levels">
 				{#each SIZES as s, i (s)}
-					<button class="btn lv" onclick={() => begin(i)}>{i + 1}단계 <small>{s}×{s}{best[i + 1] ? ` · 최고 ${best[i + 1]}초` : ''}</small></button>
+					<button class="lv press white rise" style="--i:{i}" onclick={() => begin(i)}>{i + 1}단계 <small>{s}×{s}{best[i + 1] ? ` · 최고 ${best[i + 1]}초` : ''}</small></button>
 				{/each}
 			</div>
 		</header>
 
-		<section class="about">
-			<h2 class="mh">이 미로는 이렇게 만들어요</h2>
-			<p class="mp long">
+		<section class="article about">
+			<h2>이 미로는 이렇게 만들어요</h2>
+			<p class="lead">
 				판을 열 때마다 미로를 새로 짭니다. 출발 칸에서 아직 안 가 본 옆 칸을 무작위로 골라 벽을 허물며
 				나아가고, 더 갈 곳이 없으면 왔던 길을 되짚어 갈 곳이 남은 칸으로 돌아가는 방식(깊이 우선
 				되돌아가기)이에요. 모든 칸을 다 돌면 끝나는데, 이렇게 만든 미로는 <b>어느 두 칸 사이에도 길이 딱
 				하나</b>뿐이에요. 그래서 출발에서 도착까지 정답 길도 하나이고, 빙빙 도는 고리가 없어요.
 			</p>
-			<p class="mp long">
+			<p>
 				1단계 7×7에서 5단계 15×15까지 다섯 크기가 있어요. 칸이 늘면 막다른 길도 많아지고 정답 길도
 				길어져요. 막히면 <b>길 보기</b>로 정답 길을 켤 수 있고, 지나온 길을 거꾸로 밟으면 그만큼 지워져요.
 				최고 기록은 이 기기(브라우저)에만 남고 서버로 보내지 않아요. 길 보기를 쓴 판은 기록에 안 들어가니 몇 번이든 다시 해도 돼요.
@@ -300,7 +328,7 @@
 			<span class="tno">{level + 1}단계 {n}×{n} · {sec}초 · {steps}걸음</span>
 		</div>
 		{#if phase === 'play'}
-			<div class="board">
+			<div class="board play-card rise-soft">
 				<svg
 					viewBox="-0.1 -0.1 {n + 0.2} {n + 0.2}"
 					role="img"
@@ -319,31 +347,31 @@
 					<path d={walls} class="wall" />
 					<rect x="0" y="0" width={n} height={n} class="frame" />
 					<text x={n - 0.5} y={n - 0.3} class="flag">🏁</text>
-					<circle cx={(here % n) + 0.5} cy={Math.floor(here / n) + 0.5} r="0.32" class="me" />
+					<circle cx={(here % n) + 0.5} cy={Math.floor(here / n) + 0.5} r="0.32" class="me" bind:this={meEl} />
 				</svg>
 			</div>
 			<div class="pad">
-				<span></span><button class="key" aria-label="위" onclick={() => go('up')}>↑</button><span></span>
-				<button class="key" aria-label="왼쪽" onclick={() => go('left')}>←</button>
-				<button class="key sub" onclick={way}>{showWay ? '길 숨기기' : '길 보기'}</button>
-				<button class="key" aria-label="오른쪽" onclick={() => go('right')}>→</button>
-				<span></span><button class="key" aria-label="아래" onclick={() => go('down')}>↓</button><span></span>
+				<span></span><button class="key press white" aria-label="위" onclick={() => go('up')}>↑</button><span></span>
+				<button class="key press white" aria-label="왼쪽" onclick={() => go('left')}>←</button>
+				<button class="key sub press white" onclick={way}>{showWay ? '길 숨기기' : '길 보기'}</button>
+				<button class="key press white" aria-label="오른쪽" onclick={() => go('right')}>→</button>
+				<span></span><button class="key press white" aria-label="아래" onclick={() => go('down')}>↓</button><span></span>
 			</div>
 		{:else}
-			<div class="card result">
-				<p class="score"><b>{sec}</b>초</p>
+			<div class="card result play-card rise-soft">
+				<p class="score"><b use:countUp={sec}>{sec}</b>초<span class="burst" aria-hidden="true">{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span></p>
 				<p class="sub">{level + 1}단계 {n}×{n} · {steps}걸음{usedWay ? ' · 길 보기 씀' : ''}</p>
-				<h2 class="ptitle">도착했어요!</h2>
-				<p class="best">
+				<h2 class="ptitle stamp">도착했어요!</h2>
+				<p class="best pop-ok">
 					{#if usedWay}길 보기를 쓴 판은 기록에 안 들어가요.{:else if isNew}새 최고 기록이에요!{:else}이 단계 최고 기록은 {best[level + 1]}초예요.{/if}
 				</p>
 				{#if level < SIZES.length - 1}
-					<button class="btn wide" onclick={() => begin(level + 1)}
-						>{level + 2}단계 {SIZES[level + 1]}×{SIZES[level + 1]} 하기</button
+					<button class="press block wide" onclick={() => begin(level + 1)}
+						>{level + 2}단계 {SIZES[level + 1]}×{SIZES[level + 1]} 하기 <span class="nudge-arrow" aria-hidden="true">→</span></button
 					>
 				{/if}
-				<button class="btn ghost wide" onclick={() => begin(level)}>같은 단계 새 미로</button>
-				<a class="btn ghost wide alink" href="/space-test">공간지각 테스트 하러 가기 →</a>
+				<button class="press white block wide" onclick={() => begin(level)}>같은 단계 새 미로</button>
+				<a class="press white block wide alink" href="/space-test">공간지각 테스트 하러 가기 →</a>
 			</div>
 		{/if}
 	{/if}
@@ -366,15 +394,18 @@
 		gap: 8px;
 		margin-top: 12px;
 	}
-	.btn.lv {
+	.lv {
+		flex-direction: column;
+		gap: 2px;
 		padding: 12px 8px;
-		font-size: 15px;
+		font-size: 16px;
+		font-weight: 800;
 	}
-	.btn.lv small {
+	.lv small {
 		display: block;
 		font-size: 12px;
 		font-weight: 700;
-		opacity: 0.85;
+		color: var(--muted);
 	}
 	.tback {
 		font-size: 13px;
@@ -387,57 +418,12 @@
 		font-family: inherit;
 	}
 	.about {
-		margin-top: 22px;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 18px 16px;
-	}
-	.mh {
-		font-size: 16px;
-		font-weight: 800;
-		margin: 0 0 8px;
-	}
-	.mp.long {
-		font-size: 13.5px;
-		line-height: 1.8;
-		color: var(--muted);
-		margin: 0 0 12px;
+		margin-top: 28px;
 		word-break: keep-all;
 	}
-	.mp.long b {
-		color: var(--text);
-		font-weight: 700;
-	}
+	/* 질문 묶음은 상자 없이 h3 + p로 글 흐름에 녹인다 */
 	.about .qa {
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		padding: 13px 15px;
-		margin-bottom: 12px;
-	}
-	.about .qa:last-child {
-		margin-bottom: 0;
-	}
-	.about .qa h3 {
-		margin: 0 0 6px;
-		font-size: 13.5px;
-		font-weight: 800;
-		word-break: keep-all;
-	}
-	.about .qa p {
-		margin: 0;
-		font-size: 13px;
-		line-height: 1.8;
-		color: var(--muted);
-		word-break: keep-all;
-	}
-	.about .qa b {
-		color: var(--text);
-	}
-	.about .qa a {
-		color: var(--accent-text);
-		font-weight: 700;
+		display: contents;
 	}
 	.topbar {
 		display: flex;
@@ -453,15 +439,12 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.board {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 8px;
+		padding: 10px;
 	}
 	@media (max-width: 400px) {
 		.board {
-			margin: 0 -16px;
-			padding: 3px;
+			margin: 0 -8px;
+			padding: 6px;
 		}
 	}
 	.board svg {
@@ -479,20 +462,22 @@
 		fill: var(--accent);
 		opacity: 0.18;
 	}
+	/* 6-3: 진한 갈색 둥근 벽 · 금빛 지나온 길 */
 	.wall,
 	.frame {
 		fill: none;
-		stroke: var(--text);
-		stroke-width: 0.12;
+		stroke: #5a4632;
+		stroke-width: 0.14;
 		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	.trail {
 		fill: none;
-		stroke: var(--accent);
-		stroke-width: 0.28;
+		stroke: #f2c14e;
+		stroke-width: 0.3;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-		opacity: 0.45;
+		opacity: 0.7;
 	}
 	.way {
 		fill: none;
@@ -502,12 +487,30 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
+	/* 칸 사이를 미끄러지듯(cx · cy 보간), 자리 값은 속성 그대로 */
 	.me {
 		fill: var(--accent);
+		stroke: #fff;
+		stroke-width: 0.06;
+		transition:
+			cx 140ms var(--ease-out),
+			cy 140ms var(--ease-out);
 	}
 	.flag {
 		font-size: 0.62px;
 		text-anchor: middle;
+		transform-box: fill-box;
+		transform-origin: 50% 100%;
+		animation: bob 1.4s var(--ease-std) infinite;
+	}
+	@keyframes bob {
+		0%,
+		100% {
+			transform: translateY(0) scale(1);
+		}
+		50% {
+			transform: translateY(-0.08px) scale(1.1);
+		}
 	}
 	.pad {
 		display: grid;
@@ -517,84 +520,62 @@
 		max-width: 300px;
 	}
 	.key {
-		min-height: 52px;
+		min-height: 56px;
+		padding: 8px;
 		font-size: 24px;
 		font-weight: 800;
-		font-family: inherit;
-		color: var(--text);
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		cursor: pointer;
-		touch-action: manipulation;
-		-webkit-tap-highlight-color: transparent;
-	}
-	.key:active {
-		background: var(--border);
 	}
 	.key.sub {
 		font-size: 14px;
 		color: var(--muted);
 	}
 	.card {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 20px 16px;
+		padding: 24px 18px 20px;
 	}
 	.result {
 		text-align: center;
 	}
 	.score {
+		position: relative;
 		margin: 0;
 		font-size: 18px;
+		font-weight: 800;
 		color: var(--muted);
 	}
 	.score b {
-		font-size: 40px;
+		font-size: 56px;
 		font-weight: 900;
+		line-height: 1.1;
 		color: var(--accent-text);
+		font-variant-numeric: tabular-nums;
 	}
 	.sub {
 		margin: 2px 0 0;
 		font-size: 13px;
 		color: var(--muted);
 	}
+	/* 도장처럼 찍히는 제목 */
 	.ptitle {
-		margin: 8px 0 10px;
-		font-size: 19px;
+		display: inline-block;
+		margin: 14px 0 12px;
+		padding: 4px 16px;
+		font-size: 20px;
 		font-weight: 900;
+		color: var(--accent-text);
+		border: 2.5px solid var(--accent);
+		border-radius: var(--radius-sm);
 	}
 	.best {
-		margin: -4px 0 14px;
+		margin: 0 0 6px;
 		font-size: 14px;
 		font-weight: 700;
 		color: var(--accent-text);
 	}
-	.btn {
-		background: var(--accent);
-		color: #fff;
-		border: none;
-		border-radius: 12px;
-		font-size: 16px;
-		font-weight: 800;
-		padding: 15px 20px;
-		cursor: pointer;
-		font-family: inherit;
-	}
-	.btn.ghost {
-		background: transparent;
-		color: var(--muted);
-		border: 1px solid var(--border);
-	}
-	.btn.wide {
-		width: 100%;
+	.wide {
+		box-sizing: border-box;
 		margin-top: 12px;
 	}
 	.alink {
-		display: block;
-		box-sizing: border-box;
 		text-align: center;
-		text-decoration: none;
 	}
 </style>

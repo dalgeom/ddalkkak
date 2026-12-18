@@ -41,7 +41,7 @@
 
 <StageMap stages={data.stages} {progress} hrefOf={(key) => `/hide/${key}`} storageKey={HIDE_STAGE_KEY} event="hdstage" />
 
-<section class="guide">
+<section class="guide article">
 	<h2>이렇게 놀아요</h2>
 	<p>
 		<b>시작</b>을 누르면 친구들이 한꺼번에 고개를 내밀어요. 2초쯤 지나면 다시 풀숲으로 숨으니, 그동안 자리를 눈에 담아 두세요. 그다음
@@ -102,22 +102,6 @@
 	}
 	.guide {
 		margin-top: 26px;
-	}
-	.guide h2 {
-		margin-top: 20px;
-		font-size: 18px;
-		font-weight: 900;
-	}
-	.guide p,
-	.tiers {
-		margin-top: 8px;
-		font-size: 15px;
-		line-height: 1.75;
-		color: var(--text);
-		word-break: keep-all;
-	}
-	.tiers {
-		padding-left: 18px;
 	}
 	.tiers b {
 		color: var(--accent-text);

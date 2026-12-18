@@ -37,7 +37,7 @@
 			autocomplete="off"
 			onkeydown={(e) => e.key === 'Enter' && submit()}
 		/>
-		<button class="go" disabled={!value.trim()} onclick={submit}>확인</button>
+		<button class="go press" disabled={!value.trim()} onclick={submit}>확인</button>
 	</div>
 {/if}
 
@@ -79,27 +79,21 @@
 	.in {
 		flex: 1;
 		min-width: 0;
-		padding: 12px;
+		padding: 12px 14px;
 		font-size: 17px;
 		font-family: inherit;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		border: 2px solid var(--border-strong);
 		background: var(--panel);
 		color: var(--text);
+		transition: border-color var(--dur-s) var(--ease-out);
+	}
+	.in:focus {
+		outline: none;
+		border-color: var(--accent);
+		box-shadow: 0 0 0 3px var(--correct-bg);
 	}
 	.go {
-		padding: 0 20px;
-		min-height: 48px;
-		border-radius: 12px;
-		border: 0;
-		font-family: inherit;
-		font-weight: 800;
 		font-size: 16px;
-		background: var(--accent);
-		color: #fff;
-		cursor: pointer;
-	}
-	.go:disabled {
-		opacity: 0.5;
 	}
 </style>

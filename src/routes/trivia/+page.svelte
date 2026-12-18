@@ -65,13 +65,16 @@
 							{@const done = picked[s.id] !== undefined}
 							<li>
 								<button
-									class="choice"
+									class="choice tap"
 									class:ok={done && c === s.answer}
 									class:no={done && picked[s.id] === i && c !== s.answer}
+									class:pop-ok={done && picked[s.id] === i && c === s.answer}
+									class:shake={done && picked[s.id] === i && c !== s.answer}
 									disabled={done}
 									onclick={() => (picked[s.id] = i)}
 								>
 									<span class="badge">{['A', 'B', 'C', 'D', 'E'][i]}</span>{c}
+									{#if done && picked[s.id] === i && c === s.answer}<span class="burst" aria-hidden="true">{#each Array(8) as _, k}<i style="--i:{k}"></i>{/each}</span>{/if}
 								</button>
 							</li>
 						{/each}
@@ -100,7 +103,7 @@
 		</p>
 		<div class="cats">
 			{#each data.categories as c (c.name)}
-				<a class="cat" href="/trivia/{c.slug}">{c.name} <b>{c.count}</b></a>
+				<a class="cat tap" href="/trivia/{c.slug}">{c.name} <b>{c.count}</b></a>
 			{/each}
 		</div>
 	</section>
@@ -127,7 +130,7 @@
 	</section>
 
 	<section class="sec ctas">
-		<a class="cta" href="/play?filter=trivia">상식 퀴즈 바로 풀기 <span aria-hidden="true">→</span></a>
+		<a class="cta press block" href="/play?filter=trivia">상식 퀴즈 바로 풀기 <span class="nudge-arrow" aria-hidden="true">→</span></a>
 	</section>
 	<OtherGames current="trivia" />
 </article>
@@ -154,9 +157,10 @@
 	}
 	.sample {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px 16px;
 	}
 	.meta {
 		display: flex;
@@ -191,16 +195,21 @@
 		flex-direction: column;
 		gap: 6px;
 	}
+	/* 보기 칩: 흰 면 + 2px 테두리 + 얕은 바닥면(.press.white와 같은 말투), 누르면 .tap이 줄인다 */
 	.choice {
+		position: relative;
 		width: 100%;
+		min-height: 44px;
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 14px;
+		font-size: 14.5px;
+		font-weight: 600;
 		color: var(--text);
-		background: var(--panel-2);
-		border: 1.5px solid transparent;
-		border-radius: 10px;
+		background: var(--panel);
+		border: 2px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		box-shadow: 0 2px 0 var(--border-strong);
 		padding: 9px 12px;
 		text-align: left;
 		font-family: inherit;
@@ -209,12 +218,25 @@
 	.choice:disabled {
 		cursor: default;
 	}
+	.choice:disabled:not(.ok):not(.no) {
+		opacity: 0.7;
+	}
 	.choice.ok {
 		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+		background: var(--correct-bg);
+		box-shadow: 0 2px 0 var(--accent);
+		color: var(--accent-text);
+	}
+	.choice.ok .badge {
+		background: var(--btn-face);
+		border-color: var(--btn-face);
+		color: #fff;
 	}
 	.choice.no {
-		border-color: var(--danger);
+		border-color: var(--accent-2);
+		background: var(--wrong-bg);
+		box-shadow: 0 2px 0 var(--accent-2);
+		color: var(--wrong-ink);
 	}
 	.verdict {
 		margin: 10px 0 0;
@@ -272,13 +294,18 @@
 		gap: 6px;
 	}
 	.cat {
-		font-size: 13px;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 38px;
+		font-size: 13.5px;
 		font-weight: 700;
 		color: var(--text);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
-		padding: 7px 11px;
+		border: 0;
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-2);
+		padding: 7px 14px;
 		text-decoration: none;
 	}
 	.cat:hover {
@@ -299,9 +326,10 @@
 		align-items: baseline;
 		gap: 10px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 13px 15px;
+		border: 0;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-2);
+		padding: 14px 16px;
 		flex-wrap: wrap;
 	}
 	.grade-row b {
@@ -327,22 +355,9 @@
 		flex-direction: column;
 		gap: 8px;
 	}
+	/* 모양 · 눌림은 전역 .press.block */
 	.cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
 		min-height: 54px;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 15.5px;
-		font-weight: 800;
-		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.cta:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 0 var(--accent-press);
+		font-size: 16px;
 	}
 </style>

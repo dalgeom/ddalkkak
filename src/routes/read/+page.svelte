@@ -27,9 +27,9 @@
 
 	<section>
 		<ol class="list">
-			{#each data.items as a (a.slug)}
-				<li>
-					<a class="item" href="/read/{a.slug}">
+			{#each data.items as a, i (a.slug)}
+				<li class="rise" style="--i:{Math.min(i, 8)}">
+					<a class="item tap" href="/read/{a.slug}">
 						<div class="ihead">
 							<span class="chip">{a.tag}</span>
 							<time datetime={a.date}>{a.date.replaceAll('-', '.')}</time>
@@ -47,23 +47,26 @@
 
 	.list {
 		list-style: none;
-		margin: 0;
+		margin: 10px 0 0;
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 14px;
 	}
 	.item {
 		display: block;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 16px 18px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px 18px 16px;
 		text-decoration: none;
 		color: var(--text);
+		transition: box-shadow var(--dur-s) var(--ease-out);
 	}
-	.item:hover {
-		background: var(--panel-2);
+	@media (hover: hover) {
+		.item:hover {
+			box-shadow: var(--shadow-3);
+		}
 	}
 	.ihead {
 		display: flex;
@@ -73,11 +76,11 @@
 	}
 	.chip {
 		font-size: 12px;
-		font-weight: 700;
-		color: var(--accent-text);
-		background: var(--accent-soft);
-		padding: 3px 9px;
-		border-radius: 7px;
+		font-weight: 800;
+		color: var(--green-tint-ink);
+		background: var(--green-tint);
+		padding: 3px 10px;
+		border-radius: var(--radius-pill);
 	}
 	time {
 		font-size: 12px;
@@ -86,14 +89,15 @@
 	}
 	.item h2 {
 		margin: 0 0 6px;
-		font-size: 16.5px;
+		font-size: 17px;
 		font-weight: 800;
 		line-height: 1.45;
+		color: var(--ink-strong);
 		word-break: keep-all;
 	}
 	.item p {
 		margin: 0;
-		font-size: 13px;
+		font-size: 14px;
 		line-height: 1.65;
 		color: var(--muted);
 		word-break: keep-all;

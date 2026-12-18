@@ -23,12 +23,12 @@
 </header>
 
 <ol class="nlist">
-	{#each NOTICES as n (n.id)}
-		<li>
+	{#each NOTICES as n, i (n.id)}
+		<li class="rise" style="--i:{Math.min(i, 8)}">
 			<time datetime={n.date}>{fmt(n.date)}</time>
 			<h2>{n.title}</h2>
 			<p>{n.body}</p>
-			<a href={n.href}>{n.cta} <span aria-hidden="true">→</span></a>
+			<a class="go tap" href={n.href}>{n.cta} <span aria-hidden="true">→</span></a>
 		</li>
 	{/each}
 </ol>
@@ -45,37 +45,49 @@
 		list-style: none;
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 14px;
 	}
 	li {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 18px;
-		padding: 16px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px 18px 16px;
 	}
 	time {
+		display: inline-block;
 		font-size: 12px;
-		font-weight: 700;
-		color: var(--muted);
+		font-weight: 800;
+		color: var(--green-tint-ink);
+		background: var(--green-tint);
+		border-radius: var(--radius-pill);
+		padding: 2px 9px;
 	}
 	h2 {
-		margin-top: 2px;
-		font-size: 17px;
+		margin-top: 8px;
+		font-size: 18px;
 		font-weight: 900;
-	}
-	li p {
-		margin-top: 4px;
-		font-size: 14px;
-		line-height: 1.65;
-		color: var(--muted);
+		color: var(--ink-strong);
 		word-break: keep-all;
 	}
-	li a {
-		display: inline-block;
-		margin-top: 8px;
+	li p {
+		margin-top: 6px;
+		font-size: 15px;
+		line-height: 1.7;
+		color: var(--text);
+		word-break: keep-all;
+	}
+	.go {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 40px;
+		margin-top: 10px;
+		padding: 0 14px;
+		border-radius: var(--radius-pill);
+		background: var(--green-tint);
 		font-size: 14px;
 		font-weight: 800;
-		color: var(--accent-text);
+		color: var(--green-tint-ink);
 		text-decoration: none;
 	}
 </style>

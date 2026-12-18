@@ -45,7 +45,7 @@
 
 <StageMap stages={data.stages} {progress} hrefOf={(key) => `/stack/${key}`} storageKey={STACK_STAGE_KEY} event="ststage" />
 
-<section class="guide">
+<section class="guide article">
 	<h2>입체 그림은 이렇게 세요</h2>
 	<div class="fig">{@html sample}</div>
 	<p>
@@ -108,21 +108,12 @@
 	.guide {
 		margin-top: 26px;
 	}
-	.guide h2 {
-		margin-top: 20px;
-		font-size: 18px;
-		font-weight: 900;
-	}
-	.guide p {
-		margin-top: 8px;
-		font-size: 15px;
-		line-height: 1.75;
-		color: var(--text);
-		word-break: keep-all;
-	}
 	.fig {
 		display: flex;
 		justify-content: center;
-		margin: 12px 0;
+		margin: 12px 0 1.1em;
+		padding: 12px;
+		border-radius: var(--radius-sm);
+		background: var(--panel-2);
 	}
 </style>

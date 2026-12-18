@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { playChip } from '$lib/chipField';
 	import OtherGames from '$lib/components/OtherGames.svelte';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import type { Problem } from '$lib/problems';
@@ -23,6 +23,35 @@
 	import SendProblem from '$lib/components/SendProblem.svelte';
 	import PushPrompt from '$lib/components/PushPrompt.svelte';
 	import { TRIVIA_FIELDS, fieldName } from '$lib/triviaFields';
+	import Icon from '$lib/components/Icon.svelte';
+
+	/* 12/18 놀이 문법 — 정답 · 오답 손맛(진동 · 흔들림). 판정 로직은 그대로, 결과(feedback)만 본다 */
+	const buzz = (p: number | number[]) => {
+		if ('vibrate' in navigator && navigator.userActivation?.hasBeenActive && !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(p);
+	};
+	function jiggle(el: Element | null | undefined) {
+		if (!el) return;
+		el.classList.remove('shake');
+		void (el as HTMLElement).offsetWidth;
+		el.classList.add('shake');
+		el.addEventListener('animationend', () => el.classList.remove('shake'), { once: true });
+	}
+	let cardEl = $state<HTMLElement>();
+	$effect(() => {
+		const f = feedback;
+		if (!f || !cardEl) return;
+		if (f.ok) {
+			buzz(12);
+			return;
+		}
+		// 모르겠어요(포기)는 흔들지 않는다 — 두 번째 오답으로 끝난 판정만 흔든다
+		if (f.msg === '정답을 확인했어요' && untrack(() => picked === null || wrongAttempts < 2)) return;
+		buzz([30, 40, 30]);
+		const card = cardEl;
+		tick().then(() =>
+			jiggle(card.querySelector('.choice.bad, .cubeopt.bad') ?? card.querySelector('input[type="text"]') ?? card.querySelector('.q'))
+		);
+	});
 
 	/**
 	 * '전체'는 문제 수에 비례해 뽑고 있었다. 그러면 은행이 큰 유형이 화면을 다 차지한다 —
@@ -451,12 +480,12 @@
 
 <div class="topbar">
 	<h1>무한 연습</h1>
-	<span class="combo" class:on={combo > 0}>{combo} 연속 정답</span>
+	{#key combo}<span class="combo" class:on={combo > 0} class:pop-ok={combo > 0}>{combo} 연속 정답</span>{/key}
 </div>
 
 <div class="filters">
 	{#each FILTERS as f (f.key)}
-		<button class="filter" class:active={filter === f.key} onclick={() => pickFilter(f.key)}>
+		<button class="filter tap" class:active={filter === f.key} onclick={() => pickFilter(f.key)}>
 			{f.label}
 		</button>
 	{/each}
@@ -465,9 +494,9 @@
 {#if filter === 'trivia'}
 	<!-- 상식 분야 고르기(11/11) — 국기 · 수도처럼 한 분야만 이어서 푼다 -->
 	<div class="fields" bind:this={fieldsEl} role="group" aria-label="상식 분야">
-		<button class="fchip" class:active={!field} onclick={() => pickField(null)}>모든 분야</button>
+		<button class="fchip tap" class:active={!field} onclick={() => pickField(null)}>모든 분야</button>
 		{#each TRIVIA_FIELDS as [slug, name] (slug)}
-			<button class="fchip" class:active={field === slug} onclick={() => pickField(slug)}>{name}</button>
+			<button class="fchip tap" class:active={field === slug} onclick={() => pickField(slug)}>{name}</button>
 		{/each}
 	</div>
 {/if}
@@ -482,14 +511,15 @@
 </p>
 
 {#if loading}
-	<div class="card skeleton">문제를 불러오는 중…</div>
+	<div class="card skeleton" aria-busy="true"><span class="spin" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></span>문제를 불러오는 중…</div>
 {:else if loadFailed}
 	<div class="card skeleton">
 		문제를 불러오지 못했어요 — 네트워크를 확인해 주세요.
-		<button class="retry" onclick={() => location.reload()}>다시 시도</button>
+		<button class="retry press white sm" onclick={() => location.reload()}>다시 시도</button>
 	</div>
 {:else if current}
-	<section class="card">
+	{#key current}
+	<section class="card play-card q-enter" bind:this={cardEl}>
 		{#if shown?.chip}
 			<span class="cat-chip">{playChip(shown)}{shown.grade ? ` · ${shown.grade}` : ''}</span>
 		{:else if current.eq}
@@ -541,8 +571,9 @@
 				<div class="choices">
 					{#each shown.choices ?? [] as c, i (i)}
 						<button
-							class="choice"
+							class="choice tap"
 							class:ok={judged && i === shown.answerIndex}
+							class:pop-ok={judged && feedback?.ok && i === shown.answerIndex}
 							class:bad={picked === i && i !== shown.answerIndex}
 							disabled={judged}
 							onclick={() => submitChoice(i)}
@@ -577,7 +608,7 @@
 					{/each}
 				</div>
 				<button
-					class="hint-btn"
+					class="hint-btn tap"
 					disabled={hintsUsed >= 3 || !hintUnlocked(hintsUsed, elapsedMs, wrongAttempts)}
 					onclick={showHint}
 				>
@@ -598,8 +629,9 @@
 			<div class="cubeopts">
 				{#each current.cube.options as opt, i (i)}
 					<button
-						class="cubeopt"
+						class="cubeopt tap"
 						class:ok={judged && i === current.cube.answer}
+						class:pop-ok={judged && feedback?.ok && i === current.cube.answer}
 						class:bad={picked === i && i !== current.cube.answer}
 						disabled={judged}
 						onclick={() => submitCube(i)}
@@ -613,7 +645,7 @@
 
 		{#if feedback}
 			<div class="feedback" class:ok={feedback.ok} bind:this={feedbackEl}>
-				<span class="fmark">{feedback.ok ? '✓' : '✕'}</span>
+				<span class="fmark" class:stamp={feedback.ok}>{feedback.ok ? '✓' : '✕'}{#if feedback.ok}<span class="burst" aria-hidden="true">{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span>{/if}</span>
 				<span>{feedback.msg}</span>
 			</div>
 		{/if}
@@ -638,7 +670,7 @@
 			</div>
 			{#if current.cube}
 				<div class="foldbox">
-					<button class="foldbtn" onclick={() => (cubeFold = cubeFold > 0.5 ? 0 : 1)}>
+					<button class="foldbtn press white sm block" onclick={() => (cubeFold = cubeFold > 0.5 ? 0 : 1)}>
 						{cubeFold > 0.5 ? '다시 펼치기' : '접히는 과정 보기'}
 					</button>
 					<div
@@ -670,22 +702,23 @@
 			{#if settledCount === 3}
 				<PushPrompt dayNum={kstDayNumber(Date.now())} slot="play" />
 			{/if}
-			<button class="btn-primary wide" onclick={skip}>다음 문제</button>
+			<button class="btn-primary wide press block" onclick={skip}>다음 문제<Icon name="arrow" size={20} class="nudge-arrow" /></button>
 		{:else}
 			<div class="actions">
-				<button class="btn-outline" onclick={skip}>건너뛰기</button>
+				<button class="btn-outline press white sm" onclick={skip}>건너뛰기</button>
 				{#if current.eq}
-					<button class="btn-outline" onclick={giveUp}>모르겠어요</button>
-					<button class="btn-outline" disabled={!mPicked} onclick={resetBoard}>처음부터</button>
+					<button class="btn-outline press white sm" onclick={giveUp}>모르겠어요</button>
+					<button class="btn-outline press white sm" disabled={!mPicked} onclick={resetBoard}>처음부터</button>
 				{:else if current.cube || shown?.type === 'choice'}
-					<button class="btn-outline" onclick={giveUp}>모르겠어요</button>
+					<button class="btn-outline press white sm" onclick={giveUp}>모르겠어요</button>
 				{:else}
-					<button class="btn-primary" onclick={submitText}>확인</button>
+					<button class="btn-primary press" onclick={submitText}>확인</button>
 				{/if}
 			</div>
 		{/if}
 		<p class="keyhint">{keyCount ? `키보드: 1~${keyCount}로 고르고, Enter나 Space로 다음 문제` : current.eq ? '키보드: 판정 뒤 Enter나 Space로 다음 문제' : '키보드: Enter로 확인하고, 한 번 더 Enter로 다음 문제'}</p>
 	</section>
+	{/key}
 
 	<p class="poolnote">{fieldLabel ? `상식 · ${fieldLabel}` : FILTERS.find((f) => f.key === filter)?.label} {poolSize.toLocaleString()}문제 중에서 무작위로 나와요</p>
 {/if}
@@ -710,13 +743,14 @@
 		font-weight: 800;
 		background: var(--panel-2);
 		color: var(--muted-2);
-		padding: 5px 10px;
-		border-radius: 8px;
+		padding: 5px 12px;
+		border-radius: var(--radius-pill);
 		font-variant-numeric: tabular-nums;
 	}
 	.combo.on {
 		background: var(--gold-bg);
 		color: var(--gold-text);
+		box-shadow: var(--shadow-1);
 	}
 	.filters {
 		display: flex;
@@ -725,12 +759,14 @@
 		flex-wrap: wrap;
 	}
 	.filter {
-		padding: 7px 14px;
-		border-radius: 10px;
+		min-height: 36px;
+		padding: 7px 15px;
+		border-radius: var(--radius-pill);
 		font-size: 13px;
-		font-weight: 600;
-		border: 1px solid var(--border-strong);
-		background: transparent;
+		font-weight: 700;
+		border: 0;
+		background: var(--panel);
+		box-shadow: var(--shadow-1);
 		color: var(--text);
 		cursor: pointer;
 		font-family: inherit;
@@ -754,35 +790,37 @@
 	}
 	.fchip {
 		flex: none;
-		padding: 6px 11px;
-		border-radius: 999px;
+		padding: 6px 12px;
+		border-radius: var(--radius-pill);
 		font-size: 12.5px;
 		font-weight: 600;
-		border: 1px solid var(--border);
+		border: 0;
 		background: var(--panel);
+		box-shadow: inset 0 0 0 1.5px var(--border);
 		color: var(--text);
 		cursor: pointer;
 		font-family: inherit;
 		white-space: nowrap;
 	}
 	.fchip.active {
-		background: var(--accent-soft);
-		border-color: var(--accent);
+		background: var(--green-tint);
+		box-shadow: inset 0 0 0 2px var(--accent);
 		color: var(--accent-text);
 		font-weight: 800;
 	}
 	.filter.active {
 		background: var(--accent);
 		color: #fff;
-		font-weight: 700;
-		border-color: var(--accent-text);
+		font-weight: 800;
+		box-shadow: 0 3px 0 var(--accent-press);
 	}
 
 	.card {
-		border: 1px solid var(--border-strong);
+		border: 0;
 		background: var(--panel);
-		border-radius: 18px;
-		padding: 18px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 20px 18px;
 	}
 	.ilink {
 		color: var(--accent-text);
@@ -797,23 +835,17 @@
 		word-break: keep-all;
 	}
 	.card.skeleton {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
 		text-align: center;
 		color: var(--muted-2);
 		font-size: 14px;
 		padding: 40px 18px;
 	}
 	.retry {
-		display: block;
-		margin: 14px auto 0;
-		padding: 10px 20px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
-		background: var(--panel-2);
-		color: var(--text);
-		font-size: 13.5px;
-		font-weight: 700;
-		font-family: inherit;
-		cursor: pointer;
+		margin: 2px auto 0;
 	}
 	.cat-chip {
 		display: inline-block;
@@ -821,8 +853,8 @@
 		font-weight: 700;
 		background: var(--panel-2);
 		color: var(--muted);
-		padding: 3px 9px;
-		border-radius: 7px;
+		padding: 4px 10px;
+		border-radius: var(--radius-pill);
 	}
 	.q {
 		margin-top: 14px;
@@ -843,18 +875,22 @@
 	input[type='text'] {
 		width: 100%;
 		margin-top: 16px;
-		height: 50px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		min-height: 52px;
+		border-radius: var(--radius-md);
+		border: 2px solid var(--border-strong);
 		padding: 0 14px;
 		font-size: 16px;
 		background: #fff;
 		color: var(--text);
 		font-family: inherit;
+		transition:
+			border-color var(--dur-s) var(--ease-out),
+			box-shadow var(--dur-s) var(--ease-out);
 	}
 	input[type='text']:focus {
 		outline: none;
-		border: 1.5px solid var(--accent);
+		border-color: var(--accent);
+		box-shadow: 0 0 0 4px var(--accent-soft);
 	}
 
 	.choices {
@@ -869,16 +905,24 @@
 		gap: 10px;
 		color: var(--text);
 		-webkit-text-fill-color: currentColor;
+		min-height: 52px;
 		padding: 12px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		border: 2px solid var(--border-strong);
 		background: #fff;
+		box-shadow: 0 3px 0 var(--border-strong);
 		text-align: left;
 		cursor: pointer;
 		font-family: inherit;
 		transition:
 			background var(--dur-move) ease,
-			border-color var(--dur-move) ease;
+			border-color var(--dur-move) ease,
+			box-shadow var(--dur-s) var(--ease-out),
+			transform 160ms var(--ease-out);
+	}
+	.choice:active:not(:disabled) {
+		transform: translateY(2px);
+		box-shadow: 0 1px 0 var(--border-strong);
 	}
 	.choice:disabled {
 		cursor: default;
@@ -911,12 +955,18 @@
 		color: var(--danger);
 	}
 	.choice.ok {
-		background: var(--correct-bg);
-		border-color: var(--accent-text);
+		background: var(--green-tint);
+		border-color: var(--accent);
+		box-shadow: 0 3px 0 var(--accent);
+	}
+	.choice.ok .badge {
+		background: var(--accent);
+		color: #fff;
 	}
 	.choice.bad {
-		background: var(--danger-bg);
+		background: var(--wrong-bg);
 		border-color: var(--danger);
+		box-shadow: 0 3px 0 var(--danger);
 	}
 
 	.hint-row {
@@ -944,23 +994,27 @@
 		font-weight: 700;
 		color: var(--gold-text);
 		background: var(--gold-bg);
-		border: 1px solid var(--gold);
-		border-radius: 10px;
-		padding: 5px 12px;
+		border: 0;
+		border-radius: var(--radius-pill);
+		box-shadow: 0 2px 0 var(--gold);
+		min-height: 34px;
+		padding: 6px 14px;
 		cursor: pointer;
 		font-family: inherit;
 	}
 	.hint-btn:disabled {
 		color: var(--muted-2);
 		background: var(--panel-2);
-		border-color: var(--border);
+		box-shadow: none;
 		cursor: default;
 	}
 	.hint-box {
 		margin-top: 10px;
 		background: var(--gold-bg);
-		border: 1px solid var(--gold);
-		border-radius: 12px;
+		border: 0;
+		border-left: 4px solid var(--gold);
+		border-radius: var(--radius-sm);
+		animation: rise-soft 400ms var(--ease-spring-soft) both;
 		padding: 12px 14px;
 		font-size: 13.5px;
 		color: var(--gold-text);
@@ -972,28 +1026,42 @@
 		align-items: center;
 		gap: 8px;
 		margin-top: 14px;
-		padding: 11px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--danger);
-		background: var(--danger-bg);
-		color: var(--danger);
+		padding: 12px 14px;
+		border-radius: var(--radius-md);
+		border: 0;
+		background: var(--wrong-bg);
+		color: var(--wrong-ink);
 		font-size: 14px;
 		font-weight: 700;
 	}
 	.feedback.ok {
-		border-color: var(--accent-text);
-		background: var(--correct-bg);
-		color: var(--accent-text);
+		background: var(--green-tint);
+		color: var(--green-tint-ink);
 	}
 	.fmark {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: var(--danger);
+		color: #fff;
+		font-size: 13px;
 		font-weight: 800;
+	}
+	.feedback.ok .fmark {
+		background: var(--accent);
 	}
 	/* 모르겠어요·오답 뒤 정답 공개 — 해설에 답이 없을 수 있어 정답을 따로 명시한다 */
 	.answer-line {
 		margin-top: 10px;
-		background: var(--correct-bg);
-		border: 1px solid var(--accent);
-		border-radius: 12px;
+		background: var(--green-tint);
+		border: 0;
+		border-left: 4px solid var(--accent);
+		border-radius: var(--radius-sm);
 		padding: 11px 14px;
 		font-size: 14px;
 		font-weight: 700;
@@ -1024,9 +1092,19 @@
 		padding: 16px 8px 10px;
 		background: var(--panel);
 		border: 2px solid var(--border-strong);
-		border-radius: 14px;
+		border-radius: var(--radius-md);
+		box-shadow: 0 3px 0 var(--border-strong);
 		font-family: inherit;
 		cursor: pointer;
+		transition:
+			background var(--dur-move) ease,
+			border-color var(--dur-move) ease,
+			box-shadow var(--dur-s) var(--ease-out),
+			transform 160ms var(--ease-out);
+	}
+	.cubeopt:active:not(:disabled) {
+		transform: translateY(2px);
+		box-shadow: 0 1px 0 var(--border-strong);
 	}
 	.cubeopt:disabled {
 		cursor: default;
@@ -1040,14 +1118,17 @@
 		color: var(--muted-2);
 	}
 	.cubeopt.ok {
-		border-color: var(--accent-text);
-		background: var(--correct-bg, var(--panel-2));
+		border-color: var(--accent);
+		background: var(--green-tint);
+		box-shadow: 0 3px 0 var(--accent);
 	}
 	.cubeopt.ok .cbadge {
 		color: var(--accent-text);
 	}
 	.cubeopt.bad {
 		border-color: var(--accent-2);
+		background: var(--wrong-bg);
+		box-shadow: 0 3px 0 var(--accent-2);
 	}
 	.cubeopt.bad .cbadge {
 		color: var(--accent-2);
@@ -1060,23 +1141,12 @@
 	.foldbox {
 		margin-bottom: 10px;
 	}
-	.foldbtn {
-		width: 100%;
-		padding: 11px;
-		background: var(--panel-2);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
-		font-family: inherit;
-		font-size: 13.5px;
-		font-weight: 700;
-		color: var(--text);
-		cursor: pointer;
-	}
 	.foldstage {
-		margin-top: 8px;
+		margin-top: 10px;
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
+		border: 0;
+		border-radius: var(--radius-md);
+		box-shadow: inset 0 2px 6px hsl(var(--shadow-color) / 0.12);
 		touch-action: none;
 		cursor: grab;
 		user-select: none;
@@ -1085,12 +1155,13 @@
 	.explain {
 		margin-top: 14px;
 		background: var(--panel-2);
-		border-radius: 12px;
-		padding: 13px 14px;
+		border-radius: var(--radius-md);
+		padding: 14px 16px;
 		font-size: 13.5px;
 		color: var(--muted);
 		line-height: 1.7;
 		word-break: keep-all;
+		animation: rise-soft 400ms var(--ease-spring-soft) both;
 	}
 	.explain b {
 		color: var(--text);
@@ -1099,47 +1170,21 @@
 	.actions {
 		display: flex;
 		gap: 8px;
-		margin-top: 16px;
+		margin-top: 18px;
 	}
+	/* 모양은 전역 .press 계열(12/18) — 여기는 배치만 */
 	.btn-outline {
 		flex: 1;
-		height: 48px;
-		border-radius: 12px;
-		background: transparent;
-		color: var(--muted);
+		padding-left: 8px;
+		padding-right: 8px;
 		font-size: 14px;
-		font-weight: 700;
-		border: 1px solid var(--border-strong);
-		cursor: pointer;
-		font-family: inherit;
-	}
-	.btn-outline:disabled {
-		color: var(--muted-2);
-		cursor: default;
 	}
 	.btn-primary {
 		flex: 2;
-		height: 48px;
-		border-radius: 12px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 15px;
-		font-weight: 800;
-		border: none;
-		cursor: pointer;
-		box-shadow: 0 6px 0 var(--accent-press);
-		font-family: inherit;
-		transition:
-			transform var(--dur-tap) var(--ease-out),
-			box-shadow var(--dur-tap) var(--ease-out);
-	}
-	.btn-primary:active {
-		transform: translateY(3px);
-		box-shadow: 0 3px 0 var(--accent-press);
 	}
 	.btn-primary.wide {
 		width: 100%;
-		margin-top: 16px;
+		margin-top: 18px;
 	}
 	/* 단축키 안내 — 마우스를 쓰는 컴퓨터에서만 */
 	.keyhint {

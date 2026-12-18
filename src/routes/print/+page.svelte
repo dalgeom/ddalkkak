@@ -253,8 +253,8 @@
 			</div>
 		{/if}
 
-		<button class="cta ghost" onclick={() => make()}>이 설정으로 새로 섞기</button>
-		<button class="cta" onclick={go} disabled={!n}>인쇄하기 · 답지 포함 {n}문제 <span aria-hidden="true">→</span></button>
+		<button class="cta ghost press white block" onclick={() => make()}>이 설정으로 새로 섞기</button>
+		<button class="cta press block" onclick={go} disabled={!n}>인쇄하기 · 답지 포함 {n}문제 <span class="nudge-arrow" aria-hidden="true">→</span></button>
 		<p class="sub">
 			인쇄 창에서 「PDF로 저장」을 고르면 파일로도 받을 수 있어요. {kind === 'cho'
 				? '분야와 난이도를 골라 뽑아요.'
@@ -269,37 +269,43 @@
 
 	<section class="sec">
 		<h2 class="sh">초성 학습지 쓰는 법</h2>
-		<p class="deep">
+		<div class="article deep">
+		<p>
 			낱말마다 <b>분야 · 힌트 · 초성</b>이 함께 나와요. 초성만 주면 정답이 여러 개 떠올라 채점이 어려운데, 힌트가 하나로 좁혀
 			줘요. 한 장 안에서는 같은 분야에 초성이 똑같은 낱말이 둘 나오지 않게 골랐고, 쉬운 낱말부터 차례로 놓아서 첫 줄에서 막히는
 			일이 적어요. 어린이나 어르신 모임이라면 <b>쉬운 낱말 위주</b>를 고르세요.
 		</p>
-		<p class="deep">
+		<p>
 			사자성어 분야는 국어 시간 복습으로, 나라 이름은 사회 시간 지도와 엮어 쓰기 좋아요. 같은 낱말로 다 같이 맞히는 진행이
 			필요하면 <a class="inl" href="/chosung/show">초성 퀴즈 띄우기</a>로 TV에 크게 띄울 수 있어요.
 		</p>
+		</div>
 	</section>
 
 	<section class="sec">
 		<h2 class="sh">성냥 학습지 쓰는 법</h2>
-		<p class="deep">
+		<div class="article deep">
+		<p>
 			매번 맞는 식을 새로 만들고, 거기서 성냥 하나를 옮기거나 빼거나 더한 <b>틀린 식</b>을 문제로 내요. 그중 <b>답이 하나뿐인
 			문제</b>만 골라서 채점할 때 「이것도 되지 않나요?」가 나오지 않아요. 답 장에는 어느 성냥을 옮겼는지 색으로 표시돼요.
 		</p>
-		<p class="deep">
+		<p>
 			처음이라면 <b>옮기기</b>부터, 익숙해지면 <b>섞어서</b>를 고르세요. 특정 식으로 문제를 내고 싶다면
 			<a class="inl" href="/matchstick/make">성냥 문제 만들기</a>에서 식을 직접 넣어 만든 뒤 인쇄할 수 있고, 받은 문제의 답이 궁금하면
 			<a class="inl" href="/matchstick/solve">정답 찾기</a>에 넣어 보세요.
 		</p>
+		</div>
 	</section>
 
 	<section class="sec">
 		<h2 class="sh">인쇄할 때</h2>
-		<p class="deep">
+		<div class="article deep">
+		<p>
 			용지는 A4, 여백은 기본으로 두면 돼요. 헤더 · 메뉴 · 광고는 종이에 나오지 않고 문제와 답만 찍혀요. 성냥 그림은 잉크를 덜 쓰게
 			흰 바탕에 검은 성냥으로 바뀌어요. 문제 장만 나눠 주려면 인쇄 창에서 「페이지: 1」만 고르세요. 다른 도구는
 			<a class="inl" href="/tools">도구 모음</a>에 있어요.
 		</p>
+		</div>
 	</section>
 
 	<OtherGames />
@@ -311,9 +317,10 @@
 
 <style>
 	.sh {
-		font-size: 17px;
+		font-size: 19px;
 		font-weight: 800;
-		margin: 0 0 8px 2px;
+		color: var(--ink-strong);
+		margin: 0 0 10px 2px;
 		word-break: keep-all;
 	}
 	.sh small {
@@ -323,101 +330,83 @@
 		margin-left: 4px;
 	}
 	.sub {
-		margin: 10px 2px 0;
-		font-size: 13px;
+		margin: 12px 2px 0;
+		font-size: 13.5px;
 		line-height: 1.7;
 		color: var(--muted);
 		word-break: keep-all;
 	}
 	.setup {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 16px;
-		padding: 18px 16px;
-		margin: 20px 0 24px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 20px 18px;
+		margin: 20px 0 28px;
 	}
 	.setup .sh:not(:first-child) {
-		margin-top: 16px;
+		margin-top: 18px;
 	}
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 8px;
 	}
 	.chips button {
 		font: inherit;
-		font-size: 14px;
+		font-size: 14.5px;
 		font-weight: 700;
 		color: var(--text);
-		background: var(--bg, transparent);
-		border: 1px solid var(--border-strong);
-		border-radius: 10px;
-		padding: 8px 12px;
-		min-height: 40px;
+		background: var(--panel-2);
+		border: 0;
+		border-radius: var(--radius-pill);
+		padding: 8px 16px;
+		min-height: 42px;
 		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		transition:
+			transform var(--dur-press) var(--ease-out),
+			background-color var(--dur-s) var(--ease-out),
+			box-shadow var(--dur-s) var(--ease-out);
+	}
+	.chips button:active {
+		transform: scale(0.96);
 	}
 	.chips button.on {
-		border-color: var(--accent);
-		background: var(--accent);
+		background: var(--btn-face);
+		box-shadow: 0 2px 0 var(--btn-edge);
 		color: #fff;
+	}
+	.chips button:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.cta {
-		margin-top: 18px;
-		width: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
+		margin-top: 20px;
 		min-height: 54px;
-		border: 0;
-		border-radius: 14px;
-		background: var(--accent);
-		color: #fff;
-		font: inherit;
-		font-size: 15.5px;
-		font-weight: 800;
-		cursor: pointer;
-		box-shadow: 0 5px 0 var(--accent-press);
+		font-size: 16px;
 	}
 	.cta.ghost {
-		background: transparent;
-		color: var(--text);
-		border: 1px solid var(--border-strong);
-		box-shadow: none;
 		min-height: 48px;
+		font-size: 15.5px;
 	}
 	.cta.ghost + .cta {
-		margin-top: 10px;
-	}
-	.cta:disabled {
-		opacity: 0.6;
-		cursor: default;
+		margin-top: 12px;
 	}
 	.sec {
-		margin-bottom: 24px;
+		margin-bottom: 28px;
 	}
 	.deep {
 		margin-top: 10px;
-		font-size: 14px;
-		line-height: 1.85;
-		color: var(--muted);
+		font-size: 15.5px;
 		word-break: keep-all;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 15px 16px;
-	}
-	.deep b {
-		color: var(--text);
 	}
 
 	/* 미리 보기 — 종이처럼 흰 바탕 */
 	.paper {
 		background: #fff;
 		color: #111;
-		border: 1px solid var(--border-strong);
-		border-radius: 6px;
-		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-2);
 		padding: 18px 14px;
 		overflow: hidden;
 	}

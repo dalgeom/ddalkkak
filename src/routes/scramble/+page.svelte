@@ -37,7 +37,7 @@
 		{/snippet}
 	</PracticeShell>
 
-	<section class="card rules">
+	<section class="card rules article">
 		<h2>어떻게 푸나요</h2>
 		<p class="note">
 			글자 몇 개가 순서 없이 섞여 나와요. 그 글자를 모두 한 번씩 써서 뜻이 있는 낱말 하나를 만들면 돼요. 글자를 빼거나 더하면 안 되고, 위에
@@ -54,7 +54,7 @@
 		</p>
 	</section>
 
-	<section class="card rules">
+	<section class="card rules article">
 		<h2>한 판 같이 풀어 보기</h2>
 		<p class="note">
 			연습 판에는 안 나오는 낱말로 예를 들어 볼게요. 「개 · 무 · 지」가 섞여 나왔다면, 먼저 끝 글자를 찾아요. 「개」는 안개 · 날개처럼
@@ -78,10 +78,7 @@
 	.kroot { padding-bottom: 20px; }
 	.cover h1 { font-size: 28px; line-height: 1.25; margin: 6px 0 8px; }
 	.cover h1 .kicker { display: block; }
-	.kicker { font-size: 13px; font-weight: 800; color: var(--accent); }
-	.lead, .note { color: var(--muted); font-size: 15px; line-height: 1.6; word-break: keep-all; }
-	.note + .note { margin-top: 8px; }
-	.card { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
-	.card h2 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
-	.note a { color: var(--accent); }
+	.kicker { font-size: 13px; font-weight: 800; color: var(--accent-text); }
+	.lead { color: var(--muted); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+	.rules { margin-top: 16px; }
 </style>

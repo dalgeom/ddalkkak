@@ -45,19 +45,19 @@
 				<div class="fact"><b>{l.count}</b><span>{l.len}글자</span></div>
 			{/each}
 		</div>
-		<a class="cta top" href="/chosung?c={data.category.slug}" onclick={() => track('chosung_land_top')}>
-			{data.category.name} 초성 바로 풀기 <span aria-hidden="true">→</span>
+		<a class="cta top tap" href="/chosung?c={data.category.slug}" onclick={() => track('chosung_land_top')}>
+			{data.category.name} 초성 바로 풀기 <span class="nudge-arrow once" aria-hidden="true">→</span>
 		</a>
 	</header>
 
-	<section class="sec">
+	<section class="sec article rise" style="--i:0">
 		<h2 class="sh">{data.category.name} 초성, 어디서 막히나</h2>
 		{#each data.category.deepDive.split('\n\n') as para (para)}
 			<p class="deep">{para}</p>
 		{/each}
 	</section>
 
-	<section class="sec">
+	<section class="sec article rise" style="--i:1">
 		<h2 class="sh">{data.category.guide.title}</h2>
 		{#each data.category.guide.body.split('\n\n') as para (para)}
 			<p class="deep">{para}</p>
@@ -69,7 +69,7 @@
 		<p class="sub">초성을 보고 떠올린 뒤 「정답 보기」를 누르세요. 나머지 {data.count - data.items.length}문제는 아래 버튼에서 풉니다.</p>
 		<ol class="list">
 			{#each data.items as q, i (q.word)}
-				<li class="q">
+				<li class="q rise" style="--i:{Math.min(i, 7)}">
 					<span class="no">{i + 1}</span>
 					<span class="cho">{q.cho}</span>
 					<details>
@@ -81,7 +81,7 @@
 			{/each}
 		</ol>
 		<!-- 네이버 검색으로 착지한 사람의 4분의 3이 위 버튼을 지나쳐 여기까지 읽고 나갔다(10/12~25 127명 중 32명만 풀이로) — 2026-10-26 -->
-		<a class="cta end" href="/chosung?c={data.category.slug}" onclick={() => track('chosung_land_end')}>
+		<a class="cta end tap" href="/chosung?c={data.category.slug}" onclick={() => track('chosung_land_end')}>
 			나머지 {data.count - data.items.length}문제 풀기 <span aria-hidden="true">→</span>
 		</a>
 	</section>
@@ -153,24 +153,24 @@
 	<section class="sec">
 		<h2 class="sh">다른 초성 퀴즈</h2>
 		<!-- 10/26 수업 · 모임 진행자용. 위 「나머지 N문제 풀기」 실험(11/9 판정)과 섞이지 않게 아래에 둔다 -->
-		<a class="show" href="/chosung/show?c={data.category.slug}" onclick={() => track('chosung_show_in_cat')}>
+		<a class="show tap" href="/chosung/show?c={data.category.slug}" onclick={() => track('chosung_show_in_cat')}>
 			<b>{data.category.name} 초성, 화면에 띄워 다 같이</b>
 			<span>수업 · 모임에서 TV에 크게 띄우고 힌트 · 정답을 눌러 넘겨요</span>
 		</a>
 		{#if findable}
 			<!-- 11/5 사용자 의견 「초성글자로 동물이름 알려주세요」 — 사전에서 그 분야 이름만 찾는다(퀴즈 정답은 빠짐) -->
-			<a class="show" href="/chosung/find?c={data.category.slug}" onclick={() => track('chosung_find_in_cat')}>
+			<a class="show tap" href="/chosung/find?c={data.category.slug}" onclick={() => track('chosung_find_in_cat')}>
 				<b>초성으로 {data.category.name} 이름 찾기</b>
 				<span>초성을 넣으면 사전에서 {data.category.name} 이름만 골라 보여 줘요</span>
 			</a>
 		{/if}
-		<a class="show" href="/print?c={data.category.slug}" onclick={() => track('chosung_print_in_cat')}>
+		<a class="show tap" href="/print?c={data.category.slug}" onclick={() => track('chosung_print_in_cat')}>
 			<b>{data.category.name} 초성 학습지 만들기</b>
 			<span>문제 장 · 답 장을 한 번에 뽑아 인쇄해요</span>
 		</a>
 		<div class="cats">
 			{#each data.others as c (c.slug)}
-				<a class="cat" href="/chosung/{c.slug}">{c.title} <b>{c.count}</b></a>
+				<a class="cat tap" href="/chosung/{c.slug}">{c.title} <b>{c.count}</b></a>
 			{/each}
 		</div>
 	</section>
@@ -197,10 +197,8 @@
 		line-height: 1.85;
 		color: var(--muted);
 		word-break: keep-all;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		padding: 15px 16px;
+		background: none;
+		padding: 0 2px;
 	}
 	.lh {
 		font-size: 15px;
@@ -222,8 +220,9 @@
 		flex-wrap: wrap;
 		gap: 10px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		border: 0;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		padding: 12px 14px;
 	}
 	.no {
@@ -281,8 +280,9 @@
 		align-items: baseline;
 		gap: 12px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 12px;
+		border: 0;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
 		padding: 10px 14px;
 		font-size: 14.5px;
 		font-weight: 700;
@@ -301,8 +301,8 @@
 		font-weight: 700;
 		color: var(--text);
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 9px;
+		border: 2px solid var(--border-strong);
+		border-radius: var(--radius-pill);
 		padding: 7px 11px;
 		text-decoration: none;
 	}
@@ -316,8 +316,9 @@
 		margin-bottom: 10px;
 		padding: 13px 16px;
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
 		text-decoration: none;
 		color: var(--text);
 		font-size: 14.5px;
@@ -333,13 +334,18 @@
 		justify-content: center;
 		gap: 6px;
 		min-height: 54px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		background: var(--accent);
 		color: #fff;
 		font-size: 15.5px;
 		font-weight: 800;
 		text-decoration: none;
 		box-shadow: 0 5px 0 var(--accent-press);
+		transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+	}
+	.cta:active {
+		transform: translateY(3px);
+		box-shadow: 0 2px 0 var(--accent-press);
 	}
 	.cta.end {
 		margin-top: 14px;

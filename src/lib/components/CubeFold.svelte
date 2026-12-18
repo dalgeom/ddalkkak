@@ -148,6 +148,9 @@
 		transform-style: preserve-3d;
 		background: var(--panel);
 		border: 1.5px solid var(--border-strong);
+		border-radius: 3px;
+		/* 종이 면이 살짝 도톰해 보이게 — 안쪽 그늘만(바깥 그림자는 3D 면이 겹쳐 지저분해진다) */
+		box-shadow: inset 0 -3px 6px hsl(var(--shadow-color) / 0.07);
 		box-sizing: border-box;
 		transition: transform 1.8s cubic-bezier(0.33, 0, 0.2, 1);
 	}

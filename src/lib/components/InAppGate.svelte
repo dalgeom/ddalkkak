@@ -12,6 +12,7 @@
 	import { isStandalone } from '$lib/pwa';
 	import { hasAnyRecord } from '$lib/game';
 	import { track } from '$lib/analytics';
+	import Icon from './Icon.svelte';
 
 	/**
 	 * 카카오톡 등에서 열렸을 때 화면 전체를 덮고 기본 브라우저로 보내는 안내.
@@ -71,7 +72,7 @@
 
 {#if show && app}
 	<div class="gate" role="dialog" aria-modal="true" aria-label="기본 브라우저로 열기 안내">
-		<div class="inner">
+		<div class="inner rise-soft">
 			<div class="brand">
 				<span class="bulb" aria-hidden="true"></span>
 				<span class="name">딸깍</span>
@@ -84,7 +85,7 @@
 
 			{#if url}
 				<!-- href={url} — 여기에 현재 주소(href)를 넣으면 제자리로 돌아와 아무 일도 안 일어난다 -->
-				<a class="go" href={url} data-sveltekit-reload onclick={open}>브라우저로 열기</a>
+				<a class="go press block" href={url} data-sveltekit-reload onclick={open}>브라우저로 열기<Icon name="arrow" class="nudge-arrow once" /></a>
 			{:else}
 				<ol class="steps">
 					{#each manualSteps(app) as s, i (i)}
@@ -113,6 +114,10 @@
 	.inner {
 		width: 100%;
 		max-width: 360px;
+		padding: 28px 22px 20px;
+		border-radius: var(--radius-lg);
+		background: var(--panel);
+		box-shadow: var(--shadow-3);
 		text-align: center;
 	}
 	.brand {
@@ -162,30 +167,15 @@
 		word-break: keep-all;
 	}
 	.go {
-		display: flex;
-		align-items: center;
-		justify-content: center;
 		min-height: 58px;
 		margin-top: 28px;
-		border-radius: 15px;
-		background: var(--accent);
-		color: #fff;
-		font-size: 17px;
-		font-weight: 800;
-		text-decoration: none;
-		box-shadow: 0 5px 0 var(--accent-press);
-	}
-	.go:active {
-		transform: translateY(3px);
-		box-shadow: 0 2px 0 var(--accent-press);
 	}
 	.steps {
 		list-style: none;
 		margin: 26px 0 0;
 		padding: 16px;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 15px;
+		background: var(--panel-2);
+		border-radius: var(--radius-md);
 		display: flex;
 		flex-direction: column;
 		gap: 10px;

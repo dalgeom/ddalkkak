@@ -30,8 +30,8 @@
 </header>
 
 <ol class="nlist">
-	{#each FIX_LOG as f (f.date + f.title)}
-		<li>
+	{#each FIX_LOG as f, i (f.date + f.title)}
+		<li class="rise" style="--i:{Math.min(i, 8)}">
 			<p class="meta"><time datetime={f.date}>{fmt(f.date)}</time><span class="kind">{f.kind}</span></p>
 			<h2>{f.title}</h2>
 			<p>{f.body}</p>
@@ -54,13 +54,13 @@
 		list-style: none;
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 12px;
 	}
 	li {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 18px;
-		padding: 16px;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		padding: 18px 18px 16px;
 	}
 	.meta {
 		display: flex;
@@ -69,28 +69,29 @@
 	}
 	time {
 		font-size: 12px;
-		font-weight: 700;
+		font-weight: 800;
 		color: var(--muted);
 	}
 	.kind {
 		font-size: 11px;
-		font-weight: 700;
-		color: var(--muted-2);
-		border: 1px solid var(--border-strong);
-		border-radius: 999px;
-		padding: 1px 7px;
+		font-weight: 800;
+		color: var(--orange-tint-ink);
+		background: var(--orange-tint);
+		border-radius: var(--radius-pill);
+		padding: 2px 8px;
 	}
 	h2 {
-		margin-top: 2px;
+		margin-top: 6px;
 		font-size: 17px;
 		font-weight: 900;
+		color: var(--ink-strong);
 		word-break: keep-all;
 	}
 	li p:not(.meta) {
-		margin-top: 4px;
-		font-size: 14px;
-		line-height: 1.65;
-		color: var(--muted);
+		margin-top: 6px;
+		font-size: 15px;
+		line-height: 1.7;
+		color: var(--text);
 		word-break: keep-all;
 	}
 </style>

@@ -39,6 +39,21 @@
 		if (step === VOCAB_QS.length) track('vocab_done', { score });
 		window.scrollTo({ top: 0 });
 	}
+
+	/** 결과 숫자를 0부터 세어 올린다 — 글자 노드만 바꾸므로 마크업 · 값은 그대로 */
+	function countUp(node: HTMLElement, to: number) {
+		const t = node.firstChild;
+		if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const t0 = performance.now() + 150;
+		let raf = 0;
+		const step = (now: number) => {
+			const k = Math.min(1, Math.max(0, (now - t0) / 600));
+			t.nodeValue = String(Math.round(to * (1 - (1 - k) ** 3)));
+			if (k < 1) raf = requestAnimationFrame(step);
+		};
+		raf = requestAnimationFrame(step);
+		return { destroy: () => cancelAnimationFrame(raf) };
+	}
 </script>
 
 <svelte:head>
@@ -61,19 +76,19 @@
 				안내문 · 기사 · 공문서에 자주 나오는 한자어의 뜻을 골라 보세요. 1~2분이면 끝나고, 다 풀면
 				낱말마다 한자 풀이와 헷갈리는 짝을 보여 드려요.
 			</p>
-			<button class="btn wide" onclick={start}>테스트 시작</button>
+			<button class="press block wide start" onclick={start}>테스트 시작 <span class="nudge-arrow" aria-hidden="true">→</span></button>
 		</header>
 
-		<section class="about">
-			<h2 class="mh">이 테스트는 무엇을 보나요</h2>
-			<p class="mp long">
+		<section class="article about">
+			<h2>이 테스트는 무엇을 보나요</h2>
+			<p class="lead">
 				「금일 마감」을 금요일로 읽거나 「심심한 사과」를 지루한 사과로 읽어 화제가 된 일이 여러 번
 				있었어요. 이런 말은 평소 대화에서는 잘 쓰지 않지만 <b>안내문 · 공지 · 기사</b>에는 자주 나와
 				뜻을 잘못 읽으면 날짜를 놓치거나 오해가 생깁니다. 이 테스트는 그런 낱말 {VOCAB_QS.length}개를
 				골라 <b>예문 속에서</b> 뜻을 고르게 합니다. 낱말만 따로 묻지 않고 실제로 쓰이는 문장을 함께
 				보여 주니, 문맥으로 짐작하는 힘도 함께 볼 수 있어요.
 			</p>
-			<p class="mp long">
+			<p>
 				한 문제에 보기는 넷이고 정답은 하나입니다. 고르면 바로 맞았는지 알려 주고, 끝까지 풀면 점수와
 				함께 낱말마다 <b>한자 풀이</b> · <b>소리가 같아 헷갈리는 짝</b>(제고와 재고, 방증과 반증처럼)
 				· 쓰임을 정리해 보여 드려요. 기록은 남기지 않으니 몇 번이든 다시 풀어도 됩니다.
@@ -102,10 +117,11 @@
 		</section>
 	{:else if q}
 		<div class="topbar">
-			<button class="tback" onclick={() => (step = -1)}>← 처음</button>
+			<button class="tback tap" onclick={() => (step = -1)}>← 처음</button>
 			<span class="tno">{step + 1} / {VOCAB_QS.length}</span>
 		</div>
-		<div class="card">
+		{#key step}
+		<div class="card play-card q-card q-enter">
 			<p class="ask">밑줄 친 낱말의 뜻은?</p>
 			<p class="ex">
 				{#each parts(q.example) as s, i (i)}{#if s.b}<u>{s.t}</u>{:else}{s.t}{/if}{/each}
@@ -116,30 +132,33 @@
 						class="choice"
 						class:right={chosen !== null && i === q.answer}
 						class:wrong={chosen === i && i !== q.answer}
+						class:pop-ok={chosen !== null && i === q.answer}
+						class:shake={chosen === i && i !== q.answer}
 						disabled={chosen !== null}
 						onclick={() => pick(i)}>{c}</button
 					>
 				{/each}
 			</div>
 			{#if chosen !== null}
-				<div class="feedback" class:ok={chosen === q.answer} role="alert" aria-live="assertive">
+				<div class="feedback pop-ok" class:ok={chosen === q.answer} role="alert" aria-live="assertive">
 					{chosen === q.answer ? '딸깍! 맞았어요' : '아쉬워요'}
 				</div>
 				<p class="note">{q.note}</p>
-				<button class="btn wide" onclick={next}>{step + 1 < VOCAB_QS.length ? '다음 문제 →' : '결과 보기'}</button>
+				<button class="btn wide press block" onclick={next}>{step + 1 < VOCAB_QS.length ? '다음 문제 →' : '결과 보기'}</button>
 			{/if}
 		</div>
+		{/key}
 	{:else}
-		<div class="card result">
-			<p class="score"><b>{score}</b> / {VOCAB_QS.length}</p>
-			<h2 class="ptitle">{grade.title}</h2>
-			<p class="mp long">{grade.body}</p>
-			<button class="btn wide" onclick={start}>다시 풀기</button>
-			<a class="btn ghost wide alink" href="/">오늘의 10문제 풀러 가기 →</a>
+		<div class="card result play-card rise-soft">
+			<p class="score"><b use:countUp={score}>{score}</b> / {VOCAB_QS.length}<span class="burst" aria-hidden="true">{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span></p>
+			<h2 class="ptitle stamp">{grade.title}</h2>
+			<p class="body">{grade.body}</p>
+			<button class="press block wide" onclick={start}>다시 풀기 <span class="nudge-arrow" aria-hidden="true">→</span></button>
+			<a class="press white block wide alink" href="/">오늘의 10문제 풀러 가기 →</a>
 		</div>
 		<ol class="review">
 			{#each VOCAB_QS as v, i (v.word)}
-				<li class:miss={picks[i] !== v.answer}>
+				<li class="rise" style="--i:{Math.min(i, 7) + 4}" class:miss={picks[i] !== v.answer}>
 					<b>{picks[i] === v.answer ? '✓' : '✗'} {v.word}</b> — {v.choices[v.answer]}
 					<p>{v.note}</p>
 				</li>
@@ -169,54 +188,16 @@
 		cursor: pointer;
 		font-family: inherit;
 	}
+	.start {
+		margin-top: 16px;
+	}
 	.about {
-		margin-top: 22px;
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 18px 16px;
-	}
-	.mh {
-		font-size: 16px;
-		font-weight: 800;
-		margin: 0 0 8px;
-	}
-	.mp.long {
-		font-size: 13.5px;
-		line-height: 1.8;
-		color: var(--muted);
-		margin: 0 0 12px;
+		margin-top: 28px;
 		word-break: keep-all;
 	}
-	.mp.long b {
-		color: var(--text);
-		font-weight: 700;
-	}
+	/* 질문 묶음은 상자 없이 h3 + p로 글 흐름에 녹인다 */
 	.about .qa {
-		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		padding: 13px 15px;
-		margin-bottom: 12px;
-	}
-	.about .qa:last-child {
-		margin-bottom: 0;
-	}
-	.about .qa h3 {
-		margin: 0 0 6px;
-		font-size: 13.5px;
-		font-weight: 800;
-		word-break: keep-all;
-	}
-	.about .qa p {
-		margin: 0;
-		font-size: 13px;
-		line-height: 1.8;
-		color: var(--muted);
-		word-break: keep-all;
-	}
-	.about .qa b {
-		color: var(--text);
+		display: contents;
 	}
 	.words span {
 		color: var(--text);
@@ -234,10 +215,7 @@
 		color: var(--muted);
 	}
 	.card {
-		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: var(--radius);
-		padding: 20px 16px;
+		padding: 22px 18px;
 	}
 	.ask {
 		margin: 0 0 8px;
@@ -265,34 +243,49 @@
 	.choice {
 		width: 100%;
 		min-height: 48px;
-		padding: 12px 14px;
+		padding: 13px 16px;
 		background: var(--panel-2);
-		border: 1px solid var(--border);
-		border-radius: 12px;
+		border: 2px solid var(--border);
+		border-radius: var(--radius-md);
 		color: var(--text);
-		font-size: 15px;
+		font-size: 16px;
 		font-weight: 700;
 		text-align: left;
 		font-family: inherit;
 		cursor: pointer;
 		word-break: keep-all;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+		transition:
+			transform 160ms var(--ease-out),
+			background-color 160ms,
+			border-color 160ms;
+	}
+	.choice:not(:disabled):active {
+		transform: scale(0.97);
+	}
+	.choice:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.choice:disabled {
 		cursor: default;
 	}
 	.choice.right {
+		background: var(--green-tint);
 		border-color: var(--accent);
 		color: var(--accent-text);
 	}
 	.choice.wrong {
-		border-color: var(--danger);
-		color: var(--danger);
+		background: var(--orange-tint);
+		border-color: var(--accent-2);
+		color: var(--orange-tint-ink);
 	}
 	.feedback {
-		margin-top: 14px;
-		font-size: 16px;
-		font-weight: 800;
-		color: var(--danger);
+		margin-top: 16px;
+		font-size: 18px;
+		font-weight: 900;
+		color: var(--accent-2);
 		text-align: center;
 	}
 	.feedback.ok {
@@ -303,28 +296,46 @@
 		padding: 10px 13px;
 		background: var(--panel-2);
 		border-left: 3px solid var(--accent);
-		border-radius: 0 12px 12px 0;
-		font-size: 14px;
+		border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+		font-size: 15px;
 		line-height: 1.7;
 		word-break: keep-all;
 	}
 	.result {
 		text-align: center;
+		padding-top: 24px;
 	}
 	.score {
+		position: relative;
 		margin: 0;
 		font-size: 18px;
+		font-weight: 800;
 		color: var(--muted);
 	}
 	.score b {
-		font-size: 40px;
+		font-size: 56px;
+		font-weight: 900;
+		line-height: 1.1;
+		color: var(--accent-text);
+		font-variant-numeric: tabular-nums;
+	}
+	/* 도장처럼 찍히는 등급 */
+	.ptitle {
+		display: inline-block;
+		margin: 16px 0 12px;
+		padding: 4px 16px;
+		font-size: 20px;
 		font-weight: 900;
 		color: var(--accent-text);
+		border: 2.5px solid var(--accent);
+		border-radius: var(--radius-sm);
 	}
-	.ptitle {
-		margin: 4px 0 10px;
-		font-size: 19px;
-		font-weight: 900;
+	.body {
+		margin: 0 0 6px;
+		font-size: 15px;
+		line-height: 1.7;
+		color: var(--text);
+		word-break: keep-all;
 	}
 	.review {
 		list-style: none;
@@ -336,45 +347,28 @@
 	}
 	.review li {
 		background: var(--panel);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		padding: 12px 14px;
-		font-size: 14px;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
+		padding: 13px 16px;
+		font-size: 15px;
 		word-break: keep-all;
 	}
 	.review li.miss {
-		border-color: var(--danger);
+		box-shadow:
+			var(--shadow-1),
+			inset 4px 0 0 var(--accent-2);
 	}
 	.review p {
 		margin: 6px 0 0;
-		font-size: 13px;
+		font-size: 14px;
 		line-height: 1.7;
 		color: var(--muted);
 	}
-	.btn {
-		background: var(--accent);
-		color: #fff;
-		border: none;
-		border-radius: 12px;
-		font-size: 16px;
-		font-weight: 800;
-		padding: 15px 20px;
-		cursor: pointer;
-		font-family: inherit;
-	}
-	.btn.ghost {
-		background: transparent;
-		color: var(--muted);
-		border: 1px solid var(--border);
-	}
-	.btn.wide {
-		width: 100%;
+	.wide {
+		box-sizing: border-box;
 		margin-top: 12px;
 	}
 	.alink {
-		display: block;
-		box-sizing: border-box;
 		text-align: center;
-		text-decoration: none;
 	}
 </style>

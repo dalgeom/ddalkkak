@@ -39,12 +39,14 @@
 		gap: 3px;
 		margin-top: 12px;
 		padding: 14px 16px;
-		border-radius: 16px;
+		border-radius: var(--radius-lg);
 		background: var(--correct-bg);
-		border: 1.5px solid var(--accent);
+		border: 1px solid hsl(var(--shadow-color) / 0.06);
+		box-shadow: var(--shadow-2);
 		color: var(--text);
 		text-decoration: none;
 		text-align: left;
+		transition: transform 250ms var(--ease-out-soft);
 	}
 	.dn-k {
 		font-size: 12.5px;
@@ -69,6 +71,12 @@
 		color: var(--accent-text);
 	}
 	.dnext:active {
-		transform: translateY(1px);
+		transform: scale(0.97);
+		transition-duration: 80ms;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.dnext:hover {
+			transform: translateY(-2px);
+		}
 	}
 </style>
