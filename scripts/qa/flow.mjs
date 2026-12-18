@@ -642,6 +642,25 @@ m = await b.ev(`
 ok('반응속도: 빨강일 때 누르면 「너무 빨라요」 · 회차 그대로', m.waitTxt.includes('기다리세요') && m.early && m.no0 === '1 / 5' && m.no1 === '1 / 5', JSON.stringify(m));
 ok('반응속도 5회 → 결과 · ms 0~2000 · reaction_start · reaction_done', m.laps === 5 && m.result && m.rows.length === 5 && m.rows.every((t) => t > 0 && t < 2000) && m.ev.includes('reaction_start') && m.ev.includes('reaction_done'), JSON.stringify(m));
 await b.shot(OUT + 'f-reaction.jpg');
+// 11-3b. 반응속도 결과 순간 뗀 손가락(12/18 사용자 신고) — 진짜 터치로 /hide 링크가 나올 자리를 5번 누르면,
+// 손을 뗄 때 생긴 click이 새로 그려진 링크에 떨어져 /hide로 넘어갔다. 고친 뒤엔 결과가 그대로 남아야 한다
+{
+	const spot = await b.ev(`const a=document.querySelector('.result a[href="/hide"]')?.getBoundingClientRect(); return a?{x:a.x+a.width/2,y:a.y+a.height/2}:null;`);
+	await b.ev(`[...document.querySelectorAll('.result button')].find(x=>x.textContent.includes('다시 재기')).click(); return 1;`);
+	await sleep(300);
+	const touch = async (p) => { await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] }); await sleep(90); await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+	let laps = 0;
+	for (let i = 0; spot && i < 5; i++) {
+		const t0 = Date.now();
+		while (!(await b.ev(`return !!document.querySelector('button.pad')?.textContent.includes('지금!');`)) && Date.now() - t0 < 6000) await sleep(30);
+		await touch(spot); await sleep(400); laps++;
+		if (i < 4) { await touch(spot); await sleep(200); }
+	}
+	await sleep(1000);
+	m = await b.ev(`return { path: location.pathname, result: !!document.querySelector('.result') };`);
+	ok('반응속도: 결과가 뜨는 순간 뗀 손가락이 결과 카드 링크로 새지 않음(진짜 터치 5회)', !!spot && laps === 5 && m.path === '/reaction-test' && m.result, JSON.stringify({ spot, laps, ...m }));
+	if (m.path !== '/reaction-test') await b.go('/reaction-test', 1000);
+}
 
 // 11-4. 기억력 테스트(12/15) — 본 숫자를 그대로 누르면 한 자리 늘고(양성 대조), 같은 길이에서 두 번 틀리면 끝 · memory_done
 await b.go('/memory-test', 2000);

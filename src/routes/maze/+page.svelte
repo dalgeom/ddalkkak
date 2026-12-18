@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { track } from '$lib/analytics';
+	import { swallowTapClick } from '$lib/tapGuard';
 
 	/**
 	 * 미로찾기(2026-12-16). 「미로찾기」로 찾아오는 사람의 입구.
@@ -202,11 +203,13 @@
 		(e.currentTarget as Element).setPointerCapture?.(e.pointerId);
 		const cell = cellAt(e);
 		if (cell >= 0) moveTo(cell);
+		if (phase === 'done') swallowTapClick();
 	}
 	function drag(e: PointerEvent) {
 		if (!dragging) return;
 		const cell = cellAt(e);
 		if (cell >= 0 && cell !== here) moveTo(cell);
+		if (phase === 'done') swallowTapClick();
 	}
 	function up() {
 		dragging = false;

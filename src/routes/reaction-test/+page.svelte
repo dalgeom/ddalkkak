@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { track } from '$lib/analytics';
+	import { swallowTapClick } from '$lib/tapGuard';
 
 	/**
 	 * 반응속도 테스트(2026-12-14) — 「반응속도테스트」로 찾아오는 사람의 입구.
 	 * 빨강이 초록으로 바뀌는 순간 판을 누른다. 5번 재서 평균을 낸다. 설명 구역은 서버에서 그려진다.
 	 * 한 번 누름은 pointerdown 하나로만 센다(click 핸들러를 두지 않아 합성 click이 다시 세지지 않는다).
+	 * 다섯 번째 누름에 결과 카드가 판 자리에 그려지므로, 그때 뗀 손가락의 click은 swallowTapClick으로 삼킨다(12/18).
 	 * 시작 시각은 초록이 그려지는 프레임(rAF 안 performance.now)으로 잡는다.
 	 */
 
@@ -78,6 +80,7 @@
 		if (e.button !== 0) return;
 		e.preventDefault();
 		press();
+		if (phase === 'done') swallowTapClick();
 	}
 
 	function onkeydown(e: KeyboardEvent) {
