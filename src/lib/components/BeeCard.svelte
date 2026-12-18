@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { beeTrace, BEE_FAIL, type BeePuzzle, type Mirror } from '$lib/bee';
+	import Icon from '$lib/components/Icon.svelte';
 
 	/**
 	 * 꿀벌 배달 한 숲(2026-12-11, 단계 도전) — 빈칸을 누르면 잎이 / → \ → 없음으로 바뀐다. 「날려 보내기」로 붕붕이를 날려
@@ -20,9 +21,12 @@
 	let msgOk = $state(false);
 	let got = $state<number[]>([]);
 	let trail = $state<string[]>([]);
-	let bee = $state<{ x: number; y: number } | null>(null);
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	onDestroy(() => clearTimeout(timer));
+	let bee = $state<{ x: number; y: number; dir: number; landed: boolean } | null>(null);
+	let bursts = $state<{ id: number; x: number; y: number }[]>([]);
+	let lastK = $state(-1);
+	let raf = 0,
+		bid = 0;
+	onDestroy(() => raf && cancelAnimationFrame(raf));
 
 	const n = $derived(P.n);
 	const W = $derived(n * CS + 2 * M);
@@ -35,17 +39,17 @@
 			const a = (i * 72 * Math.PI) / 180;
 			p += `<circle cx="${(x + Math.sin(a) * 9).toFixed(1)}" cy="${(y - Math.cos(a) * 9).toFixed(1)}" r="7" fill="${done ? '#e5e7eb' : '#f472b6'}"/>`;
 		}
-		return `${p}<circle cx="${x}" cy="${y}" r="6.5" fill="${done ? '#9ca3af' : '#fde047'}"/>${P.ordered ? `<text x="${x}" y="${y + 4}" font-size="11" font-weight="800" text-anchor="middle" fill="#7c2d12">${o + 1}</text>` : ''}`;
+		return `<g class="fl${done && got[got.length - 1] === o ? ' fl-pop' : ''}">${p}<circle cx="${x}" cy="${y}" r="6.5" fill="${done ? '#9ca3af' : '#fde047'}"/>${P.ordered ? `<text x="${x}" y="${y + 4}" font-size="11" font-weight="800" text-anchor="middle" fill="#7c2d12">${o + 1}</text>` : ''}</g>`;
 	}
 	const rockSvg = (x: number, y: number) =>
 		`<path d="M${x - 16} ${y + 11} L${x - 12} ${y - 6} L${x - 3} ${y - 13} L${x + 9} ${y - 10} L${x + 16} ${y + 1} L${x + 13} ${y + 12} Z" fill="#9ca3af" stroke="#6b7280" stroke-width="1.5"/><path d="M${x - 6} ${y - 6} L${x + 3} ${y - 8}" stroke="#d1d5db" stroke-width="2" stroke-linecap="round"/>`;
 	const bearSvg = (x: number, y: number) =>
 		`<circle cx="${x - 12}" cy="${y - 11}" r="6" fill="#92400e"/><circle cx="${x + 12}" cy="${y - 11}" r="6" fill="#92400e"/><circle cx="${x - 12}" cy="${y - 11}" r="3" fill="#fcd34d"/><circle cx="${x + 12}" cy="${y - 11}" r="3" fill="#fcd34d"/><circle cx="${x}" cy="${y + 1}" r="16" fill="#b45309"/><ellipse cx="${x}" cy="${y + 7}" rx="7.5" ry="5.5" fill="#fde68a"/><circle cx="${x - 6}" cy="${y - 3}" r="2" fill="#111"/><circle cx="${x + 6}" cy="${y - 3}" r="2" fill="#111"/><ellipse cx="${x}" cy="${y + 4.5}" rx="2.6" ry="1.8" fill="#111"/>`;
-	const leafSvg = (x: number, y: number, m: Mirror, fixed: boolean) =>
-		`<g transform="translate(${x} ${y}) rotate(${m === '/' ? -45 : 45})"><ellipse rx="19" ry="7.5" fill="${fixed ? '#166534' : '#4ade80'}" stroke="${fixed ? '#052e16' : '#15803d'}" stroke-width="1.5"/><line x1="-16" y1="0" x2="16" y2="0" stroke="${fixed ? '#86efac' : '#15803d'}" stroke-width="1.2"/></g>${fixed ? `<circle cx="${x}" cy="${y}" r="2.6" fill="#fef08a"/>` : ''}`;
+	const leafSvg = (x: number, y: number, m: Mirror, fixed: boolean, fresh = false) =>
+		`<g${fresh ? ' class="leaf-pop"' : ''} transform="translate(${x} ${y}) rotate(${m === '/' ? -45 : 45})"><ellipse rx="19" ry="7.5" fill="${fixed ? '#166534' : '#4ade80'}" stroke="${fixed ? '#052e16' : '#15803d'}" stroke-width="1.5"/><line x1="-16" y1="0" x2="16" y2="0" stroke="${fixed ? '#86efac' : '#15803d'}" stroke-width="1.2"/></g>${fixed ? `<circle cx="${x}" cy="${y}" r="2.6" fill="#fef08a"/>` : ''}`;
 	const hiveSvg = (x: number, y: number) =>
 		`<g transform="translate(${x} ${y})"><path d="M-12 -12 Q0 -19 12 -12 Q16 0 12 12 Q0 18 -12 12 Q-16 0 -12 -12Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><path d="M-13 -4 H13 M-13 4 H13" stroke="#b45309" stroke-width="1.5"/><circle cx="0" cy="8" r="3" fill="#78350f"/></g>`;
-	const BEE = `<ellipse cx="-3" cy="-9" rx="6" ry="4.5" fill="#fff" stroke="#94a3b8" opacity=".95"/><ellipse cx="4" cy="-9" rx="6" ry="4.5" fill="#fff" stroke="#94a3b8" opacity=".95"/><ellipse cx="0" cy="0" rx="10" ry="7.5" fill="#facc15" stroke="#111" stroke-width="1.2"/><path d="M-3 -7 V7 M3 -7 V7" stroke="#111" stroke-width="2.4"/><circle cx="7" cy="-1.5" r="1.5" fill="#111"/>`;
+	const BEE = `<ellipse class="wing" cx="-3" cy="-9" rx="6" ry="4.5" fill="#fff" stroke="#94a3b8" opacity=".95"/><ellipse class="wing" cx="4" cy="-9" rx="6" ry="4.5" fill="#fff" stroke="#94a3b8" opacity=".95"/><ellipse cx="0" cy="0" rx="10" ry="7.5" fill="#facc15" stroke="#111" stroke-width="1.2"/><path d="M-3 -7 V7 M3 -7 V7" stroke="#111" stroke-width="2.4"/><circle cx="7" cy="-1.5" r="1.5" fill="#111"/>`;
 
 	const board = $derived.by(() => {
 		let s = `<rect x="${M - 6}" y="${M - 6}" width="${n * CS + 12}" height="${n * CS + 12}" rx="14" fill="#bbf7d0"/>`;
@@ -62,7 +66,7 @@
 				else if (cell.t === 'B') s += bearSvg(x, y);
 				else if (cell.t === 'L') s += leafSvg(x, y, cell.m, true);
 				const lm = leaves.get(r * n + c);
-				if (lm) s += leafSvg(x, y, lm, false);
+				if (lm) s += leafSvg(x, y, lm, false, r * n + c === lastK);
 			}
 		return s + hiveSvg(cx(P.hive.c), cy(P.hive.r));
 	});
@@ -84,39 +88,51 @@
 		} else if (cur === '/') next.set(k, '\\');
 		else next.delete(k);
 		leaves = next;
+		lastK = next.has(k) ? k : -1;
 		msg = '';
 		got = [];
 		trail = [];
 		bee = null;
+		bursts = [];
 	}
 	function clear() {
 		if (busy || done) return;
 		leaves = new Map();
+		lastK = -1;
 		msg = '';
 		got = [];
 		trail = [];
 		bee = null;
+		bursts = [];
 	}
+	/* 6-2: 칸 사이를 requestAnimationFrame으로 보간(STEP_MS 160). 첫 칸 가속 · 끝 칸 감속, 도착은 정확히 스냅 */
 	function fly() {
 		if (busy || done) return;
 		busy = true;
 		msg = '';
 		got = [];
 		trail = [];
+		bursts = [];
+		lastK = -1;
 		const tr = beeTrace(P, leaves);
-		let j = 0;
-		const step = () => {
-			const p = tr.path[j];
-			const x = cx(p.c),
-				y = cy(p.r);
+		const path = tr.path;
+		const last = path.length - 1;
+		const pos = (k: number) => ({ x: cx(path[k].c), y: cy(path[k].r) });
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const STEP_MS = reduce ? 0 : 160;
+		const ease = (t: number, k: number) => (k === 0 ? t * t : k === last - 1 ? 1 - (1 - t) ** 2 : t);
+		let dir = 1;
+		const arrive = (k: number) => {
+			const p = path[k];
+			const { x, y } = pos(k);
 			trail = [...trail, `${x},${y}`];
-			bee = { x, y };
-			if (p.flower !== undefined) got = [...got, p.flower];
-			j++;
-			if (j < tr.path.length) {
-				timer = setTimeout(step, 130);
-				return;
+			if (p.flower !== undefined) {
+				got = [...got, p.flower];
+				bursts = [...bursts, { id: ++bid, x, y }];
 			}
+		};
+		const finish = () => {
+			bee = { ...pos(last), dir, landed: true };
 			busy = false;
 			if (tr.res === 'ok') {
 				done = true;
@@ -129,7 +145,33 @@
 				msg = BEE_FAIL[tr.res];
 			}
 		};
-		step();
+		let j = 0;
+		let t0 = performance.now();
+		cancelAnimationFrame(raf);
+		bee = { ...pos(0), dir, landed: false };
+		arrive(0);
+		if (last <= 0) {
+			finish();
+			return;
+		}
+		const tick = (now: number) => {
+			const a = pos(j),
+				b = pos(j + 1);
+			const t = STEP_MS ? Math.min(1, (now - t0) / STEP_MS) : 1;
+			const e = ease(t, j);
+			dir = Math.sign(b.x - a.x) || dir;
+			bee = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, dir, landed: false };
+			if (t < 1) {
+				raf = requestAnimationFrame(tick);
+				return;
+			}
+			j++;
+			t0 = now;
+			arrive(j);
+			if (j < last) raf = requestAnimationFrame(tick);
+			else finish();
+		};
+		raf = requestAnimationFrame(tick);
 	}
 	function reveal() {
 		if (busy || done) return;
@@ -144,10 +186,22 @@
 	<span class="cnt">잎 {leaves.size} / {P.limit}장</span>
 </div>
 <div class="wrap">
+	<div class="stage">
 	<svg class="board" viewBox="0 0 {W} {W}" role="img" aria-label="꿀벌 배달 숲 {n}×{n}">
 		{@html board}
-		<polyline points={trail.join(' ')} fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" />
-		{#if bee}<g transform="translate({bee.x} {bee.y})">{@html BEE}</g>{/if}
+		<polyline
+			points={(bee && busy ? [...trail, `${bee.x},${bee.y}`] : trail).join(' ')}
+			fill="none"
+			stroke="#f59e0b"
+			stroke-width="3"
+			stroke-dasharray="5 5"
+			stroke-linecap="round"
+		/>
+		{#if bee}<g transform="translate({bee.x} {bee.y})"
+				><g class="bee" transform="scale({bee.dir < 0 ? -1 : 1} 1)"
+					><g class="body" class:landed={bee.landed}>{@html BEE}</g></g
+				></g
+			>{/if}
 		{#each empties as e (e.k)}
 			<rect
 				class="hit"
@@ -164,13 +218,25 @@
 			/>
 		{/each}
 	</svg>
+	{#each bursts as b (b.id)}
+		<span
+			class="burst"
+			aria-hidden="true"
+			style="left:{(b.x / W) * 100}%;top:{(b.y / W) * 100}%"
+			onanimationend={() => (bursts = bursts.filter((x) => x.id !== b.id))}
+			>{#each Array(8) as _, i (i)}<i style="--i:{i}"></i>{/each}</span
+		>
+	{/each}
+	</div>
 </div>
-<p class="msg" class:ok={msgOk} aria-live="polite">{msg || ' '}</p>
+<p class="msg" class:ok={msgOk} aria-live="polite">
+	{#key msg}<span class="say" class:pop-ok={msgOk && !!msg} class:shake={!msgOk && !!msg}>{msg || ' '}</span>{/key}
+</p>
 {#if !done}
 	<div class="row">
-		<button type="button" class="go" disabled={busy} onclick={fly}>날려 보내기</button>
-		<button type="button" class="sub" disabled={busy} onclick={clear}>잎 치우기</button>
-		{#if fails >= 3}<button type="button" class="sub" disabled={busy} onclick={reveal}>정답 보기</button>{/if}
+		<button type="button" class="go press" disabled={busy} onclick={fly}>날려 보내기<Icon name="arrow" class="nudge-arrow once" /></button>
+		<button type="button" class="sub press white" disabled={busy} onclick={clear}>잎 치우기</button>
+		{#if fails >= 3}<button type="button" class="sub press white" disabled={busy} onclick={reveal}>정답 보기</button>{/if}
 	</div>
 {/if}
 
@@ -191,15 +257,84 @@
 		justify-content: center;
 		margin-top: 8px;
 	}
-	.board {
+	.stage {
+		position: relative;
 		width: 100%;
 		max-width: 420px;
+	}
+	.board {
+		display: block;
+		width: 100%;
 		height: auto;
 		touch-action: manipulation;
 		user-select: none;
 	}
 	.hit {
 		cursor: pointer;
+	}
+	/* 6-2 붕붕이: 날개 파닥임 · 몸 흔들림(한 몸이라 움직이는 것 하나) · 착지 squash */
+	.bee :global(.wing) {
+		transform-box: fill-box;
+		transform-origin: 50% 100%;
+		animation: flap 90ms ease-in-out infinite alternate;
+	}
+	.body {
+		transform-box: fill-box;
+		transform-origin: 50% 50%;
+		animation: bob 1.2s ease-in-out infinite alternate;
+	}
+	.body.landed {
+		animation:
+			land 220ms var(--ease-pop),
+			bob 1.2s ease-in-out 220ms infinite alternate;
+	}
+	@keyframes flap {
+		from {
+			transform: rotate(-18deg);
+		}
+		to {
+			transform: rotate(14deg) scaleY(0.55);
+		}
+	}
+	@keyframes bob {
+		to {
+			transform: translateY(-3px) rotate(-3deg);
+		}
+	}
+	@keyframes land {
+		0% {
+			transform: scale(1);
+		}
+		45% {
+			transform: scale(1.08, 0.92);
+		}
+		75% {
+			transform: scale(0.97, 1.03);
+		}
+		100% {
+			transform: scale(1);
+		}
+	}
+	.board :global(.fl-pop) {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: petal 280ms var(--ease-pop);
+	}
+	@keyframes petal {
+		50% {
+			transform: scale(1.15);
+		}
+	}
+	.board :global(.leaf-pop) {
+		animation: leaf-in var(--dur-spring) var(--ease-spring) both;
+	}
+	@keyframes leaf-in {
+		from {
+			opacity: 0.4;
+		}
+	}
+	.say {
+		display: inline-block;
 	}
 	.msg {
 		min-height: 22px;
@@ -221,24 +356,6 @@
 		margin-top: 8px;
 	}
 	.row button {
-		padding: 12px 18px;
 		font-size: 15px;
-		font-weight: 800;
-		border-radius: 12px;
-		cursor: pointer;
-	}
-	.go {
-		background: var(--accent);
-		border: 1.5px solid var(--accent);
-		color: #fff;
-	}
-	.sub {
-		background: var(--panel);
-		border: 1.5px solid var(--border-strong);
-		color: var(--text);
-	}
-	.row button:disabled {
-		opacity: 0.5;
-		cursor: default;
 	}
 </style>
