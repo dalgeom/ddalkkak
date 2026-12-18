@@ -74,8 +74,9 @@
 	flex: 1 1 0;
 	min-width: 0;
 	background: var(--panel);
-	border: 1px solid var(--border-strong);
-	border-radius: 14px;
+	border: 0;
+	border-radius: var(--radius-md);
+	box-shadow: var(--shadow-2);
 	padding: 11px 4px 10px;
 	text-align: center;
 }
@@ -119,10 +120,13 @@
 	gap: 2px;
 	min-height: 64px;
 	padding: 12px 13px;
-	border-radius: 14px;
-	border: 1px solid var(--border-strong);
-	background: var(--panel-2);
+	border-radius: var(--radius-md);
+	border: 0;
+	background: var(--panel);
+	box-shadow: var(--shadow-2);
 	color: var(--text);
+	transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-s) var(--ease-out);
+	-webkit-tap-highlight-color: transparent;
 	text-decoration: none;
 	text-align: left;
 	font-family: inherit;
@@ -138,18 +142,813 @@
 	word-break: keep-all;
 }
 .mode.main {
-	background: var(--correct-bg);
-	border-color: var(--accent);
+	background: var(--green-tint);
+	box-shadow: var(--shadow-2), inset 0 0 0 1.5px var(--accent);
 }
 .mode.main b {
 	color: var(--accent-text);
 }
 .mode:active {
-	transform: translateY(1px);
+	transform: scale(0.97);
+	box-shadow: var(--shadow-1);
 }
 
 /* 해설은 {@html}이라 화면별 scoped CSS가 안 닿는다 — 해설 속 글 링크(card-15-fork)가 브라우저 기본 파랑으로 뜨던 것 */
 .explain a {
 	color: var(--accent-text);
 	font-weight: 700;
+}
+
+/* ════ 12/18 디자인 시스템 — docs/design-system.md 3장 ════ */
+/* ── 읽기 글(해설 · 요령 · 분야 글) ──
+ * 토스 기술블로그 실측(17px/1.6/자간 0/keep-all)과 Apple KR(1.747) 사이. 시스템 글꼴은 받침 때문에 1.7. */
+.article {
+	background: var(--panel);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-2);
+	padding: 22px 20px 24px;
+	font-size: 1.0625rem;
+	line-height: 1.7;
+	letter-spacing: 0;
+	color: var(--text);
+}
+.article + .article {
+	margin-top: 16px;
+}
+.article p,
+.article li,
+.article blockquote {
+	word-break: keep-all;
+	overflow-wrap: break-word;
+	text-wrap: pretty;
+}
+.article a[href^='http'] {
+	overflow-wrap: anywhere;
+}
+.article p {
+	margin: 0;
+}
+.article p + p {
+	margin-top: 1.1em; /* 17px 기준 약 19px — 메모장 느낌의 핵심 원인이 0~8px 간격 */
+}
+.article .lead {
+	font-size: 1.125rem;
+	line-height: 1.65;
+	font-weight: 500;
+	color: var(--ink-strong);
+	margin-bottom: 1.5rem;
+}
+.article strong,
+.article b {
+	font-weight: 700;
+	color: var(--ink-strong);
+}
+.article a {
+	color: var(--accent-text);
+	font-weight: 700;
+	text-decoration: underline;
+	text-decoration-thickness: 1.5px;
+	text-underline-offset: 3px; /* 받침(ㅂ·ㄹ)과 안 겹치게 — 제안값 */
+	text-decoration-color: rgba(35, 112, 63, 0.4);
+}
+.article a:hover {
+	text-decoration-color: currentColor;
+}
+.article hr {
+	border: 0;
+	height: 1px;
+	background: var(--border);
+	margin: 2rem 0;
+}
+.article figcaption,
+.article .meta {
+	font-size: 0.8125rem;
+	line-height: 1.5;
+	color: var(--muted);
+}
+/* 글 안 목록: 작은 점 + 넉넉한 간격 (토스 padding 24 · 간격 16) */
+.article ul {
+	list-style: none;
+	padding: 0;
+	margin: 1rem 0;
+}
+.article ul > li {
+	position: relative;
+	padding-left: 20px;
+	margin-bottom: 10px;
+}
+.article ul > li::before {
+	content: '';
+	position: absolute;
+	left: 6px;
+	top: 0.72em;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: #8a9a8f;
+}
+/* 문제 예시(A → B) — 본문과 다른 면 */
+.article .example {
+	margin: 1.25rem 0;
+	padding: 14px 16px;
+	border-radius: var(--radius-sm);
+	background: var(--panel-2);
+	font-size: 1rem;
+	line-height: 1.6;
+	font-variant-numeric: tabular-nums;
+}
+.article .example .arrow {
+	color: var(--accent-text);
+	font-weight: 700;
+}
+/* 본문 속 대상어 칩(「ㄱㅅ」, 「성냥 3개」) */
+.article .chip-in {
+	display: inline-block;
+	padding: 1px 7px;
+	border-radius: 6px;
+	background: var(--bg);
+	color: var(--text);
+	font-size: 0.9375em;
+	font-weight: 600;
+	line-height: 1.5;
+}
+/* 맨 위 한눈에 보기(3줄 이내) */
+.article .summary {
+	padding: 16px 18px;
+	border-radius: var(--radius-md);
+	background: var(--panel-2);
+	margin-bottom: 1.5rem;
+}
+.article .summary > b:first-child {
+	display: block;
+	font-size: 0.875rem;
+	font-weight: 800;
+	color: var(--accent-text);
+	margin-bottom: 6px;
+}
+/* 위 여백 : 아래 여백 = 5~6 : 1 — 소제목이 아래 문단에 붙어 보여야 덩어리가 읽힌다(토스 실측 6~10:1, NN/g layer-cake) */
+.article h2,
+.article h3 {
+	word-break: keep-all;
+	text-wrap: balance;
+	color: var(--ink-strong);
+	scroll-margin-top: 72px;
+}
+.article h2 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 1.375rem;
+	line-height: 1.45;
+	font-weight: 800;
+	margin: 2.5rem 0 0.5rem;
+}
+.article h2::before {
+	content: '';
+	flex: none;
+	width: 4px;
+	height: 1.1em;
+	border-radius: 2px;
+	background: var(--accent); /* 장식 막대: 비텍스트 3:1만 — 카드 위 3.9:1 통과 */
+}
+.article h3 {
+	font-size: 1.125rem;
+	line-height: 1.5;
+	font-weight: 700;
+	margin: 1.75rem 0 0.375rem;
+}
+.article > h2:first-child,
+.article > h3:first-child {
+	margin-top: 0;
+}
+/* 형광펜 — 아래 34%만 칠한다. 글자색은 그대로라 대비 영향 없음. 한 문단 1~2곳, 어절 단위.
+ * 58% · 92% 비율은 제안값(출처 없음) — 화면 보고 조정 */
+.hl,
+.article mark {
+	color: inherit;
+	background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%);
+	padding: 0 0.15em;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+.hl.warm {
+	background: linear-gradient(transparent 58%, var(--hl-warm) 58%, var(--hl-warm) 92%, transparent 92%);
+}
+/* 토스피드 aside 실측: radius 16 · 면 색 · 테두리 없음. 한 글에 2~3개까지(GOV.UK) */
+.article .tip,
+.article .note-box {
+	margin: 1.5rem 0;
+	padding: 14px 16px 16px;
+	border-radius: var(--radius-md);
+	background: var(--green-tint);
+}
+.article .note-box {
+	background: var(--orange-tint);
+}
+.article .tip > .label,
+.article .note-box > .label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.8125rem;
+	font-weight: 800;
+	color: var(--green-tint-ink);
+	margin-bottom: 4px;
+}
+.article .note-box > .label {
+	color: var(--orange-tint-ink);
+}
+.article .tip > .label::before {
+	content: '💡';
+}
+.article .note-box > .label::before {
+	content: '⚠️';
+}
+.article .tip p,
+.article .note-box p {
+	font-size: 1rem;
+	line-height: 1.65;
+}
+/* 토스: CSS counter · padding 24 · 간격 16. 번호를 초록 원 배지로.
+ * 흰 글자 대비 때문에 배지 면은 --btn-face(≈5.3:1) */
+.article .steps {
+	list-style: none;
+	padding: 0;
+	margin: 1.5rem 0;
+	counter-reset: step;
+}
+.article .steps > li {
+	counter-increment: step;
+	position: relative;
+	padding-left: 36px;
+	margin-bottom: 16px;
+	line-height: 1.65;
+}
+.article .steps > li:last-child {
+	margin-bottom: 0;
+}
+.article .steps > li::before {
+	content: counter(step);
+	position: absolute;
+	left: 0;
+	top: 0.15em;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var(--btn-face);
+	color: #fff;
+	font-size: 0.8125rem;
+	font-weight: 800;
+	display: grid;
+	place-items: center;
+	box-shadow: 0 2px 0 var(--btn-edge);
+}
+/* Duolingo: 블러 없는 0 4px 0 진한 아랫면, 반경 16, 누르면 80ms에 내려감.
+ * Josh Comeau: 누름은 빠르게, 복귀는 느리게(비대칭이 「톡」 손맛).
+ * box-shadow 애니메이션은 비용이 있지만 0px 블러 단색이라 작다 — 버튼에만 허용. 카드에는 쓰지 않는다. */
+.press {
+	--face: var(--btn-face);
+	--edge: var(--btn-edge);
+	--depth: 4px;
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 48px;
+	padding: 12px 22px;
+	border: 0;
+	border-radius: var(--radius-md);
+	background: var(--face);
+	color: #fff;
+	font: inherit;
+	font-size: 17px;
+	font-weight: 800;
+	text-decoration: none;
+	cursor: pointer;
+	box-shadow: 0 var(--depth) 0 var(--edge);
+	transform: translateY(0);
+	transition:
+		transform 250ms var(--ease-out-soft),
+		box-shadow 250ms var(--ease-out-soft),
+		filter 200ms;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+	user-select: none;
+}
+.press:active {
+	transform: translateY(var(--depth));
+	box-shadow: 0 0 0 var(--edge);
+	transition-duration: var(--dur-press);
+}
+@media (hover: hover) and (pointer: fine) {
+	.press:hover {
+		filter: brightness(1.06);
+	}
+}
+.press:focus-visible {
+	outline: none;
+	box-shadow:
+		0 var(--depth) 0 var(--edge),
+		0 0 0 2px var(--panel),
+		0 0 0 5px var(--accent);
+}
+.press[disabled],
+.press[aria-disabled='true'] {
+	--face: #d9cfbd;
+	--edge: #bfb39d;
+	color: var(--muted);
+	cursor: default;
+}
+/* 변형 */
+.press.orange {
+	--face: var(--btn2-face);
+	--edge: var(--btn2-edge);
+}
+.press.white {
+	--face: var(--panel);
+	--edge: var(--border-strong);
+	--depth: 3px;
+	color: var(--text);
+	font-weight: 700;
+	border: 2px solid var(--border-strong);
+}
+.press.white[aria-pressed='true'] {
+	--face: var(--correct-bg);
+	--edge: var(--accent);
+	border-color: var(--accent);
+	color: var(--accent-text);
+}
+.press.block {
+	display: flex;
+	width: 100%;
+}
+.press.sm {
+	min-height: 44px;
+	padding: 10px 16px;
+	font-size: 15px;
+	--depth: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+	/* 이동 대신 눌림을 색으로 */
+	.press:active {
+		transform: none;
+		box-shadow: 0 var(--depth) 0 var(--edge);
+		filter: brightness(0.92);
+	}
+}
+/* 당근 SEED pressed-scale: 150ms cubic-bezier(0,0,.15,1), 큰 카드 .98 · 보통 .97 · 아이콘 .95 */
+.tap {
+	transition: transform 160ms var(--ease-out);
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+}
+.tap:active {
+	transform: scale(0.97);
+	transition-duration: var(--dur-press);
+}
+.tap.lg:active {
+	transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+	.tap:hover {
+		transform: translateY(-2px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.tap:active,
+	.tap:hover {
+		transform: none;
+		opacity: 0.85;
+	}
+}
+/* scale 0이 아니라 .9에서 시작. 고점 1.16 한 번 지나 0.55s 안착 */
+.pop-ok {
+	animation: pop-ok var(--dur-spring) var(--ease-spring) both;
+}
+@keyframes pop-ok {
+	from {
+		transform: scale(0.9);
+		opacity: 0.6;
+	}
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+/* 정답 칸 · 칩에 같이: 배경 --accent, 글자 #fff는 18.66px 굵게 이상일 때만, 아니면 --btn-face */
+@media (prefers-reduced-motion: reduce) {
+	.pop-ok {
+		animation: none; /* 색 바뀜만 남는다 */
+	}
+}
+/* animate.css headShake 구조 — 폭이 매번 줄어든다. 8px · 400ms(NN/g 100~500ms 안). 빨강 대신 주황 */
+.shake {
+	animation: shake 400ms ease-in-out;
+}
+@keyframes shake {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	15% {
+		transform: translateX(-8px);
+	}
+	30% {
+		transform: translateX(7px);
+	}
+	45% {
+		transform: translateX(-5px);
+	}
+	60% {
+		transform: translateX(3px);
+	}
+	75% {
+		transform: translateX(-1px);
+	}
+}
+.shake.mark {
+	border-color: var(--accent-2) !important;
+	transition: border-color 150ms;
+}
+@media (prefers-reduced-motion: reduce) {
+	.shake {
+		animation: none;
+		outline: 2px solid var(--accent-2);
+		outline-offset: 2px;
+	}
+}
+/* 점 8개 — rotate 다음 translate라 sin·cos 불필요. transform·opacity만. 끝나면 DOM에서 지운다.
+ * 마크업: <span class="burst" aria-hidden="true">{#each Array(8) as _, i}<i style="--i:{i}"></i>{/each}</span>
+ * 부모는 position:relative */
+.burst {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+}
+.burst i {
+	position: absolute;
+	left: -4px;
+	top: -4px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--c, var(--accent));
+	transform: rotate(calc(var(--i) * 45deg)) translateY(0) scale(0.4);
+	animation: burst 520ms var(--ease-out-soft) forwards;
+}
+.burst i:nth-child(4n + 2) {
+	--c: var(--mustard);
+	width: 6px;
+	height: 6px;
+}
+.burst i:nth-child(4n + 3) {
+	--c: var(--pink);
+}
+.burst i:nth-child(4n + 4) {
+	--c: var(--sky);
+	width: 6px;
+	height: 6px;
+}
+@keyframes burst {
+	0% {
+		transform: rotate(calc(var(--i) * 45deg)) translateY(0) scale(0.4);
+		opacity: 1;
+	}
+	100% {
+		transform: rotate(calc(var(--i) * 45deg)) translateY(-34px) scale(0);
+		opacity: 0;
+	}
+}
+/* 기운 체크 스탬프(선택) */
+.stamp {
+	animation: stamp 380ms var(--ease-pop) both;
+}
+@keyframes stamp {
+	0% {
+		transform: scale(1.8) rotate(-12deg);
+		opacity: 0;
+	}
+	60% {
+		transform: scale(0.92) rotate(-6deg);
+		opacity: 1;
+	}
+	100% {
+		transform: scale(1) rotate(-6deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.burst {
+		display: none;
+	}
+	.stamp {
+		animation: none;
+		transform: rotate(-6deg);
+	}
+}
+/* 5px·3px 두 번 톡톡, 1.6s 주기 중 절반은 정지. 화면당 하나(가장 중요한 CTA)만.
+ * 끝없는 반복이 거슬리면 .once 로 3회 후 멈춤(game-ui 처방 23) */
+.nudge-arrow {
+	display: inline-block;
+	animation: nudge 1.6s var(--ease-std) infinite;
+}
+.nudge-arrow.once {
+	animation-iteration-count: 3;
+	animation-delay: 1.2s;
+}
+@keyframes nudge {
+	0%,
+	55%,
+	100% {
+		transform: translateX(0);
+	}
+	20% {
+		transform: translateX(5px);
+	}
+	35% {
+		transform: translateX(0);
+	}
+	45% {
+		transform: translateX(3px);
+	}
+}
+.press:active .nudge-arrow,
+.tap:active .nudge-arrow {
+	animation: none;
+	transform: translateX(6px);
+}
+@media (prefers-reduced-motion: reduce) {
+	.nudge-arrow {
+		animation: none;
+	}
+}
+/* 마크업: <span class="spin" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></span> */
+.spin {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 24px;
+}
+.spin i {
+	display: block;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--accent);
+	animation: hop 900ms var(--ease-out-soft) infinite;
+}
+.spin i:nth-child(2) {
+	animation-delay: 120ms;
+	background: var(--mustard);
+}
+.spin i:nth-child(3) {
+	animation-delay: 240ms;
+	background: var(--accent-2);
+}
+@keyframes hop {
+	0%,
+	80%,
+	100% {
+		transform: translateY(0) scale(1);
+	}
+	40% {
+		transform: translateY(-8px) scale(1.1);
+	}
+}
+@keyframes spin-fade {
+	50% {
+		opacity: 0.35;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	/* 전역 규칙이 iteration을 1로 만들므로 !important로 깜빡임만 살린다 — 로딩 신호는 남긴다 */
+	.spin i {
+		animation: spin-fade 1.2s ease-in-out infinite !important;
+		animation-duration: 1.2s !important;
+		animation-iteration-count: infinite !important;
+	}
+}
+/* 8px 위로 · 300ms · 간격 50ms(30~80 범위). Svelte each의 i를 style="--i:{i}"로 넣는다.
+ * 적용 전 기존 .rise 사용 파일 1곳을 열어 겹치지 않는지 확인할 것. 등장 중에도 터치는 막지 않는다. */
+.rise {
+	animation: rise var(--dur-m) var(--ease-out) both;
+	animation-delay: calc(var(--i, 0) * 50ms);
+}
+@supports (animation-delay: calc(sibling-index() * 1ms)) {
+	.rise-auto > * {
+		animation: rise var(--dur-m) var(--ease-out) both;
+		animation-delay: calc((sibling-index() - 1) * 50ms);
+	}
+}
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+/* 시트 · 결과 카드 안착(덜 튐) */
+.rise-soft {
+	animation: rise-soft 400ms var(--ease-spring-soft) both;
+}
+@keyframes rise-soft {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.rise,
+	.rise-auto > *,
+	.rise-soft {
+		animation: rise-fade 200ms ease both !important;
+		animation-delay: 0ms !important;
+	}
+}
+@keyframes rise-fade {
+	from {
+		opacity: 0;
+	}
+}
+/* M3 공유 축: 나감 90ms 먼저 사라지고, 들어옴 210ms(90ms 지연), 이동은 30px 300ms.
+ * 사용: document.startViewTransition ? document.startViewTransition(() => next()) : next()
+ * 문제 카드에만 view-transition-name:question — 같은 이름이 화면에 둘이면 전환이 건너뛰어진다. */
+.q-card {
+	view-transition-name: question;
+}
+::view-transition-old(question) {
+	animation:
+		90ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out,
+		300ms cubic-bezier(0.4, 0, 0.2, 1) both slide-to-left;
+}
+::view-transition-new(question) {
+	animation:
+		210ms cubic-bezier(0, 0, 0.2, 1) 90ms both vt-fade-in,
+		300ms cubic-bezier(0.4, 0, 0.2, 1) both slide-from-right;
+}
+@keyframes vt-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes vt-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes slide-from-right {
+	from {
+		transform: translateX(30px);
+	}
+}
+@keyframes slide-to-left {
+	to {
+		transform: translateX(-30px);
+	}
+}
+/* View Transitions 미지원(구형 Safari) 대체: 클래스 방식 */
+.q-leave {
+	animation: q-out 160ms var(--ease-exit) forwards;
+}
+.q-enter {
+	animation: q-in 280ms var(--ease-out-soft) both;
+}
+@keyframes q-out {
+	to {
+		transform: translateX(-24px);
+		opacity: 0;
+	}
+}
+@keyframes q-in {
+	from {
+		transform: translateX(32px);
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+	::view-transition-old(root),
+	::view-transition-old(question) {
+		animation: 200ms ease both vt-fade-out !important;
+	}
+	::view-transition-new(root),
+	::view-transition-new(question) {
+		animation: 200ms ease both vt-fade-in !important;
+	}
+	.q-leave,
+	.q-enter {
+		animation: rise-fade 200ms ease both !important;
+	}
+}
+/* 진행 막대 — width 대신 scaleX */
+.pbar {
+	height: 14px;
+	border-radius: var(--radius-pill);
+	background: #e4dac8;
+	box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.06);
+	overflow: hidden;
+}
+.pbar > b {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--accent);
+	transform-origin: left;
+	transform: scaleX(var(--p, 0));
+	transition: transform var(--dur-l) var(--ease-pop);
+	position: relative;
+}
+.pbar > b::after {
+	/* 광택 줄 — Duolingo 관찰값(가설) */
+	content: '';
+	position: absolute;
+	left: 8px;
+	right: 8px;
+	top: 3px;
+	height: 3px;
+	border-radius: var(--radius-pill);
+	background: rgba(255, 255, 255, 0.35);
+}
+
+/* 판정 하단 시트 */
+.judge-sheet {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 40;
+	max-width: var(--maxw);
+	margin: 0 auto;
+	padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+	border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+	box-shadow: var(--shadow-sheet);
+	transform: translateY(100%);
+	transition: transform 300ms var(--ease-drawer); /* 닫힘은 들어올 때보다 짧게 */
+}
+.judge-sheet.show {
+	transform: translateY(0);
+	transition-duration: 400ms;
+}
+.judge-sheet.ok {
+	background: var(--correct-bg);
+	color: var(--accent-text);
+}
+.judge-sheet.no {
+	background: var(--wrong-bg);
+	color: var(--wrong-ink);
+}
+
+/* 스티커 라벨(NEW · 오늘 · 연속 3일) — 한 화면 2개 이하 */
+.sticker {
+	display: inline-block;
+	padding: 4px 10px;
+	border-radius: var(--radius-pill);
+	background: var(--gold);
+	color: #3b2f12;
+	font-size: 12px;
+	font-weight: 800;
+	border: 2px solid #fff;
+	box-shadow: 0 2px 0 hsl(var(--shadow-color) / 0.18), 0 4px 10px -4px hsl(var(--shadow-color) / 0.3);
+	transform: rotate(-4deg);
+}
+.sticker.tilt-r {
+	transform: rotate(3deg);
+}
+
+/* 놀이 카드(GameCards .game 대체 모양) */
+.play-card {
+	background: var(--panel);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-2);
+	border: 0;
+}
+
+/* 공통 포커스 · 터치 */
+:focus-visible {
+	outline: 3px solid var(--accent-text);
+	outline-offset: 2px;
+}
+
+/* 스켈레톤 (4-3) */
+[aria-busy='true'] .sk {
+	background-color: #e6dccb;
+	border-radius: var(--radius-sm);
+}
+@media (prefers-reduced-motion: no-preference) {
+	[aria-busy='true'] .sk {
+		background-image: linear-gradient(110deg, transparent 30%, #f6f0e4 50%, transparent 70%);
+		background-size: 200% 100%;
+		background-attachment: fixed;
+		animation: sk 1.8s linear infinite;
+	}
+}
+@keyframes sk {
+	from { background-position: 150% 0; }
+	to { background-position: -50% 0; }
 }

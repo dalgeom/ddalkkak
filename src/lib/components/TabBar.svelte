@@ -54,11 +54,27 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
+	.tabs a {
+		-webkit-tap-highlight-color: transparent;
+		transition: color var(--dur-s) var(--ease-out), transform var(--dur-press) var(--ease-out);
+	}
+	.tabs a:active {
+		transform: scale(0.92);
+	}
 	.tabs a.on {
 		color: var(--accent-text);
 	}
 	.tabs a.on svg {
 		stroke-width: 2.2;
+		animation: tab-pop var(--dur-spring) var(--ease-spring) both;
+	}
+	@keyframes tab-pop {
+		from {
+			transform: scale(0.8);
+		}
+		to {
+			transform: scale(1);
+		}
 	}
 
 	/* 휴대폰 — 화면 아래 */
@@ -72,7 +88,8 @@
 		grid-template-columns: repeat(3, 1fr);
 		/* 불투명 배경. 흐림(backdrop-filter)은 아이폰 사파리에서 다른 층이 움직일 때 검게 번쩍인다 */
 		background: var(--panel);
-		border-top: 1px solid var(--border);
+		border-top: 0;
+		box-shadow: 0 -1px 0 hsl(var(--shadow-color) / 0.08), 0 -6px 18px hsl(var(--shadow-color) / 0.06);
 		/* 아이폰 홈 바(쓸어 올리기) 위로 띄운다 — viewport-fit=cover라 env()가 홈 바 높이를 준다.
 		   홈 바가 없는 화면(사파리 아래 도구 막대 · 안드로이드)에서도 바닥에서 14px는 띄운다 */
 		padding: 6px max(8px, env(safe-area-inset-right)) max(14px, calc(env(safe-area-inset-bottom) + 6px))
@@ -99,12 +116,12 @@
 	.top a {
 		gap: 6px;
 		padding: 7px 11px;
-		border-radius: 10px;
+		border-radius: var(--radius-pill);
 		font-size: 14px;
 	}
 	.top a.on {
 		background: var(--panel);
-		border: 1px solid var(--border);
+		box-shadow: var(--shadow-1);
 	}
 	.top svg {
 		width: 18px;

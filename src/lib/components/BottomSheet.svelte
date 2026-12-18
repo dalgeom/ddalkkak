@@ -301,7 +301,7 @@
 		margin: 0 auto;
 		pointer-events: none;
 		transform: translateY(100%);
-		transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+		transition: transform 0.4s var(--ease-drawer);
 	}
 	.sheet.show {
 		transform: translateY(0);
@@ -312,8 +312,8 @@
 		flex-direction: column;
 		max-height: 88dvh;
 		background: var(--panel);
-		border-radius: 22px 22px 0 0;
-		box-shadow: 0 -10px 30px rgba(30, 26, 20, 0.2);
+		border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+		box-shadow: var(--shadow-sheet);
 		transition:
 			transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
 			height 0.28s cubic-bezier(0.22, 1, 0.36, 1);

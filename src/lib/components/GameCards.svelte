@@ -323,11 +323,19 @@
 	}
 	.game {
 		background: var(--panel);
-		border: 1px solid var(--border-strong);
-		border-radius: 18px;
+		border: 0;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		transition:
+			transform var(--dur-press) var(--ease-out),
+			box-shadow var(--dur-s) var(--ease-out);
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
+	}
+	.game:has(.main:active) {
+		transform: scale(0.97);
+		box-shadow: var(--shadow-1);
 	}
 	.main {
 		display: flex;
@@ -337,6 +345,7 @@
 		text-decoration: none;
 		color: inherit;
 		flex: 1;
+		-webkit-tap-highlight-color: transparent;
 	}
 	.full .main {
 		flex-direction: row;
@@ -345,7 +354,7 @@
 	}
 	.vis {
 		height: 72px;
-		border-radius: 12px;
+		border-radius: var(--radius-sm);
 		background: var(--panel-2);
 		display: flex;
 		align-items: center;

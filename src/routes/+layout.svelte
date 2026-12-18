@@ -164,9 +164,9 @@
 		--led-lift: #ff9f40;
 
 		/* ── 모션 ── */
-		--dur-tap: 120ms;
+		--dur-tap: 160ms;
 		--dur-move: 150ms;
-		--ease-out: ease-out;
+		--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
 		/* ── 타이포·보조 토큰 ──
 		   ProblemView·아카이브 상세 등 이전 컴포넌트가 참조하는 토큰. 정의가 없으면
@@ -191,9 +191,70 @@
 		/* ── 형태 ── */
 		--seg-r: 3px;
 		--seg-off: rgba(44, 40, 34, 0.12);
-		--radius: 18px;
+		--radius: 20px;
 		/* 모바일 우선. 데스크톱도 같은 컴포넌트를 480px 열로 중앙에 세운다. */
 		--maxw: 480px;
+
+		/* ── 12/18 디자인 시스템(docs/design-system.md 2-2) ──
+		   흰 글자 대비: #2f8f5b ≈ 4.0:1, #c0632e ≈ 4.15:1 → 작은 글자 AA 미달.
+		   원색은 면 · 막대 · 아이콘 · 굵은 큰 글자에만. */
+		--btn-face: #277a4d;
+		--btn-edge: #1a5a37;
+		--btn2-face: #a9531f;
+		--btn2-edge: #7c3a12;
+		--accent-2-text: #a14e1f;
+		--ink-strong: #191f28;
+		--green-tint: #e3f1e6;
+		--green-tint-ink: #1f5c3c;
+		--orange-tint: #fbe9dc;
+		--orange-tint-ink: #8a3f14;
+		--wrong-bg: #fbe4dc;
+		--wrong-ink: #9a3a14;
+		--mustard: #d9a03a;
+		--mustard-edge: #a8771f;
+		--pink: #e98aa5;
+		--sky: #7cc4e8;
+		--hl: rgba(47, 143, 91, 0.22);
+		--hl-warm: rgba(246, 211, 78, 0.55);
+
+		--shadow-color: 36deg 35% 30%;
+		--shadow-1: 0 1px 4px hsl(var(--shadow-color) / 0.1);
+		--shadow-2: 0 1px 1px hsl(var(--shadow-color) / 0.05), 0 2px 2px hsl(var(--shadow-color) / 0.05),
+			0 4px 4px hsl(var(--shadow-color) / 0.05), 0 8px 16px hsl(var(--shadow-color) / 0.06),
+			0 0 0 1px hsl(36deg 30% 40% / 0.06);
+		--shadow-3: 0 2px 4px hsl(var(--shadow-color) / 0.08), 0 4px 8px hsl(var(--shadow-color) / 0.08),
+			0 8px 16px hsl(var(--shadow-color) / 0.08), 0 16px 32px hsl(var(--shadow-color) / 0.08);
+		--shadow-sheet: 0 -2px 4px hsl(var(--shadow-color) / 0.08), 0 -8px 24px hsl(var(--shadow-color) / 0.12);
+
+		--radius-xs: 8px;
+		--radius-sm: 12px;
+		--radius-md: 16px;
+		--radius-lg: 20px;
+		--radius-xl: 24px;
+		--radius-pill: 9999px;
+
+		--dur-press: 80ms;
+		--dur-xs: 100ms;
+		--dur-s: 200ms;
+		--dur-m: 300ms;
+		--dur-l: 500ms;
+		--dur-spring: 550ms;
+		--ease-out-soft: cubic-bezier(0.3, 0.7, 0.4, 1);
+		--ease-std: cubic-bezier(0.2, 0, 0, 1);
+		--ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+		--ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+		--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+		--ease-spring: var(--ease-pop);
+		--ease-spring-soft: var(--ease-pop);
+	}
+	@supports (animation-timing-function: linear(0, 1)) {
+		:global(:root) {
+			/* 감쇠 0.5 스프링, 고점 1.16, 0.55s에 멈춤 */
+			--ease-spring: linear(0, 0.086, 0.288, 0.53, 0.76, 0.946, 1.072, 1.142, 1.163, 1.151, 1.118, 1.079,
+				1.041, 1.01, 0.989, 0.977, 0.973, 0.975, 0.98, 0.987, 0.993, 0.998, 1);
+			--ease-spring-soft: linear(0, 0.098, 0.306, 0.531, 0.726, 0.871, 0.965, 1.018, 1.042, 1.046, 1.04, 1.03,
+				1.02, 1.011, 1.005, 1.001, 1);
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		:global(*) {
@@ -203,9 +264,15 @@
 			scroll-behavior: auto !important;
 		}
 	}
-	:global(::view-transition-old(root)),
+	/* 쪽 전환: 탭바는 고정, 본문만 나감 90ms → 들어옴 210ms(앱 느낌) */
+	:global(nav.tabs.bottom) {
+		view-transition-name: tabbar;
+	}
+	:global(::view-transition-old(root)) {
+		animation: 90ms var(--ease-exit) both vt-fade-out;
+	}
 	:global(::view-transition-new(root)) {
-		animation-duration: 200ms;
+		animation: 210ms var(--ease-enter) 90ms both vt-fade-in;
 	}
 	:global(*) {
 		margin: 0;
