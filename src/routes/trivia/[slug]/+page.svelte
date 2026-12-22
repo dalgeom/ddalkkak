@@ -88,6 +88,30 @@
 		</section>
 	{/if}
 
+	{#if data.category.firstLines}
+		<!-- 소개 글은 「첫 문장으로 물어요」라는데 첫 문장 문제가 모인 자리가 없었다(12/22) -->
+		<section class="sec">
+			<h2 class="sh">첫 문장으로 푸는 문학 퀴즈</h2>
+			<p class="sub">
+				소설 {data.category.firstLines.length}편의 첫 문장이에요. 어느 작품인지 떠올려 본 다음 정답을 열어 보세요.
+				외국 소설은 딸깍이 직접 옮겼어요.
+			</p>
+			<ol class="list">
+				{#each data.category.firstLines as f, i (f.title)}
+					<li class="q">
+						<div class="qhead"><span class="no">{i + 1}</span></div>
+						<p class="ask">{f.line}</p>
+						<details>
+							<summary>정답 보기</summary>
+							<p class="fl-ans"><b>{f.title}</b> — {f.author}, {f.year}</p>
+							<p class="fl-why">{f.why}</p>
+						</details>
+					</li>
+				{/each}
+			</ol>
+		</section>
+	{/if}
+
 	<!-- 검색으로 이 페이지에 떨어진 사람은 찾던 답만 읽고 나간다. 26문제와 해설을 다 지나야
 	     데일리로 가는 길이 나오면 늦다 — 목록에 들어가기 전에 한 줄로 알린다. -->
 
@@ -365,6 +389,29 @@
 		font-style: normal;
 		margin-left: 6px;
 		font-size: 12px;
+	}
+	/* 정답 접기 — /chosung/[slug]와 같은 모양 */
+	summary {
+		cursor: pointer;
+		font-size: 13px;
+		font-weight: 700;
+		color: var(--accent-text);
+	}
+	.fl-ans {
+		margin: 8px 0 0;
+		font-size: 14px;
+		line-height: 1.7;
+		word-break: keep-all;
+	}
+	.fl-ans b {
+		color: var(--accent-text);
+	}
+	.fl-why {
+		margin: 6px 0 0;
+		font-size: 13px;
+		line-height: 1.7;
+		color: var(--muted);
+		word-break: keep-all;
 	}
 	.pv-links {
 		margin: 10px 0 0 2px;
