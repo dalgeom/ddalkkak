@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-22-trivia-christmas',
+		date: '2026-12-22',
+		title: '상식 퀴즈에 크리스마스 분야가 생겼어요',
+		body: '순록은 누가 뿔이 날까요? X-mas의 X는 어디서 왔을까요? 초등부터 어른까지 학년별 크리스마스 상식 20문제를 해설과 함께 풀어 보세요.',
+		href: '/play?filter=trivia&field=christmas',
+		cta: '크리스마스 퀴즈 풀러 가기'
+	},
+	{
 		id: '2026-12-17-spot-difference',
 		date: '2026-12-17',
 		title: '새 놀이 — 틀린그림찾기',

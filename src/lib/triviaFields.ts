@@ -28,7 +28,8 @@ export const TRIVIA_FIELDS: [slug: string, name: string][] = [
 	['capital', '수도'],
 	['flag', '국기'],
 	['pure-korean', '순우리말'],
-	['neologism', '신조어']
+	['neologism', '신조어'],
+	['christmas', '크리스마스']
 ];
 
 export function fieldName(slug: string | null): string | null {
