@@ -248,6 +248,7 @@
 
 	<section class="sec ctas rise-soft">
 		<a class="cta press block" href="/cubenet">전개도 문제 풀러 가기 <span class="nudge-arrow" aria-hidden="true">→</span></a>
+		<a class="cta ghost press white block" href="/cubenet/nets">전개도 11가지 접어 보고 인쇄하기</a>
 		<a class="cta ghost press white block" href="/" use:ctaTrack={'foot'}>오늘의 10문제 풀러 가기</a>
 	</section>
 </article>

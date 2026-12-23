@@ -64,6 +64,7 @@ export const GET: RequestHandler = () => {
 		'',
 		'## 전개도',
 		`- [전개도 문제 푸는 법](${SITE}/cubenet/guide)`,
+		`- [주사위 전개도 11가지](${SITE}/cubenet/nets): 정육면체 전개도 11가지를 화면에서 접어 보고, 풀칠 날개가 달린 도안을 A4로 인쇄해요.`,
 		'',
 		'## 읽을거리',
 		...ARTICLES.map((a) => `- [${a.title}](${SITE}/read/${a.slug}): ${one(a.description)}`),

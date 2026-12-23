@@ -89,6 +89,8 @@ const PAGES: Entry[] = [
 	{ path: '/kkeut/words', freq: 'monthly', priority: '0.7', lastmod: '2026-11-16' },
 	{ path: '/chosung/find', freq: 'monthly', priority: '0.7', lastmod: '2026-11-05' },
 	{ path: '/cubenet/guide', freq: 'monthly', priority: '0.8' },
+	// 주사위 전개도 11가지(12/23) — 접어 보기 · 도안 인쇄 도구. 무리 나누는 법 · 접히지 않는 모양 글이 HTML에 있다
+	{ path: '/cubenet/nets', freq: 'monthly', priority: '0.7', lastmod: '2026-12-23' },
 	{ path: '/archive', freq: 'daily', priority: '0.8' },
 	{ path: '/guide', freq: 'monthly', priority: '0.6' },
 	{ path: '/about', freq: 'monthly', priority: '0.4' },

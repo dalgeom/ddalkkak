@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import FaceMark from './FaceMark.svelte';
 	import { FACES, type Cell } from '$lib/cubenet';
 
@@ -18,7 +19,8 @@
 		rotX = -22,
 		rotY = -38,
 		size = 50,
-		smooth = true
+		smooth = true,
+		mark
 	}: {
 		cells: Cell[];
 		faceOf: number[];
@@ -29,6 +31,8 @@
 		size?: number;
 		/** 슬라이더를 끄는 동안은 꺼야 한다 — 켜두면 손가락을 못 따라온다 */
 		smooth?: boolean;
+		/** 면 그림을 바꿔 끼운다(0~1 단위 상자). 없으면 문제용 기호 */
+		mark?: Snippet<[number]>;
 	} = $props();
 
 	type Dir = 'e' | 'w' | 's' | 'n';
@@ -104,7 +108,7 @@
 			: ''}"
 	>
 		<svg viewBox="0 0 1 1" width={size} height={size} aria-hidden="true">
-			<FaceMark face={faceOf[node.idx]} />
+			{#if mark}{@render mark(faceOf[node.idx])}{:else}<FaceMark face={faceOf[node.idx]} />{/if}
 		</svg>
 		{#each node.children as child (child.idx)}
 			{@render faceNode(child)}

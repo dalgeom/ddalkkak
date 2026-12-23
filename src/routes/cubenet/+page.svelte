@@ -241,6 +241,7 @@
 			</li>
 		</ul>
 		<a class="glink" href="/cubenet/guide">숫자로 정리한 전체 풀이법 보기 →</a>
+		<br /><a class="glink" href="/cubenet/nets">주사위 전개도 11가지 접어 보고 인쇄하기 →</a>
 	</section>
 
 	<OtherGames current="cube" />
