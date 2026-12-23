@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { CHOSUNG_CATEGORIES } from '$lib/data/chosung';
 import { CHOSUNG_WORDS, categoryBySlug, chosungOf, collisionsOf, shownCho } from '$lib/chosung';
 import { COUNTRY_REGION, REGION_ORDER } from '$lib/data/countryRegions';
+import { ANIMAL_GROUP, ANIMAL_GROUP_ORDER } from '$lib/data/animalGroups';
 import type { EntryGenerator } from './$types';
 
 // 낱말은 빌드에 박혀 있으니 요청마다 다시 만들 이유가 없다.
@@ -15,7 +16,8 @@ const NOUN: Record<string, string> = {
 	snack: '과자 이름',
 	movie: '영화 제목',
 	proverb: '속담',
-	drama: '드라마 제목'
+	drama: '드라마 제목',
+	insect: '곤충 이름'
 };
 
 export const entries: EntryGenerator = () => CHOSUNG_CATEGORIES.map((c) => ({ slug: c.slug }));
@@ -42,8 +44,9 @@ export function load({ params }) {
 	// 상한 8을 올리지 말 것 — 나라 · 과자 · 영화는 이미 쪽에 실리는 낱말이 절반을 넘는다.
 	// 나라: 쪽에 실리는 낱말 54/68(대표 10 · 글자 수 32 · 대륙 12), 게임에만 14 — 대륙 상한 3도 올리지 말 것.
 	// 속담은 상한 4: 쪽에 실리는 낱말 30/51(대표 10 · 글자 수 20), 게임에만 21 (12/16).
+	// 곤충은 상한 5: 이름이 52개뿐이라 8이면 쪽에 절반을 훌쩍 넘게 실린다 — 실리는 수는 chosung.test.ts가 묶는다 (12/23).
 	const rest = CHOSUNG_WORDS.filter((x) => x.category === c.slug && !c.featured.includes(x.word));
-	const cap = c.slug === 'proverb' ? 4 : 8;
+	const cap = c.slug === 'proverb' ? 4 : c.slug === 'insect' ? 5 : 8;
 	const nums = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
 	const lens = [...new Set(rest.map((x) => x.word.length))]
 		.sort((a, b) => a - b)
@@ -59,24 +62,25 @@ export function load({ params }) {
 	// 대륙으로 풀어 보기 — 나라 분야만. 대륙별 수 · 가장 많은 첫 초성은 나라 전체로 세고,
 	// 문제는 위 대표 · 글자 수 목록에 안 나온 것만 대륙당 앞에서 3개.
 	const shown = new Set([...c.featured, ...byLength.flatMap((g) => g.words.map((x) => x.word))]);
-	const regions =
-		c.slug === 'country'
-			? REGION_ORDER.map((name) => {
-					const all = CHOSUNG_WORDS.filter((x) => x.category === c.slug && COUNTRY_REGION[x.word] === name);
-					const first = new Map<string, number>();
-					for (const x of all) {
-						const k = chosungOf(x.word)[0];
-						first.set(k, (first.get(k) ?? 0) + 1);
-					}
-					const topCount = Math.max(0, ...first.values());
-					const top = [...first].filter(([, n]) => n === topCount).map(([k]) => k);
-					const picks = all
-						.filter((x) => !shown.has(x.word))
-						.slice(0, 3)
-						.map((x) => ({ cho: chosungOf(x.word), word: x.word, hint: x.hint }));
-					return { name, count: all.length, top, topCount, picks, words: all.map((x) => x.word) };
-				})
-			: [];
+	const groupBy = (order: string[], of: Record<string, string>) =>
+		order.map((name) => {
+			const all = CHOSUNG_WORDS.filter((x) => x.category === c.slug && of[x.word] === name);
+			const first = new Map<string, number>();
+			for (const x of all) {
+				const k = chosungOf(x.word)[0];
+				first.set(k, (first.get(k) ?? 0) + 1);
+			}
+			const topCount = Math.max(0, ...first.values());
+			const top = [...first].filter(([, n]) => n === topCount).map(([k]) => k);
+			const picks = all
+				.filter((x) => !shown.has(x.word))
+				.slice(0, 3)
+				.map((x) => ({ cho: chosungOf(x.word), word: x.word, hint: x.hint }));
+			return { name, count: all.length, top, topCount, picks, words: all.map((x) => x.word) };
+		});
+	const regions = c.slug === 'country' ? groupBy(REGION_ORDER, COUNTRY_REGION) : [];
+	// 무리로 풀어 보기(12/23) — 동물 분야만, 대륙 구역과 같은 틀. 쪽에 실리는 수는 animalGroups.test.ts가 묶는다.
+	const groups = c.slug === 'animal' ? groupBy(ANIMAL_GROUP_ORDER, ANIMAL_GROUP) : [];
 
 	// 링크에 쓰는 값만 보낸다 — 분야 객체를 통째로 실으면 남의 분야 낱말·본문이 모든 페이지에
 	// 직렬화된다(trivia/[slug] 주석, 2026-09-28).
@@ -93,6 +97,7 @@ export function load({ params }) {
 		lengths,
 		byLength,
 		regions,
+		groups,
 		collisions: collisionsOf(c.slug),
 		others
 	};

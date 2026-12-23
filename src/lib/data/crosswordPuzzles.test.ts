@@ -27,6 +27,16 @@ describe('오늘의 가로세로 낱말퍼즐', () => {
 				seen.set(w.answer, p.date);
 			}
 	});
+	/** 답을 두 글자 이상씩 둘로 나눈 조각이 열쇠에 모두 들어 있으면 답을 말한 것이다(12/23 — 「김치를 … 전용 냉장고」) */
+	const tells = (answer: string, clue: string) =>
+		Array.from({ length: Math.max(0, answer.length - 3) }, (_, i) => i + 2).some((k) => clue.includes(answer.slice(0, k)) && clue.includes(answer.slice(k)));
+	it('12/24부터는 열쇠가 답을 조각내어 말하지 않는다', () => {
+		for (const p of CROSSWORD_PUZZLES.filter((p) => p.date >= '2026-12-24'))
+			for (const [w, c] of Object.entries(p.clues)) expect(tells(w, c), `${p.date} ${w}`).toBe(false);
+	});
+	it('양성 대조 — 옛 열쇠를 넣으면 잡힌다', () => {
+		expect(tells('김치냉장고', '김장한 김치를 알맞게 익혀 오래 두는 전용 냉장고')).toBe(true);
+	});
 	it('덮어쓴 뜻풀이(defs)는 그 판의 낱말에만 있다', () => {
 		for (const p of CROSSWORD_PUZZLES)
 			for (const w of Object.keys(p.defs ?? {})) expect(p.clues[w], `${p.date} ${w}`).toBeDefined();

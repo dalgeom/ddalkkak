@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { chosungOf, isCorrect, collisionsOf, CHOSUNG_WORDS, CHOSUNG_BATCHES, SPACED } from './chosung';
+import { CHOSUNG_TOTAL, isRepeat, chosungOf, isCorrect, collisionsOf, CHOSUNG_WORDS, CHOSUNG_BATCHES, SPACED } from './chosung';
 import { CHOSUNG_CATEGORIES } from './data/chosung';
+import { load } from '../routes/chosung/[slug]/+page.server';
 
 const byWord = (w: string) => CHOSUNG_WORDS.find((x) => x.word === w)!;
 
@@ -80,6 +81,25 @@ describe('초성 묶음', () => {
 		const last = CHOSUNG_BATCHES[CHOSUNG_BATCHES.length - 1].counts;
 		for (const c of CHOSUNG_CATEGORIES) expect(last[c.slug], c.slug).toBe(c.words.length);
 		expect(new Set(CHOSUNG_WORDS.map((w) => w.category + w.word)).size).toBe(CHOSUNG_WORDS.length);
+	});
+});
+
+describe('곤충 분야(12/23)', () => {
+	it('동물과 겹치는 열 낱말은 되풀이로 표시되고, 총수는 한 번만 센다', () => {
+		const rep = CHOSUNG_WORDS.filter(isRepeat);
+		expect(rep.map((w) => w.category)).toEqual(Array(10).fill('insect'));
+		expect(CHOSUNG_WORDS.length).toBe(751);
+		expect(CHOSUNG_TOTAL).toBe(741);
+	});
+	it('쪽에 실리는 낱말은 30개 이하', () => {
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		const d = load({ params: { slug: 'insect' } } as any)!;
+		expect(new Set([...d.items.map((x) => x.word), ...d.byLength.flatMap((g) => g.words.map((x) => x.word))]).size).toBeLessThanOrEqual(30);
+	});
+	it('나방 문제에 나비를 쳐도, 쇠똥구리에 소똥구리를 쳐도 맞다', () => {
+		const w = (x: string) => CHOSUNG_WORDS.find((y) => y.category === 'insect' && y.word === x)!;
+		expect(isCorrect(w('나방'), '나비')).toBe(true);
+		expect(isCorrect(w('쇠똥구리'), '소똥구리')).toBe(true);
 	});
 });
 

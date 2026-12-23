@@ -3,7 +3,7 @@
 	import { pushState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { track } from '$lib/analytics';
-	import { CHOSUNG_WORDS, chosungOf, categoryBySlug, shownWord, shownCho, type ChosungWord } from '$lib/chosung';
+	import { CHOSUNG_WORDS, CHOSUNG_TOTAL, isRepeat, chosungOf, categoryBySlug, shownWord, shownCho, type ChosungWord } from '$lib/chosung';
 	import { CHOSUNG_TIERS } from '$lib/chosungTiers';
 	import OtherGames from '$lib/components/OtherGames.svelte';
 
@@ -38,7 +38,7 @@
 	let ended = $derived(pos >= deck.length);
 	let cur = $derived(ended ? null : deck[pos]);
 	let catName = $derived(cat === 'all' ? '전체' : (categoryBySlug(cat)?.name ?? ''));
-	let total = $derived(data.cats.reduce((s, c) => s + c.count, 0));
+	const total = CHOSUNG_TOTAL;
 	/** 같은 분야에서 초성이 똑같은 다른 낱말 — 진행자가 「이것도 정답」을 바로 판단하게 */
 	let alsoOk = $derived.by(() => {
 		if (!cur) return [];
@@ -50,7 +50,7 @@
 	const tierOf = (w: ChosungWord) => CHOSUNG_TIERS[w.word] ?? 3;
 
 	function build(): ChosungWord[] {
-		let pool = CHOSUNG_WORDS.filter((w) => cat === 'all' || w.category === cat);
+		let pool = CHOSUNG_WORDS.filter((w) => cat === 'all' ? !isRepeat(w) : w.category === cat);
 		const leveled = pool.filter((w) => (level === 'easy' ? tierOf(w) <= 2 : level === 'hard' ? tierOf(w) >= 3 : true));
 		if (leveled.length >= Math.min(size, 10)) pool = leveled;
 		const shuffled = [...pool];

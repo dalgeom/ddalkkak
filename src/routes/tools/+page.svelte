@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { track } from '$lib/analytics';
 	import OtherGames from '$lib/components/OtherGames.svelte';
-	import { CHOSUNG_WORDS } from '$lib/chosung';
+	import { CHOSUNG_TOTAL } from '$lib/chosung';
 	import { TRIVIA } from '$lib/trivia';
 	import { KKEUT_WORDS } from '$lib/data/kkeutMeta';
 	import { MATCH_ANSWERS } from '$lib/matchAnswers';
@@ -22,7 +22,7 @@
 				{
 					href: '/chosung/show',
 					name: '초성 퀴즈 띄우기',
-					line: `${CHOSUNG_WORDS.length.toLocaleString()}낱말에서 분야 · 난이도 · 문제 수를 골라 초성을 크게 띄워요. 누를 때마다 힌트 → 정답.`,
+					line: `${CHOSUNG_TOTAL.toLocaleString()}낱말에서 분야 · 난이도 · 문제 수를 골라 초성을 크게 띄워요. 누를 때마다 힌트 → 정답.`,
 					who: '국어 시간 · 아이스브레이킹 · 경로당'
 				},
 				{

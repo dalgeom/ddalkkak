@@ -6,7 +6,7 @@
 	import OtherGames from '$lib/components/OtherGames.svelte';
 	import PrintSheet from '$lib/components/PrintSheet.svelte';
 	import { CHOSUNG_CATEGORIES } from '$lib/data/chosung';
-	import { CHOSUNG_WORDS, chosungOf, shownCho, shownWord, type ChosungWord } from '$lib/chosung';
+	import { CHOSUNG_WORDS, CHOSUNG_TOTAL, isRepeat, chosungOf, shownCho, shownWord, type ChosungWord } from '$lib/chosung';
 	import { CHOSUNG_TIERS } from '$lib/chosungTiers';
 	import { MAKE_RULES, makeProblems, type Made, type MakeRule } from '$lib/matchMake';
 	import { RULE_LABEL, parseCells, pretty } from '$lib/matchSolve';
@@ -46,7 +46,7 @@
 	}
 
 	function makeCho(): ChosungWord[] {
-		let pool = CHOSUNG_WORDS.filter((w) => cat === 'all' || w.category === cat);
+		let pool = CHOSUNG_WORDS.filter((w) => cat === 'all' ? !isRepeat(w) : w.category === cat);
 		if (easy) {
 			const e = pool.filter((w) => tierOf(w) <= 2);
 			if (e.length >= Math.min(choSize, 10)) pool = e;
@@ -137,7 +137,7 @@
 	<title>초성 퀴즈 · 성냥개비 문제 학습지 만들기 — A4로 인쇄, 답지 포함 | 딸깍</title>
 	<meta
 		name="description"
-		content="초성 퀴즈 {CHOSUNG_WORDS.length}낱말과 성냥개비 문제를 A4 학습지로 바로 인쇄해요. 분야 · 난이도 · 문제 수를 고르면 둘째 장에 답이 붙어요. 돌봄 교실 · 복지관 · 숙제용, 무료."
+		content="초성 퀴즈 {CHOSUNG_TOTAL}낱말과 성냥개비 문제를 A4 학습지로 바로 인쇄해요. 분야 · 난이도 · 문제 수를 고르면 둘째 장에 답이 붙어요. 돌봄 교실 · 복지관 · 숙제용, 무료."
 	/>
 	<link rel="canonical" href="https://ddalkkak.app/print" />
 	<meta property="og:title" content="초성 퀴즈 · 성냥개비 문제 학습지 만들기 | 딸깍" />

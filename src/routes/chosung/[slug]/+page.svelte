@@ -137,6 +137,38 @@
 		</section>
 	{/if}
 
+	{#if data.groups.length}
+		<section class="sec lens">
+			<h2 class="sh">무리로 풀어 보기</h2>
+			<p class="sub">
+				동물 {data.count}개를 무리로 나누면 {data.groups.map((g) => `${g.name} ${g.count}`).join(' · ')}입니다. 고래 · 돌고래 · 물개 · 바다표범은 젖먹이동물이지만
+				물에 사는 동물로 셌습니다. 위 목록에 안 나온 동물을 무리마다 몇 개씩 골랐습니다. 어느 무리인지 알고 보면 후보가 확 줄어요.
+			</p>
+			{#each data.groups as g (g.name)}
+				<h3 class="lh">{g.name} {g.count}개</h3>
+				<p class="sub">
+					첫 초성은 {g.top.join(' · ')}{g.top.length > 1 ? '이 각각' : '이'} {g.topCount}개로 가장 많습니다.
+				</p>
+				{#if g.picks.length}
+					<ol class="list">
+						{#each g.picks as q (q.word)}
+							<li class="q">
+								<span class="cho">{q.cho}</span>
+								<details>
+									<summary>정답 보기</summary>
+									<p class="ans"><b>{shownWord(q.word)}</b> — {q.hint}</p>
+								</details>
+							</li>
+						{/each}
+					</ol>
+				{/if}
+				{#if g.name === '곤충과 작은 벌레'}
+					<p class="sub more"><a href="/chosung/insect">곤충 초성 퀴즈</a>에는 장수풍뎅이 · 귀뚜라미처럼 곤충 이름만 따로 모았습니다.</p>
+				{/if}
+			{/each}
+		</section>
+	{/if}
+
 	{#if data.collisions.length}
 		<section class="sec">
 			<h2 class="sh">초성이 같은 {data.category.name}</h2>
@@ -199,6 +231,13 @@
 		word-break: keep-all;
 		background: none;
 		padding: 0 2px;
+	}
+	.more {
+		margin-top: 10px;
+	}
+	.more a {
+		color: var(--accent-text);
+		font-weight: 700;
 	}
 	.lh {
 		font-size: 15px;

@@ -212,7 +212,9 @@ export const CHOSUNG_BATCHES: { fromDay: number; counts: Record<string, number> 
 	// 12/16 묶음 — 속담 분야 새로 (51)
 	{ fromDay: 20804, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 85, proverb: 51 } },
 	// 12/19 묶음 — 드라마 분야 새로 (60)
-	{ fromDay: 20806, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 85, proverb: 51, drama: 60 } }
+	{ fromDay: 20806, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 85, proverb: 51, drama: 60 } },
+	// 12/24 묶음 — 곤충 분야 새로 (52, 앞의 열은 동물 분야에도 있다)
+	{ fromDay: 20811, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 85, proverb: 51, drama: 60, insect: 52 } }
 ];
 
 const toWord = (slug: string) => ([word, hint, alts]: ChosungEntry) => ({ word, hint, alts: alts ?? [], category: slug });
@@ -222,6 +224,16 @@ export const CHOSUNG_WORDS: ChosungWord[] = CHOSUNG_BATCHES.flatMap((b, bi) =>
 		c.words.slice(bi ? CHOSUNG_BATCHES[bi - 1].counts[c.slug] ?? 0 : 0, b.counts[c.slug] ?? 0).map(toWord(c.slug))
 	)
 );
+
+/**
+ * 앞 분야에 이미 나온 낱말인가 — 곤충 분야의 나비 · 매미 등 열 개는 동물 분야에도 있다(12/23).
+ * 분야를 고르면 그대로 나오고, 전체에서 섞어 뽑는 곳과 단계 판에서는 한 번만 나오게 뺀다.
+ */
+const FIRST = new Map<string, ChosungWord>();
+for (const w of CHOSUNG_WORDS) if (!FIRST.has(w.word)) FIRST.set(w.word, w);
+export const isRepeat = (w: ChosungWord) => FIRST.get(w.word) !== w;
+/** 겹치는 낱말을 한 번만 센 수 — 화면에 적는 총수는 이것을 쓴다 */
+export const CHOSUNG_TOTAL = FIRST.size;
 
 export function categoryBySlug(slug: string) {
 	return CHOSUNG_CATEGORIES.find((c) => c.slug === slug);

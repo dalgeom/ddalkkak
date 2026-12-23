@@ -53,6 +53,6 @@ describe('나라 대륙 구역', () => {
 
 	it('다른 분야에는 대륙 구역이 없다', () => {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		expect(load({ params: { slug: 'animal' } } as any)!.regions).toEqual([]);
+		expect(load({ params: { slug: 'food' } } as any)!.regions).toEqual([]);
 	});
 });

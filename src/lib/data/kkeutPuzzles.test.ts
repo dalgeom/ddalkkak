@@ -38,6 +38,17 @@ describe('오늘의 끝말잇기 퍼즐', () => {
 				expect(g.end, `${p.date} rand=${r}`).toBe('win');
 			}
 	});
+	/** 12/24 이후 판 가운데 시작 낱말이나 정답 첫 수가 앞서 나온 적 있는 날(12/23 — 12/8 판이 12/24에 그대로 다시 들어가 있었다) */
+	const repeats = (list: { date: string; start: string; line: string[] }[]) =>
+		list.filter((p, i) => p.date >= '2026-12-24' && list.slice(0, i).some((q) => q.start === p.start || q.line[0] === p.line[0])).map((p) => p.date);
+	it('12/24부터는 시작 낱말도 정답 첫 수도 되풀이하지 않는다', () => {
+		expect(repeats(KKEUT_PUZZLES)).toEqual([]);
+	});
+	it('양성 대조 — 옛 12/24 · 12/29 판을 넣으면 되풀이로 잡힌다', () => {
+		const put = (date: string, start: string, w: string) => KKEUT_PUZZLES.map((p) => (p.date === date ? { date, start, line: [w] } : p));
+		expect(repeats(put('2026-12-24', '가마솥', '솥뚜껑'))).toEqual(['2026-12-24']);
+		expect(repeats(put('2026-12-29', '검정콩', '콩기름'))).toEqual(['2026-12-29']);
+	});
 	it('오늘부터 7일치가 늘 준비되어 있다', () => {
 		const from = Math.max(kstDayNumber(Date.now()), KKEUT_FIRST_DAY);
 		for (let k = 0; k < 7; k++) expect(puzzleFor(from + k), dateOf(from + k)).not.toBeNull();

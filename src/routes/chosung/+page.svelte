@@ -7,7 +7,7 @@
 	import { track } from '$lib/analytics';
 	import { kstDayNumber } from '$lib/game';
 	import { CHOSUNG_CATEGORIES } from '$lib/data/chosung';
-	import { CHOSUNG_WORDS, chosungOf, isCorrect, categoryBySlug, shownWord, shownCho } from '$lib/chosung';
+	import { CHOSUNG_WORDS, CHOSUNG_TOTAL, isRepeat, chosungOf, isCorrect, categoryBySlug, shownWord, shownCho } from '$lib/chosung';
 	import PushPrompt from '$lib/components/PushPrompt.svelte';
 	import DailyNext from '$lib/components/DailyNext.svelte';
 
@@ -70,7 +70,7 @@
 	}
 
 	function pick(cat: string): number {
-		const inCat = CHOSUNG_WORDS.map((w, i) => ({ w, i })).filter(({ w }) => cat === 'all' || w.category === cat);
+		const inCat = CHOSUNG_WORDS.map((w, i) => ({ w, i })).filter(({ w }) => cat === 'all' ? !isRepeat(w) : w.category === cat);
 		let pool = inCat.filter(({ i }) => !done.includes(i));
 		if (!pool.length) {
 			// 그 분야를 다 풀었으면 그 분야만 다시 섞는다 — 다른 분야 기록은 남긴다
@@ -158,7 +158,7 @@
 		if (c && categoryBySlug(c)) start({ type: 'free', cat: c });
 	});
 
-	const total = CHOSUNG_WORDS.length;
+	const total = CHOSUNG_TOTAL;
 
 </script>
 

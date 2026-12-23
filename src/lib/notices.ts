@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-23-chosung-insect',
+		date: '2026-12-23',
+		title: '초성 퀴즈에 곤충 52개가 생겼어요',
+		body: 'ㅈㅅㅍㄷㅇ는 무슨 곤충일까요? 나비 · 매미부터 소금쟁이 · 길앞잡이까지, 생김새와 버릇 힌트를 보며 초성으로 이름을 맞혀 보세요.',
+		href: '/chosung#fields',
+		cta: '초성 퀴즈에서 곤충 고르기'
+	},
+	{
 		id: '2026-12-22-trivia-christmas',
 		date: '2026-12-22',
 		title: '상식 퀴즈에 크리스마스 분야가 생겼어요',
