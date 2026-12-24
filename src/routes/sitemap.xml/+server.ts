@@ -44,6 +44,8 @@ const PAGES: Entry[] = [
 	// 11/11: 유형 첫 화면 넷을 도로 넣는다. 위 「이미 1위」는 네이버 이야기다 — 구글에서 「성냥개비 문제」는
 	// 15~20위(2쪽)이고 사이트 노출이 주 30회 안팎이다. 넷 다 SSR 본문 960~1,300자에 noindex가 없고,
 	// 사람이 검색해 들어오는 문 자체라 구글에 「이 쪽이 대표」라고 알려 줄 이유가 생겼다.
+	// 놀이 전체(12/24) — 모든 놀이 쪽을 HTML로 잇는 허브인데 빠져 있었다
+	{ path: '/games', freq: 'weekly', priority: '0.8' },
 	{ path: '/matchstick', freq: 'daily', priority: '0.9', lastmod: '2026-11-11' },
 	{ path: '/chosung', freq: 'daily', priority: '0.9', lastmod: '2026-11-11' },
 	{ path: '/cubenet', freq: 'daily', priority: '0.8', lastmod: '2026-11-11' },
