@@ -36,6 +36,6 @@ describe('동물 무리 구역', () => {
 
 	it('다른 분야에는 무리 구역이 없다', () => {
 		expect(at('country').groups).toEqual([]);
-		expect(at('food').groups).toEqual([]);
+		expect(at('snack').groups).toEqual([]);
 	});
 });

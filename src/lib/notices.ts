@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-24-new-year',
+		date: '2026-12-24',
+		title: '설날 · 새해 퀴즈 20문제가 생겼어요',
+		body: '제야의 종은 몇 번 칠까요? 새해 첫 해는 어디서 가장 먼저 뜰까요? 초등부터 어른까지, 식구끼리 번갈아 내기 좋은 문제를 모았어요.',
+		href: '/play?filter=trivia&field=new-year',
+		cta: '설날 · 새해 퀴즈 풀기'
+	},
+	{
 		id: '2026-12-23-chosung-insect',
 		date: '2026-12-23',
 		title: '초성 퀴즈에 곤충 52개가 생겼어요',

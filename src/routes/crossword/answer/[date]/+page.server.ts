@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { kstDayNumber } from '$lib/game';
 import { parseGrid } from '$lib/crossword';
 import { CROSSWORD_FIRST_DAY, CROSSWORD_PUZZLES } from '$lib/data/crosswordPuzzles';
+import { CROSSWORD_NOTES } from '$lib/data/crosswordNotes';
 import type { EntryGenerator } from './$types';
 
 // 지난 오늘의 낱말퍼즐 해설(2026-11-17) — 정답 판 · 열쇠 · 사전 뜻을 HTML에 굽는다. 오늘 · 앞날 판은 굽지 않는다(끝말잇기 해설과 같다).
@@ -38,6 +39,7 @@ export async function load({ params, fetch }) {
 		black: g.black,
 		numbers: g.numbers,
 		words,
+		note: CROSSWORD_NOTES[p.date] ?? '',
 		prev: CROSSWORD_PUZZLES[i - 1]?.date ?? null,
 		next: past()[i + 1]?.date ?? null
 	};

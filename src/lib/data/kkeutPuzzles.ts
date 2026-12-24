@@ -67,6 +67,14 @@ export const KKEUT_PUZZLES: KkeutPuzzle[] = [
 	{ date: '2026-12-28', start: '건강', line: ['강기슭'] },
 	{ date: '2026-12-29', start: '건설', line: ['설빔'] },
 	{ date: '2026-12-30', start: '감상문', line: ['문밖'] },
+	{ date: '2026-12-31', start: '목소리', line: ['리듬'] },
+	{ date: '2027-01-01', start: '얼굴', line: ['굴뚝', '뚝배기', '기름'] },
+	{ date: '2027-01-02', start: '계좌', line: ['좌측', '측면', '면접시험', '험구', '구레나룻'] },
+	{ date: '2027-01-03', start: '표현', line: ['현혹', '혹평', '평균값', '값어치', '치킨'] },
+	{ date: '2027-01-04', start: '연필', line: ['필름'] },
+	{ date: '2027-01-05', start: '거실', line: ['실루엣'] },
+	{ date: '2027-01-06', start: '농구', line: ['구름'] },
+	{ date: '2027-01-07', start: '꿀벌', line: ['벌칙'] },
 ];
 
 export function puzzleFor(day: number): KkeutPuzzle | null {

@@ -71,6 +71,7 @@
 		color: var(--muted);
 		margin-top: 4px;
 		line-height: 1.35;
+		min-height: 2.7em; /* 설명이 한 줄인 그림도 두 줄 높이로 — 그림 바닥선이 나란하게 */
 	}
 	.row {
 		display: flex;

@@ -27,7 +27,10 @@
 			{:else}<span class="cell">{#if data.numbers[i]}<small>{data.numbers[i]}</small>{/if}{c}</span>{/if}
 		{/each}
 	</div>
-	{#if data.p.note}<p class="note">{data.p.note}</p>{/if}
+	{#if data.note}
+		<h2>막히기 쉬운 칸</h2>
+		<p class="note">{data.note}</p>
+	{/if}
 	{#each [['가로', across], ['세로', down]] as [label, list] (label)}
 		<h2>{label} 낱말</h2>
 		<ol>
@@ -53,7 +56,7 @@
 	.cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--radius-xs); background: #fff; border: 2px solid #8a7d68; font-size: 22px; font-weight: 800; color: var(--ink-strong); }
 	.cell small { position: absolute; top: 2px; left: 5px; font-size: 11px; font-weight: 700; color: var(--muted); }
 	.blk { background: var(--text); border-color: var(--text); }
-	.note { margin: 10px 0 0; }
+	.note { margin: 0; word-break: keep-all; }
 	h2 { font-size: 17px; margin: 22px 0 6px; }
 	ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 	li { padding: 12px 14px; border-radius: var(--radius-md); background: var(--panel); box-shadow: var(--shadow-1); }

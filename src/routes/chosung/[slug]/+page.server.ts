@@ -3,6 +3,7 @@ import { CHOSUNG_CATEGORIES } from '$lib/data/chosung';
 import { CHOSUNG_WORDS, categoryBySlug, chosungOf, collisionsOf, shownCho } from '$lib/chosung';
 import { COUNTRY_REGION, REGION_ORDER } from '$lib/data/countryRegions';
 import { ANIMAL_GROUP, ANIMAL_GROUP_ORDER } from '$lib/data/animalGroups';
+import { FOOD_GROUP, FOOD_GROUP_ORDER } from '$lib/data/foodGroups';
 import type { EntryGenerator } from './$types';
 
 // 낱말은 빌드에 박혀 있으니 요청마다 다시 만들 이유가 없다.
@@ -60,9 +61,9 @@ export function load({ params }) {
 	const byLength = lens.length >= 2 ? lens : [];
 
 	// 대륙으로 풀어 보기 — 나라 분야만. 대륙별 수 · 가장 많은 첫 초성은 나라 전체로 세고,
-	// 문제는 위 대표 · 글자 수 목록에 안 나온 것만 대륙당 앞에서 3개.
+	// 문제는 위 대표 · 글자 수 목록에 안 나온 것만 대륙당 앞에서 3개(음식 갈래는 2개).
 	const shown = new Set([...c.featured, ...byLength.flatMap((g) => g.words.map((x) => x.word))]);
-	const groupBy = (order: string[], of: Record<string, string>) =>
+	const groupBy = (order: string[], of: Record<string, string>, cap = 3) =>
 		order.map((name) => {
 			const all = CHOSUNG_WORDS.filter((x) => x.category === c.slug && of[x.word] === name);
 			const first = new Map<string, number>();
@@ -74,13 +75,19 @@ export function load({ params }) {
 			const top = [...first].filter(([, n]) => n === topCount).map(([k]) => k);
 			const picks = all
 				.filter((x) => !shown.has(x.word))
-				.slice(0, 3)
+				.slice(0, cap)
 				.map((x) => ({ cho: chosungOf(x.word), word: x.word, hint: x.hint }));
 			return { name, count: all.length, top, topCount, picks, words: all.map((x) => x.word) };
 		});
 	const regions = c.slug === 'country' ? groupBy(REGION_ORDER, COUNTRY_REGION) : [];
 	// 무리로 풀어 보기(12/23) — 동물 분야만, 대륙 구역과 같은 틀. 쪽에 실리는 수는 animalGroups.test.ts가 묶는다.
-	const groups = c.slug === 'animal' ? groupBy(ANIMAL_GROUP_ORDER, ANIMAL_GROUP) : [];
+	// 음식은 갈래로 풀어 보기(12/24) — 쪽에 실리는 낱말이 절반을 넘지 않게 갈래마다 2개(foodGroups.test.ts).
+	const groups =
+		c.slug === 'animal'
+			? groupBy(ANIMAL_GROUP_ORDER, ANIMAL_GROUP)
+			: c.slug === 'food'
+				? groupBy(FOOD_GROUP_ORDER, FOOD_GROUP, 2)
+				: [];
 
 	// 링크에 쓰는 값만 보낸다 — 분야 객체를 통째로 실으면 남의 분야 낱말·본문이 모든 페이지에
 	// 직렬화된다(trivia/[slug] 주석, 2026-09-28).

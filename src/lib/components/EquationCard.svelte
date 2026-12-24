@@ -19,7 +19,7 @@
 </script>
 
 <div class="qtext">그림마다 1~9 가운데 수가 하나씩 숨어 있어요. 마지막 식은 얼마일까요?</div>
-<p class="note">곱셈(×)이 있으면 곱셈을 먼저 해요.</p>
+{#if [data.question, ...data.lines.map((l) => l.expr)].some((e) => e.includes('×'))}<p class="note">곱셈(×)을 먼저 하고 더하거나 빼요.</p>{/if}
 <div class="lines">
 	{#each data.lines as l, i (i)}
 		<div class="line rise" style="--i:{i}"><span class="ex">{l.expr}</span><span class="eq">=</span><b>{l.total}</b></div>

@@ -112,6 +112,28 @@
 		</section>
 	{/if}
 
+	{#if data.category.trueFalse}
+		<section class="sec">
+			<h2 class="sh">과학 OX 퀴즈 {data.category.trueFalse.length}문제</h2>
+			<p class="sub">
+				다들 그렇다고 믿지만 틀린 말과, 거짓말 같지만 맞는 말을 섞었어요. 맞으면 O, 틀리면 X — 마음속으로 고른 다음 정답을 열어 보세요.
+			</p>
+			<ol class="list">
+				{#each data.category.trueFalse as t, i (t.line)}
+					<li class="q">
+						<div class="qhead"><span class="no">{i + 1}</span></div>
+						<p class="ask">{t.line}</p>
+						<details>
+							<summary>정답 보기</summary>
+							<p class="fl-ans"><b>{t.ok ? 'O — 맞는 말이에요' : 'X — 틀린 말이에요'}</b></p>
+							<p class="fl-why">{t.why}</p>
+						</details>
+					</li>
+				{/each}
+			</ol>
+		</section>
+	{/if}
+
 	<!-- 검색으로 이 페이지에 떨어진 사람은 찾던 답만 읽고 나간다. 26문제와 해설을 다 지나야
 	     데일리로 가는 길이 나오면 늦다 — 목록에 들어가기 전에 한 줄로 알린다. -->
 
