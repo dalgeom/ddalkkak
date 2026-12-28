@@ -30,6 +30,7 @@
 		type Mark,
 		type DailyKind
 	} from '$lib/game';
+	import { wrongNote } from '$lib/wrongNotes';
 	import PickChips from '$lib/components/PickChips.svelte';
 	import ScrambleCard from '$lib/components/ScrambleCard.svelte';
 	import EquationCard from '$lib/components/EquationCard.svelte';
@@ -549,9 +550,10 @@
 			);
 		} else {
 			wrongAttempts += 1;
-			feedback = isCloseAnswer(current.problem, answerValue)
-				? { msg: '거의 다 왔어요', ok: false }
-				: { msg: '아직이에요 — 다시 들여다볼까요?', ok: false };
+			feedback = {
+				msg: wrongNote(current.problem, answerValue) ?? (isCloseAnswer(current.problem, answerValue) ? '거의 다 왔어요' : '아직이에요 — 다시 들여다볼까요?'),
+				ok: false
+			};
 		}
 	}
 
@@ -578,7 +580,7 @@
 			// O/X 문제(보기 2개)에서 재시도를 주면 소거법으로 반드시 맞아 절대 틀릴 수 없었다.
 			if (wrongAttempts >= maxWrong(current.problem.choices?.length))
 				settle('miss', '정답을 확인했어요', false);
-			else feedback = { msg: '아쉬워요 — 한 번 더 골라볼까요?', ok: false };
+			else feedback = { msg: wrongNote(current.problem, current.problem.choices?.[i]) ?? '아쉬워요 — 한 번 더 골라볼까요?', ok: false };
 		}
 	}
 

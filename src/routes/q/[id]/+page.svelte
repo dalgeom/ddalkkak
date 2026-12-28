@@ -4,6 +4,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import type { Problem } from '$lib/problems';
 	import { isCorrectText, answerPlaceholder, pickOptions, isCloseAnswer, hintUnlocked, displayChoices, type Mark } from '$lib/game';
+	import { wrongNote } from '$lib/wrongNotes';
 	import PickChips from '$lib/components/PickChips.svelte';
 	import { track } from '$lib/analytics';
 	import { friendLine, compareLine, previewTitle, markParam } from '$lib/sendProblem';
@@ -94,9 +95,10 @@
 			settle(m, m === 'clean' ? '딸깍! 맞혔어요' : '맞혔어요');
 		} else {
 			wrongAttempts += 1;
-			feedback = isCloseAnswer(p, answerValue)
-				? { msg: '거의 다 왔어요', ok: false }
-				: { msg: '아직이에요. 다시 들여다볼까요?', ok: false };
+			feedback = {
+				msg: wrongNote(p, answerValue) ?? (isCloseAnswer(p, answerValue) ? '거의 다 왔어요' : '아직이에요. 다시 들여다볼까요?'),
+				ok: false
+			};
 		}
 	}
 
@@ -112,7 +114,7 @@
 		// 홈과 같은 기준 — 보기 2개(O/X)에 재시도를 주면 소거법으로 반드시 맞는다
 		const maxWrong = Math.max(1, Math.min(2, (p.choices?.length ?? 4) - 1));
 		if (wrongAttempts >= maxWrong) settle('miss', '정답을 확인했어요');
-		else feedback = { msg: '아쉬워요. 한 번 더 골라 볼까요?', ok: false };
+		else feedback = { msg: wrongNote(p, p.choices?.[i]) ?? '아쉬워요. 한 번 더 골라 볼까요?', ok: false };
 	}
 
 	function showHint() {

@@ -3,6 +3,7 @@
 	import { browser } from '$app/environment';
 	import type { Problem } from '$lib/problems';
 	import { isCorrectText, answerPlaceholder, pickOptions, isCloseAnswer, hintUnlocked, displayChoices } from '$lib/game';
+	import { wrongNote } from '$lib/wrongNotes';
 	import PickChips from '$lib/components/PickChips.svelte';
 	import SevenSeg from '$lib/components/SevenSeg.svelte';
 	import ColorBlocks from '$lib/components/ColorBlocks.svelte';
@@ -52,9 +53,10 @@
 		if (isCorrectText(p, answerValue)) settle(true, '딸깍! 맞혔어요');
 		else {
 			wrongAttempts += 1;
-			feedback = isCloseAnswer(p, answerValue)
-				? { msg: '거의 다 왔어요', ok: false }
-				: { msg: '아직이에요 — 다시 들여다볼까요?', ok: false };
+			feedback = {
+				msg: wrongNote(p, answerValue) ?? (isCloseAnswer(p, answerValue) ? '거의 다 왔어요' : '아직이에요 — 다시 들여다볼까요?'),
+				ok: false
+			};
 		}
 	}
 	function submitChoice(i: number) {
@@ -64,7 +66,7 @@
 		else {
 			wrongAttempts += 1;
 			if (wrongAttempts >= 2) settle(false, '정답을 확인했어요');
-			else feedback = { msg: '아쉬워요 — 한 번 더 골라볼까요?', ok: false };
+			else feedback = { msg: wrongNote(p, p.choices?.[i]) ?? '아쉬워요 — 한 번 더 골라볼까요?', ok: false };
 		}
 	}
 	function showHint() {

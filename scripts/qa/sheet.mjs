@@ -136,12 +136,19 @@ await b.ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('
 await b.go('/games', 1500);
 await b.go('/', 3800);
 // 시트는 안 본 소식 셋만 보인다 — 특정 소식을 찾지 말고 첫 링크로 잰다(10/20: 새 소식이 늘어 대결 링크가 밀려났다)
-const want = await b.ev(`const a = document.querySelector('.panel a'); const p = a ? new URL(a.href).pathname : null; a?.click(); return p;`);
+const [want, starts] = await b.ev(`const a = document.querySelector('.panel a'); const u = a ? new URL(a.href) : null; a?.click(); return [u?.pathname ?? null, !!u?.searchParams.has('c')];`);
 await sleep(1800);
 const at = await b.ev(`return location.pathname;`);
 await b.ev(`history.back(); return 1;`);
 await sleep(1500);
-ok('I2 소식 링크 → 그 화면, 뒤로가기 한 번 = 메인(빈 칸 없음)', !!want && at === want && (await b.ev(`return location.pathname;`)) === '/' && !(await isOpen(b)), `${want}: ${at} → ${await b.ev(`return location.pathname;`)}`);
+// ?c= 링크는 바로 풀이를 연다 — 푸는 중 뒤로가기는 그 놀이 메뉴로(11/12 커밋 e9c2dc0), 한 번 더 눌러야 메인이다
+if (starts) {
+	const menu = await b.ev(`return { p: location.pathname, n: document.querySelector('main')?.innerText.trim().length ?? 0 };`);
+	ok('I2a 바로 푸는 소식 링크 — 뒤로가기 한 번 = 그 놀이 메뉴', menu.p === want && menu.n > 100, JSON.stringify(menu));
+	await b.ev(`history.back(); return 1;`);
+	await sleep(1500);
+}
+ok('I2 소식 링크 → 그 화면, 뒤로가기 = 메인(빈 칸 없음, 바로 푸는 링크만 두 번)', !!want && at === want && (await b.ev(`return location.pathname;`)) === '/' && !(await isOpen(b)), `${want}: ${at} → ${await b.ev(`return location.pathname;`)}`);
 
 // 하단 탭 — 아이폰 홈 바(34px) 흉내
 try {

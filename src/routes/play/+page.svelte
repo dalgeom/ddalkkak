@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import type { Problem } from '$lib/problems';
 	import { isCorrectText, answerPlaceholder, pickOptions, isCloseAnswer, hintUnlocked, displayChoices, recordSolve } from '$lib/game';
+	import { wrongNote } from '$lib/wrongNotes';
 	import PickChips from '$lib/components/PickChips.svelte';
 	import { track } from '$lib/analytics';
 	import { parseEq, cloneBoard, isSolved, altShapeNote, bit, type Board } from '$lib/matchstick';
@@ -301,9 +302,10 @@
 		if (isCorrectText(shown, answerValue)) settle(true, '딸깍! 맞혔어요');
 		else {
 			wrongAttempts += 1;
-			feedback = isCloseAnswer(shown, answerValue)
-				? { msg: '거의 다 왔어요', ok: false }
-				: { msg: '아직이에요 — 다시 들여다볼까요?', ok: false };
+			feedback = {
+				msg: wrongNote(shown, answerValue) ?? (isCloseAnswer(shown, answerValue) ? '거의 다 왔어요' : '아직이에요 — 다시 들여다볼까요?'),
+				ok: false
+			};
 		}
 	}
 
@@ -314,7 +316,7 @@
 		else {
 			wrongAttempts += 1;
 			if (wrongAttempts >= 2) settle(false, '정답을 확인했어요');
-			else feedback = { msg: '아쉬워요 — 한 번 더 골라볼까요?', ok: false };
+			else feedback = { msg: wrongNote(shown, shown.choices?.[i]) ?? '아쉬워요 — 한 번 더 골라볼까요?', ok: false };
 		}
 	}
 
