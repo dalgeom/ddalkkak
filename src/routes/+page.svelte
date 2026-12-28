@@ -50,7 +50,7 @@
 	import { bankSizesAt } from '$lib/bankHistory';
 	import { logoClicks, focusMode } from '$lib/nav';
 	import { track } from '$lib/analytics';
-	import { parseEq, cloneBoard, isSolved, bit, moveHints, moveSentence, type Board } from '$lib/matchstick';
+	import { parseEq, cloneBoard, isSolved, altShapeNote, bit, moveHints, moveSentence, type Board } from '$lib/matchstick';
 	import MatchstickBoard, { type PickLoc } from '$lib/components/MatchstickBoard.svelte';
 	import CubeNetFigure from '$lib/components/CubeNetFigure.svelte';
 	import CubeDie from '$lib/components/CubeDie.svelte';
@@ -681,7 +681,7 @@
 			);
 		else {
 			mMisses += 1;
-			feedback = { msg: '식이 맞지 않아요 — 성냥을 원래 자리로 되돌렸어요', ok: false };
+			feedback = { msg: altShapeNote(mOrig, mCur) ?? '식이 맞지 않아요 — 성냥을 원래 자리로 되돌렸어요', ok: false };
 			clearTimeout(mRevertTimer);
 			mRevertTimer = setTimeout(() => {
 				if (mOrig) mCur = cloneBoard(mOrig);

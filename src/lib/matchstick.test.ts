@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseEq, isTrue, isSolved, eqString, moveDiff, moveHints, judgeRule, ruleHints } from './matchstick';
+import { parseEq, isTrue, isSolved, eqString, moveDiff, moveHints, judgeRule, ruleHints, altShapeNote, toMask, type Board } from './matchstick';
 import V from './data/matchstick-variants.json';
 import problems from './data/matchstick-problems.json';
 import { MATCH_TOTAL } from './game';
@@ -205,5 +205,30 @@ describe('ruleHints — 규칙별 힌트', () => {
 				expect(h.join(' '), p.displayed).not.toMatch(/undefined|: $/);
 			}
 		}
+	});
+});
+
+describe('다르게 그린 숫자 안내(12/28 의견)', () => {
+	const put = (eq: string, gi: number, segs: string): [Board, Board] => {
+		const o = parseEq(eq);
+		return [o, { ...o, glyphs: o.glyphs.map((m, i) => (i === gi ? toMask(segs) : m)) }];
+	};
+	it('9 − 2 = 4에서 4의 가운데를 위로 옮긴 네 개짜리 7은 까닭을 알려 주고, 정답은 아니다', () => {
+		const [o, c] = put('9 - 2 = 4', 2, 'abcf');
+		expect(judgeRule(o, c, 'move1')).toBe('wrong');
+		expect(altShapeNote(o, c)).toBe('9 − 2 = 7로 보이지만, 여기서는 7을 성냥 세 개로 만들어요. 다른 답을 찾아보세요.');
+	});
+	it('아래 획 없는 9, 위 획 없는 6도 알려 준다', () => {
+		// 5(acdfg)에서 아래 d를 빼 오른쪽 위 b에 놓으면 abcfg
+		const [o9, c9] = put('4 + 5 = 5', 2, 'abcfg');
+		expect(altShapeNote(o9, c9)).toContain('4 + 5 = 9로 보이지만, 여기서는 9를 성냥 여섯 개로');
+		// 5(acdfg)에서 위 a를 빼 왼쪽 아래 e에 놓으면 cdefg
+		const [o6, c6] = put('8 - 2 = 5', 2, 'cdefg');
+		expect(altShapeNote(o6, c6)).toContain('8 − 2 = 6으로 보이지만, 여기서는 6을 성냥 여섯 개로');
+	});
+	it('그냥 틀린 식 · 이동 수가 다른 것 · 표준 모양 정답에는 뜨지 않는다', () => {
+		expect(altShapeNote(...put('9 - 3 = 4', 2, 'abcf'))).toBeNull();
+		expect(altShapeNote(...put('9 - 2 = 7', 2, 'abcf'))).toBeNull();
+		for (const p of problems) expect(altShapeNote(parseEq(p.displayed), parseEq(p.solution))).toBeNull();
 	});
 });

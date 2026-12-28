@@ -88,8 +88,8 @@ describe('곤충 분야(12/23)', () => {
 	it('동물과 겹치는 열 낱말은 되풀이로 표시되고, 총수는 한 번만 센다', () => {
 		const rep = CHOSUNG_WORDS.filter(isRepeat);
 		expect(rep.map((w) => w.category)).toEqual(Array(10).fill('insect'));
-		expect(CHOSUNG_WORDS.length).toBe(751);
-		expect(CHOSUNG_TOTAL).toBe(741);
+		expect(CHOSUNG_WORDS.length).toBe(811);
+		expect(CHOSUNG_TOTAL).toBe(801);
 	});
 	it('쪽에 실리는 낱말은 30개 이하', () => {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -100,6 +100,22 @@ describe('곤충 분야(12/23)', () => {
 		const w = (x: string) => CHOSUNG_WORDS.find((y) => y.category === 'insect' && y.word === x)!;
 		expect(isCorrect(w('나방'), '나비')).toBe(true);
 		expect(isCorrect(w('쇠똥구리'), '소똥구리')).toBe(true);
+	});
+});
+
+describe('꽃 분야(12/28)', () => {
+	it('쪽에 실리는 낱말은 25개로 절반을 넘지 않는다', () => {
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		const d = load({ params: { slug: 'flower' } } as any)!;
+		expect(d.byLength.map((g) => g.label)).toEqual(['두 글자 꽃 이름', '세 글자 꽃 이름', '네 글자 꽃 이름']);
+		expect(new Set([...d.items.map((x) => x.word), ...d.byLength.flatMap((g) => g.words.map((x) => x.word))]).size).toBe(25);
+	});
+	it('봉숭아 · 프리지아로 써도 맞고, 벚꽃 문제에 붓꽃을 쳐도 맞다', () => {
+		const w = (x: string) => CHOSUNG_WORDS.find((y) => y.category === 'flower' && y.word === x)!;
+		expect(isCorrect(w('봉선화'), '봉숭아')).toBe(true);
+		expect(isCorrect(w('프리지어'), '프리지아')).toBe(true);
+		expect(isCorrect(w('벚꽃'), '붓꽃')).toBe(true);
+		expect(isCorrect(w('벚꽃'), '장미')).toBe(false);
 	});
 });
 

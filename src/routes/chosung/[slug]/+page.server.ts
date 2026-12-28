@@ -4,6 +4,7 @@ import { CHOSUNG_WORDS, categoryBySlug, chosungOf, collisionsOf, shownCho } from
 import { COUNTRY_REGION, REGION_ORDER } from '$lib/data/countryRegions';
 import { ANIMAL_GROUP, ANIMAL_GROUP_ORDER } from '$lib/data/animalGroups';
 import { FOOD_GROUP, FOOD_GROUP_ORDER } from '$lib/data/foodGroups';
+import { fruitKind } from '$lib/data/fruitGroups';
 import type { EntryGenerator } from './$types';
 
 // 낱말은 빌드에 박혀 있으니 요청마다 다시 만들 이유가 없다.
@@ -18,7 +19,8 @@ const NOUN: Record<string, string> = {
 	movie: '영화 제목',
 	proverb: '속담',
 	drama: '드라마 제목',
-	insect: '곤충 이름'
+	insect: '곤충 이름',
+	flower: '꽃 이름'
 };
 
 export const entries: EntryGenerator = () => CHOSUNG_CATEGORIES.map((c) => ({ slug: c.slug }));
@@ -47,8 +49,10 @@ export function load({ params }) {
 	// 속담은 상한 4: 쪽에 실리는 낱말 30/51(대표 10 · 글자 수 20), 게임에만 21 (12/16).
 	// 곤충은 상한 5: 이름이 52개뿐이라 8이면 쪽에 절반을 훌쩍 넘게 실린다 — 실리는 수는 chosung.test.ts가 묶는다 (12/23).
 	const rest = CHOSUNG_WORDS.filter((x) => x.category === c.slug && !c.featured.includes(x.word));
-	const cap = c.slug === 'proverb' ? 4 : c.slug === 'insect' ? 5 : 8;
+	// 꽃도 상한 5: 60개 가운데 25개만 쪽에 실린다 (12/28).
+	const cap = c.slug === 'proverb' ? 4 : c.slug === 'insect' || c.slug === 'flower' ? 5 : 8;
 	const nums = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+	const pack = (list: typeof rest) => list.map((x) => ({ cho: shownCho(x.word), word: x.word, hint: x.hint }));
 	const lens = [...new Set(rest.map((x) => x.word.length))]
 		.sort((a, b) => a - b)
 		.map((len) => ({ len, all: rest.filter((x) => x.word.length === len) }))
@@ -56,9 +60,21 @@ export function load({ params }) {
 		.map((g) => ({
 			len: g.len,
 			label: `${nums[g.len] ?? g.len} 글자 ${NOUN[c.slug] ?? `${c.name} 이름`}`,
-			words: g.all.slice(0, cap).map((x) => ({ cho: shownCho(x.word), word: x.word, hint: x.hint }))
+			words: pack(g.all.slice(0, cap))
 		}));
-	const byLength = lens.length >= 2 ? lens : [];
+	// 과일·채소는 둘을 갈라 싣는다(12/28) — 이 쪽 1위 검색어가 「두글자 과일」인데 섞여 있어 골라 읽어야 했다.
+	// 실리는 수는 예전(글자 수 16개)과 같다. 제목의 수는 대표까지 센 전체 수다.
+	const FRUIT_CAPS = [['과일', 2, 6], ['과일', 3, 3], ['채소', 2, 4], ['채소', 3, 3]] as const;
+	const byLength =
+		c.slug === 'fruit-vegetable'
+			? FRUIT_CAPS.map(([kind, len, n]) => ({
+					len,
+					label: `${nums[len]} 글자 ${kind} 이름 ${c.words.filter(([w]) => w.length === len && fruitKind(w) === kind).length}개`,
+					words: pack(rest.filter((x) => x.word.length === len && fruitKind(x.word) === kind).slice(0, n))
+				}))
+			: lens.length >= 2
+				? lens
+				: [];
 
 	// 대륙으로 풀어 보기 — 나라 분야만. 대륙별 수 · 가장 많은 첫 초성은 나라 전체로 세고,
 	// 문제는 위 대표 · 글자 수 목록에 안 나온 것만 대륙당 앞에서 3개(음식 갈래는 2개).

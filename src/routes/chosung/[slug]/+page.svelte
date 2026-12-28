@@ -89,8 +89,8 @@
 	{#if data.byLength.length}
 		<section class="sec lens">
 			<h2 class="sh">글자 수로 풀어 보기</h2>
-			<p class="sub">글자 수별로 몇 개씩 골랐습니다. 초성만 보고 떠올린 뒤 「정답 보기」를 누르세요. 글자 수는 띄어쓰기를 빼고 셉니다.</p>
-			{#each data.byLength as g (g.len)}
+			<p class="sub">{data.category.slug === 'fruit-vegetable' ? '과일과 채소를 나눠 ' : ''}글자 수별로 몇 개씩 골랐습니다. 초성만 보고 떠올린 뒤 「정답 보기」를 누르세요. 글자 수는 띄어쓰기를 빼고 셉니다.</p>
+			{#each data.byLength as g (g.label)}
 				<h3 class="lh">{g.label}</h3>
 				<ol class="list">
 					{#each g.words as q (q.word)}

@@ -214,7 +214,9 @@ export const CHOSUNG_BATCHES: { fromDay: number; counts: Record<string, number> 
 	// 12/19 묶음 — 드라마 분야 새로 (60)
 	{ fromDay: 20806, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 85, proverb: 51, drama: 60 } },
 	// 12/24 묶음 — 곤충 분야 새로 (52, 앞의 열은 동물 분야에도 있다)
-	{ fromDay: 20811, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 85, proverb: 51, drama: 60, insect: 52 } }
+	{ fromDay: 20811, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 85, proverb: 51, drama: 60, insect: 52 } },
+	// 12/29 묶음 — 꽃 분야 새로 (60, 새싹 11 — 12/26 초성 단계 끝을 깬 사람이 있어 새싹 채우기를 겸한다)
+	{ fromDay: 20816, counts: { animal: 103, food: 99, 'fruit-vegetable': 83, country: 68, idiom: 79, snack: 71, movie: 85, proverb: 51, drama: 60, insect: 52, flower: 60 } }
 ];
 
 const toWord = (slug: string) => ([word, hint, alts]: ChosungEntry) => ({ word, hint, alts: alts ?? [], category: slug });

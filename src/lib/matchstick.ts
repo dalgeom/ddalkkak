@@ -192,6 +192,32 @@ export function judgeRule(orig: Board, cur: Board, rule: MatchRule): 'solved' | 
 	return isTrue(cur) ? 'solved' : 'wrong';
 }
 
+/** 다르게 그리는 숫자 — 왼쪽 위까지 세운 7, 아래 획이 없는 9, 위 획이 없는 6. 판에서는 받지 않는다 */
+const ALT_MASKS = new Map([
+	[toMask('abcf'), 7],
+	[toMask('abcfg'), 9],
+	[toMask('cdefg'), 6]
+]);
+const STICKS_KO: Record<number, string> = { 7: '7을 성냥 세 개로', 9: '9를 성냥 여섯 개로', 6: '6을 성냥 여섯 개로' };
+
+/**
+ * 다르게 그린 숫자로 읽으면 식이 맞을 때의 안내(12/28 의견 「9-2=7도 가능하지 않나요?」).
+ * 4의 가운데 성냥을 위로 옮기면 네 개짜리 7이 되는데, 까닭 없이 「아직 아니에요」만 떴다.
+ * 정답으로 받지는 않는다 — 답이 하나인지는 표준 모양으로 검산했고 이미 나간 문제가 달라진다.
+ */
+export function altShapeNote(orig: Board, cur: Board, rule: MatchRule = 'move1'): string | null {
+	const d = moveDiff(orig, cur);
+	const need = RULE_DIFF[rule];
+	if (d.removed !== need.removed || d.added !== need.added) return null;
+	const alt = cur.glyphs.map((m) => (MASK_TO_DIGIT.has(m) ? undefined : ALT_MASKS.get(m)));
+	const used = alt.filter((x) => x !== undefined);
+	if (!used.length) return null;
+	const read = { ...cur, glyphs: cur.glyphs.map((m, i) => (alt[i] === undefined ? m : DIGIT_MASKS[alt[i]])) };
+	if (!isTrue(read)) return null;
+	const eq = eqString(read).replace('-', '−');
+	return `${eq}${/[036]$/.test(eq) ? '으로' : '로'} 보이지만, 여기서는 ${STICKS_KO[used[0]]} 만들어요. 다른 답을 찾아보세요.`;
+}
+
 function popcount(n: number): number {
 	let c = 0;
 	while (n) {

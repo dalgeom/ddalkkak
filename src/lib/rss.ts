@@ -11,6 +11,7 @@ const SITE = 'https://ddalkkak.app';
 
 /** 새 소식에 없거나, 새 소식 주소가 그 쪽을 바로 가리키지 않는 쪽 */
 const EXTRA: RssItem[] = [
+	{ path: '/chosung/flower', date: '2026-12-28', title: '꽃 이름 초성 퀴즈 60문제', description: '초성만 보고 꽃 이름을 맞혀요. 두 글자 꽃 19개부터 다섯 글자 꽃까지, 막히면 피는 철이나 생김새 힌트가 열려요.' },
 	{ path: '/chosung/insect', date: '2026-12-23', title: '곤충 초성 퀴즈 52문제', description: '초성만 보고 곤충 이름을 맞혀요. 막히면 생김새나 버릇을 알려 주는 힌트가 한 줄 열려요.' },
 	{ path: '/cubenet/nets', date: '2026-12-23', title: '주사위 전개도 11가지 — 접어 보기 · 도안 인쇄', description: '정육면체 전개도 11가지를 화면에서 접어 보고, 풀칠 날개가 달린 도안을 A4로 인쇄해요.' },
 	{ path: '/crossword/make', date: '2026-12-11', title: '낱말퍼즐 만들기', description: '낱말을 한 줄에 하나씩 넣으면 가로세로 낱말퍼즐 판을 짜 드려요. 문제 쪽과 답 쪽을 A4로 인쇄할 수 있어요.' },

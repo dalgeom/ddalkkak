@@ -6,7 +6,7 @@
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import problems from '$lib/data/matchstick-problems.json';
-	import { parseEq, cloneBoard, bit, judgeRule, ruleHints, moveSentence, eqString, type Board } from '$lib/matchstick';
+	import { parseEq, cloneBoard, bit, judgeRule, altShapeNote, ruleHints, moveSentence, eqString, type Board } from '$lib/matchstick';
 	import {
 		STAGES,
 		RULE_LABEL,
@@ -246,7 +246,7 @@
 		}
 		if (r === 'solved') return win();
 		attempts++;
-		feedback = '아직 아니에요!';
+		feedback = altShapeNote(orig!, cur!, prob.rule) ?? '아직 아니에요!';
 		shaking = true;
 		setTimeout(() => {
 			shaking = false;

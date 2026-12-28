@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-28-chosung-flower',
+		date: '2026-12-28',
+		title: '초성 퀴즈에 꽃 이름 60개가 생겼어요',
+		body: 'ㅂㄲ은 벚꽃일까요, 붓꽃일까요? 장미 · 해바라기부터 능소화 · 쑥부쟁이까지, 피는 철과 생김새 힌트를 보며 초성으로 꽃 이름을 맞혀 보세요.',
+		href: '/chosung?c=flower',
+		cta: '꽃 초성 풀기'
+	},
+	{
 		id: '2026-12-24-new-year',
 		date: '2026-12-24',
 		title: '설날 · 새해 퀴즈 20문제가 생겼어요',
