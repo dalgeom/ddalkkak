@@ -35,7 +35,7 @@ export async function launch(tag) {
 	ws.on('message', (raw) => {
 		const x = JSON.parse(raw);
 		if (x.id && waiters.has(x.id)) { const w = waiters.get(x.id); waiters.delete(x.id); x.error ? w.rej(new Error(JSON.stringify(x.error))) : w.res(x.result); return; }
-		for (const l of listeners) l(x);
+		for (const l of [...listeners]) l(x);
 	});
 	const send = (method, params = {}, ms = 30000) => new Promise((res, rej) => {
 		const mid = ++id;
