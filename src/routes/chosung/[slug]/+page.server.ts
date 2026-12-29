@@ -76,6 +76,23 @@ export function load({ params }) {
 				? lens
 				: [];
 
+	// 다섯 글자 나라는 접지 않고 이름을 바로 보여 준다(12/29) — 이름을 찾으러 온 검색이라 초성만 보이면 답이 아니다.
+	// 이 쪽에 이미 실린 이름만 쓴다. 세계 나라를 다 늘어놓지 말 것(위 반려 주석).
+	const five = c.slug === 'country' ? c.words.map(([w]) => w).filter((w) => w.length === 5) : [];
+	const openLen = five.length
+		? {
+				len: 5,
+				total: five.length,
+				endA: five.filter((w) => w.endsWith('아')).length,
+				names: five.filter((w) => c.featured.includes(w) || byLength.some((g) => g.words.some((x) => x.word === w)))
+			}
+		: null;
+
+	// 검색 설명에 넣는 글자 수 한 구절(12/29). 글자 수 구역이 없는 분야(사자성어)는 빈 문자열.
+	const shownLens = [...new Set(byLength.map((g) => g.len))].sort((a, b) => a - b).map((n) => `${nums[n]} 글자`);
+	const lenRange = shownLens.length > 2 ? `${shownLens[0]}부터 ${shownLens.at(-1)}까지` : shownLens.join(' · ');
+	const lenPhrase = lenRange ? `${lenRange} ${NOUN[c.slug]}을 글자 수로도 골라 풀어요.` : '';
+
 	// 대륙으로 풀어 보기 — 나라 분야만. 대륙별 수 · 가장 많은 첫 초성은 나라 전체로 세고,
 	// 문제는 위 대표 · 글자 수 목록에 안 나온 것만 대륙당 앞에서 3개(음식 갈래는 2개).
 	const shown = new Set([...c.featured, ...byLength.flatMap((g) => g.words.map((x) => x.word))]);
@@ -119,6 +136,8 @@ export function load({ params }) {
 		items,
 		lengths,
 		byLength,
+		openLen,
+		lenPhrase,
 		regions,
 		groups,
 		collisions: collisionsOf(c.slug),

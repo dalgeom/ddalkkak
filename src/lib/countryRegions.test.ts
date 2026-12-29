@@ -51,6 +51,29 @@ describe('나라 대륙 구역', () => {
 		expect(words.length).toBe(68);
 	});
 
+	it('다섯 글자 나라는 이름을 바로 보여 주되, 이미 쪽에 실린 이름만 쓴다(12/29)', () => {
+		const five = words.filter((w) => w.length === 5);
+		const shown = new Set([...data.items.map((x) => x.word), ...data.byLength.flatMap((g) => g.words.map((x) => x.word))]);
+		expect(data.openLen).toEqual({ len: 5, total: 10, endA: 6, names: five.filter((w) => shown.has(w)) });
+		expect(five.length).toBe(10);
+		expect(five.filter((w) => w.at(-1) === '아').length).toBe(6);
+		expect(data.openLen!.names.length).toBe(9);
+		expect(data.openLen!.names).not.toContain('베네수엘라');
+	});
+
+	it('검색 설명의 글자 수 구절은 글자 수 구역이 있는 분야에만 붙는다(12/29)', () => {
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		const of = (slug: string) => load({ params: { slug } } as any)!;
+		for (const c of CHOSUNG_CATEGORIES) {
+			const d = of(c.slug);
+			expect(!!d.lenPhrase, c.slug).toBe(d.byLength.length > 0);
+			expect(d.lenPhrase).not.toContain('undefined');
+			if (c.slug !== 'country') expect(d.openLen).toBeNull();
+		}
+		expect(of('idiom').lenPhrase).toBe('');
+		expect(data.lenPhrase).toBe('두 글자부터 다섯 글자까지 나라 이름을 글자 수로도 골라 풀어요.');
+	});
+
 	it('다른 분야에는 대륙 구역이 없다', () => {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		expect(load({ params: { slug: 'food' } } as any)!.regions).toEqual([]);

@@ -25,7 +25,7 @@
 
 <svelte:head>
 	<title>{heading} — 초성 보고 바로 풀기, 막히면 힌트 | 딸깍</title>
-	<meta name="description" content="{heading}를 지금 바로 풀어 보세요. {data.category.intro}" />
+	<meta name="description" content="{heading}를 지금 바로 풀어 보세요. {data.lenPhrase ? `${data.lenPhrase} ` : ''}{data.category.intro}" />
 	<link rel="canonical" href={url} />
 	<meta property="og:title" content="{heading} — 초성 보고 바로 풀기, 막히면 힌트 | 딸깍" />
 	<meta property="og:description" content={data.category.intro} />
@@ -91,15 +91,26 @@
 			<h2 class="sh">글자 수로 풀어 보기</h2>
 			<p class="sub">{data.category.slug === 'fruit-vegetable' ? '과일과 채소를 나눠 ' : ''}글자 수별로 몇 개씩 골랐습니다. 초성만 보고 떠올린 뒤 「정답 보기」를 누르세요. 글자 수는 띄어쓰기를 빼고 셉니다.</p>
 			{#each data.byLength as g (g.label)}
+				{@const open = data.openLen?.len === g.len ? data.openLen : null}
 				<h3 class="lh">{g.label}</h3>
+				{#if open}
+					<p class="sub">
+						{g.label}은 이 퀴즈에 {open.total}개 있습니다. {open.names.join(', ')}가 있고, {open.total - open.names.length}개는 퀴즈에서 찾아보세요.
+						{open.total}개 가운데 {open.endA}개가 「아」로 끝납니다. 이 구역만 이름을 바로 보여 줍니다.
+					</p>
+				{/if}
 				<ol class="list">
 					{#each g.words as q (q.word)}
 						<li class="q">
 							<span class="cho">{q.cho}</span>
-							<details>
-								<summary>정답 보기</summary>
-								<p class="ans"><b>{shownWord(q.word)}</b> — {q.hint}</p>
-							</details>
+							{#if open}
+								<p class="ans shown"><b>{shownWord(q.word)}</b> — {q.hint}</p>
+							{:else}
+								<details>
+									<summary>정답 보기</summary>
+									<p class="ans"><b>{shownWord(q.word)}</b> — {q.hint}</p>
+								</details>
+							{/if}
 						</li>
 					{/each}
 				</ol>
@@ -303,6 +314,10 @@
 		font-size: 14px;
 		line-height: 1.7;
 		word-break: keep-all;
+	}
+	.ans.shown {
+		flex-basis: 100%;
+		margin-top: 0;
 	}
 	.ans b {
 		color: var(--accent-text);
