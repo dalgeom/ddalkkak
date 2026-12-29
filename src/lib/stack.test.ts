@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hiddenCount, isoSignature, minMax, stackDaily, stackStage, views, type Grid } from './stack';
+import { hiddenCount, isoKey, isoSignature, minMax, STACK_TWIN_FIRST_DAY, stackDaily, stackRound, stackStage, rngOf, twinTower, views, type Grid } from './stack';
 import { STACK_STAGES } from './stackStages';
 
 /** 작은 판 전수 — 같은 세 그림을 내는 모든 쌓기 중 가장 적은 · 많은 개수 */
@@ -82,6 +82,43 @@ describe('쌓기나무', () => {
 				expect(minMax(q.T, q.F, q.S).min).toBe(b.lo);
 			}
 	}, 120000);
+
+	it('양성 대조 — 12/30에 나갈 뻔한 그림은 11개로도 12개로도 보인다', () => {
+		const H: Grid = [[3, 0, 0], [0, 0, 3], [3, 1, 1]];
+		const X = twinTower(H);
+		expect(X).toEqual([[0, 0, 0], [0, 4, 3], [3, 1, 1]]);
+		expect(isoSignature(X!)).toBe(isoSignature(H));
+	});
+
+	it('두 가지로 보이는 그림이 없다 — 단계 판 · 12/30부터 1년', () => {
+		for (const s of STACK_STAGES.filter((s) => s.tier <= 2))
+			for (const q of stackStage(s.tier, s.inTier)) if (q.kind === 'iso') expect(twinTower(q.H), s.key).toBeNull();
+		for (let d = STACK_TWIN_FIRST_DAY; d < STACK_TWIN_FIRST_DAY + 365; d++) {
+			const q = stackDaily(d);
+			if (q.kind === 'iso') expect(twinTower(q.H), String(d)).toBeNull();
+		}
+	});
+
+	it('다시 뽑아도 나머지는 그대로다 — 걸린 문제만 바뀐다', () => {
+		let twin = 0,
+			same = 0;
+		for (const s of STACK_STAGES) {
+			const R = rngOf(`stack-${s.tier}-${s.inTier}`);
+			const now = stackStage(s.tier, s.inTier);
+			const seen = new Set<string>();
+			for (let k = 0; k < 5; k++) {
+				const was = stackRound(R, s.tier, k);
+				if (was.kind === 'iso' && twinTower(was.H)) twin++;
+				else if (was.kind === 'iso' && seen.has(isoKey(was.H))) same++;
+				else expect(now[k], `${s.key}-${k}`).toEqual(was);
+				if (was.kind === 'iso') seen.add(isoKey(was.H));
+			}
+			// 한 판 안 어느 두 문제도 같은 그림이 아니다
+			const keys = now.flatMap((q) => (q.kind === 'iso' ? [isoKey(q.H)] : []));
+			expect(new Set(keys).size, s.key).toBe(keys.length);
+		}
+		expect([twin, same]).toEqual([8, 6]);
+	});
 
 	it('오늘의 10문제 칸 — 날마다 만들어진다', () => {
 		for (let d = 20802; d < 20802 + 60; d++) expect(stackDaily(d).ans).toBeGreaterThan(0);

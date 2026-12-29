@@ -230,6 +230,17 @@
 			sub: [{ label: '단계 도전', href: '/hide' }],
 			fresh: true
 		},
+		// 띠 계산기(12/29) — 읽을거리 안에 있지만 해를 넣어 보는 도구라 카드로 연다
+		{
+			key: 'zodiac',
+			name: '띠 계산기',
+			count: 0,
+			cnt: '2027 정미년',
+			line: '태어난 해로 내 띠 찾기',
+			href: '/read/zodiac-year',
+			sub: [{ label: '바로 찾기', href: '/read/zodiac-year' }],
+			fresh: true
+		},
 		{
 			key: 'mix',
 			name: '무한 연습',
@@ -284,6 +295,8 @@
 						<span class="eqv">🐝 → 🍃<br />↓ 🐻</span>
 					{:else if g.key === 'hide'}
 						<span class="eqv">🌿🐰🌿<br />🦔🌿🌿</span>
+					{:else if g.key === 'zodiac'}
+						<span class="eqv">🐴 2026<br />🐑 2027</span>
 					{:else if g.key === 'cube'}
 						<CubeDie view={[2, 3, 4]} size={52} />
 					{:else}
@@ -510,13 +523,17 @@
 		min-width: 0;
 	}
 	.txt b {
+		word-break: keep-all;
 		font-size: 16px;
 		font-weight: 900;
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 6px;
+		gap: 2px 6px;
 	}
 	.txt i {
+		flex: none;
+		white-space: nowrap;
 		font-style: normal;
 		font-size: 10.5px;
 		font-weight: 800;

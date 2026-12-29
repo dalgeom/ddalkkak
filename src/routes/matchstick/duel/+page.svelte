@@ -426,6 +426,7 @@
 		margin-top: 0;
 		padding: 10px 6px;
 		font-size: 14px;
+		white-space: nowrap;
 	}
 	.result {
 		text-align: center;

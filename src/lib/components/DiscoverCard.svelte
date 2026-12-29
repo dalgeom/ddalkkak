@@ -395,6 +395,7 @@
 		padding: 12px 10px;
 		color: var(--muted);
 		font-size: 15px;
+		white-space: nowrap;
 	}
 	.btn-primary {
 		flex: 2;

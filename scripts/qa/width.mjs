@@ -68,6 +68,21 @@ for (const [w, h, mobile] of [[390, 844, true], [1280, 900, false]]) {
 	ok(`${w} /vocab-test 단계 사이 폭 같음`, new Set([r0[0], r1[0], r2[0], r3[0]]).size === 1, [r0[0], r1[0], r2[0], r3[0]].join(' → '));
 }
 
+// 320px 단추 줄(12/28) — 「모르겠어요」 · 「힌트 (+10초)」가 두 줄로 꺾였다. 꺾임과 넘침을 함께 본다(한 줄로 고정하면 넘칠 수 있다)
+await b.viewport(320, 740);
+for (const p of ['/discover/stages/2-1', '/play?filter=puzzle', '/play?filter=trivia', '/play?filter=match', '/play?filter=cube', '/q/nm-4100-trap', '/q/nm-percent-updown', '/matchstick/duel']) {
+	await b.go(p, 800);
+	let m = null;
+	for (let i = 0; i < 20 && !m; i++) {
+		m = await b.ev(`const bs = [...document.querySelectorAll('.actions button, .controls button, button.btn-outline')].filter((e) => e.offsetParent); if (!bs.length) return null;
+			const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top))).size; };
+			const box = document.querySelector('.actions, .controls');
+			return { t: bs.map((e) => e.innerText.trim() + ' ' + Math.round(e.getBoundingClientRect().width)), wrap: bs.filter((e) => lines(e) > 1).map((e) => e.innerText.trim()), over: Math.max(document.documentElement.scrollWidth - innerWidth, box ? box.scrollWidth - box.clientWidth : 0, ...bs.map((e) => e.scrollWidth - e.clientWidth)) };`);
+		if (!m) await sleep(300);
+	}
+	ok(`320 ${p} 단추 글자가 한 줄이고 넘치지 않음`, m && !m.wrap.length && m.over <= 0, JSON.stringify(m));
+}
+
 await b.close();
 console.log('오류', b.errors.length ? b.errors : '없음');
 if (fail || b.errors.length) process.exitCode = 1;

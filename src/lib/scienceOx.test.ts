@@ -1,9 +1,10 @@
-// 과학 쪽 「과학 OX 퀴즈」(12/24) — 문장과 풀이가 상식 은행의 답을 흘리지 않게 막는다.
+// 과학 쪽 「과학 OX 퀴즈」(12/24) · 생활 상식 쪽 「일반상식 OX 퀴즈」(12/29) — 문장과 풀이가 상식 은행의 답을 흘리지 않게 막는다.
 import { describe, expect, it } from 'vitest';
 import { TRIVIA_CATEGORIES } from './triviaCategories';
 import { TRIVIA } from './trivia';
 
-const ox = TRIVIA_CATEGORIES.find((c) => c.slug === 'science')!.trueFalse ?? [];
+const oxOf = (slug: string) => TRIVIA_CATEGORIES.find((c) => c.slug === slug)!.trueFalse ?? [];
+const ox = oxOf('science');
 const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/[^가-힣a-zA-Z0-9 ]/g, ' ');
 /** 조사를 떼어 낸 두 글자 이상 토막. 흔한 말은 뺀다 */
 const STOP = new Set(['무엇', '어떤', '다음', '가운데', '얼마', '어떻', '우리', '사람', '정도', '언제', '어디', '가장', '이름']);
@@ -34,6 +35,18 @@ describe('과학 OX', () => {
 	});
 
 	it('다른 분야에는 없음', () => {
-		expect(TRIVIA_CATEGORIES.filter((c) => c.trueFalse).map((c) => c.slug)).toEqual(['science']);
+		expect(TRIVIA_CATEGORIES.filter((c) => c.trueFalse).map((c) => c.slug)).toEqual(['general', 'science']);
+	});
+
+	it('일반상식 OX — 여덟 문장, O 셋, 은행 답을 흘리지 않고 과학 OX와 안 겹침', () => {
+		const g = oxOf('general');
+		expect(g.length).toBe(8);
+		expect(g.filter((o) => o.ok).length).toBe(3);
+		// 양성: 은행에 있는 블랙박스 문장은 걸린다
+		expect(leaks('비행기 블랙박스는 사고가 나면 찾기 쉽게 주황색이다').length).toBeGreaterThan(0);
+		for (const o of g) {
+			expect(leaks(`${o.line} ${o.why}`), o.line).toEqual([]);
+			expect(ox.some((x) => x.line === o.line)).toBe(false);
+		}
 	});
 });

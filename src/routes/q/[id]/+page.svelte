@@ -482,6 +482,7 @@
 	/* 모양은 전역 .press가 맡는다 — 여기는 배치만 */
 	.btn-outline {
 		flex: 1;
+		white-space: nowrap;
 	}
 	.btn-outline.wide {
 		margin-top: 16px;

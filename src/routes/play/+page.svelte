@@ -1180,6 +1180,7 @@
 		padding-left: 8px;
 		padding-right: 8px;
 		font-size: 14px;
+		white-space: nowrap;
 	}
 	.btn-primary {
 		flex: 2;

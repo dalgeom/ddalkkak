@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-29-zodiac',
+		date: '2026-12-29',
+		title: '내 띠를 바로 알려 주는 계산기가 생겼어요',
+		body: '2월에 태어났다면 진짜 띠는 앞 해의 띠일 수도 있어요. 태어난 해를 넣으면 그해 설날이 며칠이었는지, 무슨 띠인지, 육십갑자로 무슨 해인지 보여 드려요. 2027년은 정미년 양띠예요.',
+		href: '/read/zodiac-year',
+		cta: '내 띠 찾아보기'
+	},
+	{
 		id: '2026-12-28-chosung-flower',
 		date: '2026-12-28',
 		title: '초성 퀴즈에 꽃 이름 60개가 생겼어요',

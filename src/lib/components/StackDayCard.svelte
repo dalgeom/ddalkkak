@@ -51,6 +51,7 @@
 	}
 	.note {
 		margin: 6px 0 0;
+		word-break: keep-all;
 		font-size: 13.5px;
 		color: var(--muted);
 	}

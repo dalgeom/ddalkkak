@@ -4,6 +4,7 @@
 	import { ctaTrack } from '$lib/analytics';
 	import SolveEntry from '$lib/components/SolveEntry.svelte';
 	import MagicSquarePlay from '$lib/components/MagicSquarePlay.svelte';
+	import ZodiacPlay from '$lib/components/ZodiacPlay.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -69,6 +70,7 @@
 		</p>
 	</header>
 	{#if data.article.tag === '성냥개비'}<SolveEntry from="read" />{/if}
+	{#if data.article.slug === 'zodiac-year'}<ZodiacPlay />{/if}
 
 	<!-- 글만 읽고 나가면 이 사람은 사이트가 매일 문제를 낸다는 걸 모른 채 떠난다.
 	     읽을거리에는 데일리로 가는 길이 헤더 링크 하나뿐이었다(글 끝 버튼은 그 글의 분야로 간다).
@@ -167,6 +169,28 @@
 	}
 	.body :global(table) {
 		margin: 1.25rem 0;
+	}
+	/* 육십갑자표(zodiac-year) — 여섯 칸이 320px에도 들어가게 */
+	.body :global(.gj table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 13.5px;
+		text-align: center;
+	}
+	.body :global(.gj th),
+	.body :global(.gj td) {
+		padding: 7px 2px;
+		border-bottom: 1px solid var(--border-strong);
+	}
+	.body :global(.gj th) {
+		font-weight: 800;
+		white-space: nowrap;
+	}
+	.body :global(.gj small) {
+		display: block;
+		font-size: 11.5px;
+		color: var(--muted-2);
+		font-variant-numeric: tabular-nums;
 	}
 	.body :global(.ex) {
 		background: var(--panel-2);

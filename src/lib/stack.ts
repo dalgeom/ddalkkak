@@ -161,6 +161,41 @@ export function isoSignature(H: Grid): string {
 		.join('|');
 }
 
+/**
+ * 뒤에 떨어져 선 탑을 바로 앞 대각선 칸으로 옮기고 한 층 높여도 화면이 똑같은가(12/29).
+ * 그러면 그림 하나에 답이 둘로 보인다 — 12/30 문제가 11개로도 12개로도 보였다. 있으면 그 다른 모양, 없으면 null.
+ */
+export function twinTower(H: Grid): Grid | null {
+	const s = isoSignature(H);
+	for (let r = 0; r + 1 < H.length; r++)
+		for (let c = 0; c + 1 < H[0].length; c++) {
+			if (!H[r][c] || H[r + 1][c + 1] > H[r][c]) continue;
+			for (let k = 0; k < H[r][c]; k++) {
+				const X = H.map((x) => [...x]);
+				X[r + 1][c + 1] = H[r][c] + 1;
+				X[r][c] = k;
+				if (isoSignature(X) === s) return X;
+			}
+		}
+	return null;
+}
+
+/** 크기까지 넣은 화면 서명 — 한 판 안에서 같은 그림인지 볼 때 쓴다 */
+export const isoKey = (H: Grid) => `${H.length}x${H[0].length}:${isoSignature(H)}`;
+
+/**
+ * 두 가지로 보이는 그림이거나 같은 판 앞 문제(used)와 똑같은 그림이면 다른 씨앗으로 다시 뽑는다.
+ * 원래 난수는 건드리지 않아 나머지 문제는 그대로다.
+ */
+function redraw(p: StackProblem, seed: string, tier: number, round: number, used = new Set<string>()): StackProblem {
+	for (let k = 1; p.kind === 'iso' && (twinTower(p.H) || used.has(isoKey(p.H))); k++) {
+		if (k > 50) throw new Error(`stack redraw failed: ${seed}`);
+		p = stackRound(rngOf(`${seed}-alt${k}`), tier, round);
+	}
+	if (p.kind === 'iso') used.add(isoKey(p.H));
+	return p;
+}
+
 /** 한 문제 — tier 1~5, round 0~4 */
 export function stackRound(R: Rng, tier: number, round: number): StackProblem {
 	if (tier <= 2) {
@@ -217,8 +252,12 @@ export function stackRound(R: Rng, tier: number, round: number): StackProblem {
 /** 단계 판 하나의 다섯 문제 */
 export function stackStage(tier: number, inTier: number): StackProblem[] {
 	const R = rngOf(`stack-${tier}-${inTier}`);
-	return [0, 1, 2, 3, 4].map((k) => stackRound(R, tier, k));
+	const used = new Set<string>();
+	return [0, 1, 2, 3, 4].map((k) => redraw(stackRound(R, tier, k), `stack-${tier}-${inTier}-${k}`, tier, k, used));
 }
+
+/** 두 가지로 보이는 그림을 거르기 시작한 날(12/30) — 그 앞은 이미 공개된 문제라 그대로 둔다 */
+export const STACK_TWIN_FIRST_DAY = 20817;
 
 /**
  * 오늘의 10문제 한 칸(STACK_DAY부터) — 날짜 번호가 곧 문제다. 요일마다 단계를 돌린다:
@@ -227,7 +266,8 @@ export function stackStage(tier: number, inTier: number): StackProblem[] {
 export function stackDaily(day: number): StackProblem {
 	// 1970-01-01(day 0)은 목요일 → (day+3)%7: 월0 화1 수2 목3 금4 토5 일6
 	const tier = [2, 3, 2, 3, 4, 2, 3][(day + 3) % 7];
-	return stackRound(rngOf(`stack-daily-${day}`), tier, 0);
+	const p = stackRound(rngOf(`stack-daily-${day}`), tier, 0);
+	return day >= STACK_TWIN_FIRST_DAY ? redraw(p, `stack-daily-${day}`, tier, 0) : p;
 }
 
 export const STACK_Q: Record<StackAsk, string> = {

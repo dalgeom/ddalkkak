@@ -15,9 +15,9 @@ const frames = (t: string) =>
 		.filter((s) => s.replace(/[_\s·,.]/g, '').length > 6);
 
 describe('지난 낱말퍼즐 「막히기 쉬운 칸」 해설', () => {
-	it('11/17~12/27 마흔한 편이 모두 있고 180자 이상이다', () => {
-		const past = CROSSWORD_PUZZLES.filter((p) => p.date <= '2026-12-27');
-		expect(past.length).toBe(41);
+	it('11/17~12/28 마흔두 편이 모두 있고 180자 이상이다', () => {
+		const past = CROSSWORD_PUZZLES.filter((p) => p.date <= '2026-12-28');
+		expect(past.length).toBe(42);
 		for (const p of past) expect(CROSSWORD_NOTES[p.date]?.length ?? 0, p.date).toBeGreaterThanOrEqual(180);
 		const dates = new Set(CROSSWORD_PUZZLES.map((p) => p.date));
 		expect(Object.keys(CROSSWORD_NOTES).filter((d) => !dates.has(d))).toEqual([]);

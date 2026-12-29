@@ -40,6 +40,30 @@
 		<li><b>보통</b> 딸깍을 꾸준히 푸는 사람의 평균 실력이에요.</li>
 		<li><b>어려움</b> 매일 푸는 사람도 한참 고민해요.</li>
 	</ul>
+	<h2>왜 짧은 낱말이 더 어려울까요</h2>
+	<p>
+		글자가 적으면 쉬울 것 같지만 초성 퀴즈는 거꾸로예요. ㅎㅂㄹㄱ를 보고 떠올릴 꽃은 하나지만, ㅅㄱ에는 사과도 생강도 수국도 들어가요.
+		초성은 한 글자에 하나씩만 남으니, 글자가 줄면 단서도 그만큼 줄어요.
+	</p>
+	<table>
+		<thead><tr><th>단계</th><th>낱말</th><th>두 글자</th><th>초성이 겹침</th></tr></thead>
+		<tbody>
+			{#each data.stats as s, i (s.tier)}
+				<tr><th>{['새싹', '쉬움', '보통', '어려움'][i]}</th><td>{s.n}개</td><td>{s.short}%</td><td>{s.twin}%</td></tr>
+			{/each}
+		</tbody>
+	</table>
+	<p>
+		「초성이 겹침」은 이 단계 도전에 초성이 똑같은 다른 낱말이 또 있는 비율이에요. 새싹에서는 {data.stats[0].twin}%인데 어려움에서는
+		{data.stats[3].twin}%예요. 그래서 위 단계로 갈수록 처음 떠오른 낱말이 답이 아닐 때가 많아요.
+	</p>
+	<h2>막힐 때는 이렇게 해 보세요</h2>
+	<ul>
+		<li><b>분야부터</b> 판 위에 적힌 분야를 먼저 보세요. ㄱㅁ는 동물일 때와 영화일 때 답이 전혀 달라요.</li>
+		<li><b>끝 글자부터</b> ㅊㅅㅎ처럼 ㅎ으로 끝나는 꽃은 「화」일 때가 많아요. 끝을 채우면 남은 자리가 둘로 줄어요.</li>
+		<li><b>모음을 바꿔 가며</b> ㄷㄹㅈ를 다라자 · 도로조 · 두루주처럼 소리 내어 읽어 보세요. 입이 먼저 답을 찾기도 해요.</li>
+	</ul>
+	<h2>힌트와 기록</h2>
 	<p>
 		힌트를 열면 그 낱말의 뜻풀이가 나와요. 같은 분야에서 초성이 같은 다른 낱말을 써도 정답으로 쳐요. 초성이 다른 낱말을
 		쓰면 「초성이 달라요」라고 알려 줘요. 통과한 판은 이 브라우저에만 저장돼요.
@@ -95,6 +119,21 @@
 	.about ul {
 		margin: 6px 0 8px;
 		padding-left: 18px;
+	}
+	.about h2 ~ h2 {
+		margin-top: 18px;
+	}
+	.about table {
+		width: 100%;
+		margin: 10px 0;
+		border-collapse: collapse;
+		font-size: 13.5px;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+	.about :is(th, td) {
+		padding: 8px 2px;
+		border-bottom: 1px solid var(--border-strong);
 	}
 	.about p + p {
 		margin-top: 6px;

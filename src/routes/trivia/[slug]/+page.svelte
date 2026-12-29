@@ -11,6 +11,7 @@
 	const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 	const url = $derived(`https://ddalkkak.app/trivia/${data.category.slug}`);
 	const heading = $derived(`${data.category.title} ${data.count}문제`);
+	const pageTitle = $derived(data.category.pageTitle ?? `${heading} — 정답·해설 포함`);
 	const desc = $derived(
 		`${data.category.title} ${data.count}문제. ${data.category.desc}`
 	);
@@ -28,10 +29,10 @@
 </script>
 
 <svelte:head>
-	<title>{heading} — 정답·해설 포함 | 딸깍 퍼즐</title>
+	<title>{pageTitle} | 딸깍 퍼즐</title>
 	<meta name="description" content={desc} />
 	<link rel="canonical" href={url} />
-	<meta property="og:title" content="{heading} — 정답·해설 포함 | 딸깍 퍼즐" />
+	<meta property="og:title" content="{pageTitle} | 딸깍 퍼즐" />
 	<meta property="og:description" content={data.category.intro} />
 	<meta property="og:url" content={url} />
 	{@html `<script type="application/ld+json">${crumbLd}</` + `script>`}
@@ -60,9 +61,32 @@
 		{#each data.category.deepDive.split('\n\n') as para, pi (para)}
 			<p class="deep" class:lead={pi === 0}>{para}</p>
 		{/each}
+		{#if data.category.slug === 'new-year'}
+			<p class="deep"><a href="/read/zodiac-year">띠 계산기</a>에 태어난 해를 넣으면 내 띠와 그해 설날 날짜를 볼 수 있어요.</p>
+		{/if}
 	</section>
 
 	<PlayRecord group="t:{data.category.name}" />
+
+	{#if data.category.pairs}
+		<!-- 「헷갈리는 사자성어」 검색과, 뜻이 비슷해 틀리는 사람을 위한 자리(12/29) -->
+		<section class="sec">
+			<h2 class="sh">헷갈리는 사자성어 {data.category.pairs.length}쌍</h2>
+			<p class="sub">뜻이 비슷해 자주 바꿔 쓰는 짝이에요. 어디서 갈리는지 한 줄로 적었어요.</p>
+			<ul class="pr">
+				{#each data.category.pairs as p (p.a[0])}
+					<li>
+						<div class="pr-two">
+							{#each [p.a, p.b] as [word, hanja, mean] (word)}
+								<div><b>{word}</b> <span>{hanja}</span><p>{mean}</p></div>
+							{/each}
+						</div>
+						<p class="pr-tip">{p.tip}</p>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 
 	{#if data.category.proverbs}
 		{@const sameCount = data.category.proverbs.filter((p) => p[3] === 'same').length}
@@ -114,7 +138,7 @@
 
 	{#if data.category.trueFalse}
 		<section class="sec">
-			<h2 class="sh">과학 OX 퀴즈 {data.category.trueFalse.length}문제</h2>
+			<h2 class="sh">{data.category.slug === 'general' ? '일반상식' : data.category.name} OX 퀴즈 {data.category.trueFalse.length}문제</h2>
 			<p class="sub">
 				다들 그렇다고 믿지만 틀린 말과, 거짓말 같지만 맞는 말을 섞었어요. 맞으면 O, 틀리면 X — 마음속으로 고른 다음 정답을 열어 보세요.
 			</p>
@@ -378,6 +402,48 @@
 
 	/* 목록 앞에 서는 한 줄. 광고처럼 보이면 안 되므로 배너가 아니라 안내 톤으로 둔다 */
 	/* 속담 ↔ 성어 짝 목록 */
+	.pr {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 10px;
+	}
+	.pr li {
+		padding: 14px 16px;
+		background: var(--panel);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-2);
+		word-break: keep-all;
+	}
+	.pr-two {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 14px;
+	}
+	.pr-two b {
+		font-size: 16px;
+		font-weight: 800;
+		white-space: nowrap;
+	}
+	.pr-two span {
+		font-size: 12.5px;
+		color: var(--muted-2);
+		white-space: nowrap;
+	}
+	.pr-two p {
+		margin: 4px 0 0;
+		font-size: 13.5px;
+		line-height: 1.55;
+		color: var(--muted);
+	}
+	.pr-tip {
+		margin: 10px 0 0;
+		padding-top: 10px;
+		border-top: 1px solid var(--border-strong);
+		font-size: 14px;
+		line-height: 1.6;
+	}
 	.pv {
 		list-style: none;
 		margin: 0;
