@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { track } from '$lib/analytics';
 	import OtherGames from '$lib/components/OtherGames.svelte';
 	import ModeTiles from '$lib/components/ModeTiles.svelte';
 	import Fold from '$lib/components/Fold.svelte';
@@ -9,6 +11,28 @@
 	/* 견본 문제를 눌러서 바로 맞혀 본다(10/14 점검: 버튼 모양인데 안 눌렸다). 정답·해설 글은
 	   그대로 HTML에 남아 있다 — 고르면 펼쳐질 뿐이다. */
 	let picked = $state<Record<string, number>>({});
+	const solved = $derived(data.samples.filter((s) => picked[s.id] !== undefined));
+	const right = $derived(solved.filter((s) => s.choices[picked[s.id]] === s.answer).length);
+
+	/* 20문제는 날마다 바뀐다(12/30). 고른 답은 그날 것만 이 기기에 남아 다시 와도 이어진다. */
+	const KEY = 'ddal.trivia.today';
+	onMount(() => {
+		try {
+			const old = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+			if (old?.day === data.day) picked = old.picked;
+		} catch {
+			/* 저장된 값이 깨졌으면 처음부터 */
+		}
+	});
+	function pick(id: string, i: number) {
+		picked[id] = i;
+		try {
+			localStorage.setItem(KEY, JSON.stringify({ day: data.day, picked }));
+		} catch {
+			/* 저장이 막힌 기기에서도 풀 수는 있게 */
+		}
+		if (solved.length === data.samples.length) track('trivia_today_done');
+	}
 </script>
 
 <svelte:head>
@@ -53,7 +77,8 @@
 	/>
 
 	<section class="sec">
-		<h2 class="sh">난이도별 {data.samples.length}문제 — 하나씩 풀어보세요</h2>
+		<h2 class="sh">{data.dateLabel} 상식 퀴즈 {data.samples.length}문제 — 하나씩 풀어보세요</h2>
+		<p class="sub">초등부터 어른까지 다섯 문제씩이에요. 밤 12시가 지나면 새 문제로 바뀌어요.</p>
 		<Fold height={1150} label="{data.samples.length}문제 모두 보기">
 		<div class="samples">
 			{#each data.samples as s (s.id)}
@@ -71,7 +96,7 @@
 									class:pop-ok={done && picked[s.id] === i && c === s.answer}
 									class:shake={done && picked[s.id] === i && c !== s.answer}
 									disabled={done}
-									onclick={() => (picked[s.id] = i)}
+									onclick={() => pick(s.id, i)}
 								>
 									<span class="badge">{['A', 'B', 'C', 'D', 'E'][i]}</span>{c}
 									{#if done && picked[s.id] === i && c === s.answer}<span class="burst" aria-hidden="true">{#each Array(8) as _, k}<i style="--i:{k}"></i>{/each}</span>{/if}
@@ -82,6 +107,7 @@
 					{#if picked[s.id] !== undefined}
 						<p class="verdict" class:right={s.choices[picked[s.id]] === s.answer}>
 							{s.choices[picked[s.id]] === s.answer ? '딸깍! 맞혔어요' : '아쉬워요'}
+							<span class="tally">{solved.length}개 풀고 {right}개 맞힘</span>
 						</p>
 					{/if}
 					<details open={picked[s.id] !== undefined}>
@@ -93,6 +119,9 @@
 			{/each}
 		</div>
 		</Fold>
+		{#if solved.length === data.samples.length}
+			<p class="done"><b>{data.dateLabel} {data.samples.length}문제 중 {right}개 맞혔어요</b>내일 오면 다른 {data.samples.length}문제가 기다려요. 더 풀고 싶으면 아래에서 분야를 골라 보세요.</p>
+		{/if}
 	</section>
 
 	<section class="sec" id="fields">
@@ -243,6 +272,26 @@
 		font-size: 14px;
 		font-weight: 800;
 		color: var(--danger);
+	}
+	.tally {
+		margin-left: 6px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	.done {
+		margin: 12px 0 0;
+		padding: 16px;
+		background: var(--gold-bg);
+		border-radius: var(--radius-lg);
+		font-size: 14px;
+		line-height: 1.7;
+		word-break: keep-all;
+	}
+	.done b {
+		display: block;
+		font-size: 16px;
+		color: var(--gold-text);
 	}
 	.verdict.right {
 		color: var(--accent-text);
