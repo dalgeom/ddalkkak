@@ -7,6 +7,8 @@
 	import CubeNetFigure from '$lib/components/CubeNetFigure.svelte';
 	import CubeDie from '$lib/components/CubeDie.svelte';
 	import CubeFold from '$lib/components/CubeFold.svelte';
+	import CubeCard from '$lib/components/CubeCard.svelte';
+	import { CUBE_PICKS, CORNER_COUNT } from '$lib/cubePicks';
 	import AdSlot from '$lib/components/AdSlot.svelte';
 	import PlayRecord from '$lib/components/PlayRecord.svelte';
 	import { track } from '$lib/analytics';
@@ -52,6 +54,14 @@
 		}
 		return [left, right, m.get(left)!, m.get(right)!];
 	});
+
+	/** 문제 6개(12/30) — 다 풀면 그 문제의 풀이가 열린다 */
+	const picks = CUBE_PICKS.map((c) => ({ ...c, problem: problemAt(c.no) }));
+	let pickOpen = $state<boolean[]>(CUBE_PICKS.map(() => false));
+	function settlePick(i: number, ok: boolean) {
+		pickOpen[i] = true;
+		track('cpick_done', { no: i + 1, ok: ok ? 1 : 0 });
+	}
 
 	// 푸는 중 휴대폰 뒤로가기는 이 메뉴로(11/12 점검 — 전에는 직전 페이지로 나가 버렸다)
 	const ph = playHistory(() => (started = false));
@@ -202,6 +212,36 @@
 	<div class="adwrap"><AdSlot label="전개도 연습" /></div>
 
 
+	<!-- 12/30: 「전개도 문제」를 찾아 온 쪽인데 볼 수 있는 문제가 본문에 없었다 -->
+	<section class="sec article picks">
+		<h2>전개도 문제 {picks.length}개 — 모양별로 하나씩</h2>
+		<p>
+			접으면 어떤 주사위가 되는지 보기에서 골라 보세요. 상상이 잘 안 되면 세 단계로 줄이면 돼요. <b
+				>마주 보는 짝을 찾고, 짝이 같이 보이는 보기를 지우고, 남은 둘은 도는 방향으로 가려요.</b
+			>
+		</p>
+		<p>
+			전개도에서 ㄱ자로 모인 세 칸은 접으면 한 꼭짓점에서 만나요. 이 세 칸을 시계 방향으로 읽은 순서는 접은 뒤에도
+			그대로예요. 딸깍의 {CUBE_TOTAL}문제 가운데 정답이 이렇게 모인 {CORNER_COUNT}문제를 모두 대 보니 어긋난 것이 하나도
+			없었어요. 풀이에서는 여섯 면을 {FACES.map((f) => f.name).join(' · ')}이라고 불러요.
+		</p>
+		<ol>
+			{#each picks as c, i (c.no)}
+				<li>
+					<h3>문제 {i + 1} <span class="shape">{c.shape}</span></h3>
+					<CubeCard problem={c.problem} bare onsettle={(ok) => settlePick(i, ok)} />
+					<details bind:open={pickOpen[i]}>
+						<summary>정답과 풀이 보기</summary>
+						<p class="pans">정답은 <b>{['A', 'B', 'C', 'D'][c.problem.answer]}</b></p>
+						<p>{c.pairs}</p>
+						<p>{c.cut}</p>
+						<p>{c.turn}</p>
+					</details>
+				</li>
+			{/each}
+		</ol>
+	</section>
+
 	<section class="sec article">
 		<h2>전개도 문제란</h2>
 		<p>
@@ -248,6 +288,52 @@
 </article>
 
 <style>
+	.picks ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.picks li {
+		border-top: 1px solid var(--border);
+		padding: 20px 0 8px;
+	}
+	.picks h3 {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 800;
+	}
+	.shape {
+		padding: 2px 9px;
+		border-radius: var(--radius-pill);
+		background: var(--green-tint);
+		color: var(--green-tint-ink);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+	.picks summary {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 48px;
+		margin-top: 6px;
+		color: var(--muted);
+		font-size: 0.9375rem;
+		font-weight: 700;
+		cursor: pointer;
+		list-style: none;
+	}
+	.picks summary::-webkit-details-marker {
+		display: none;
+	}
+	.picks details p {
+		margin: 0 0 8px;
+	}
+	.picks .pans b {
+		color: var(--accent-text);
+	}
 	.lead b {
 		color: var(--text);
 	}

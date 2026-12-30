@@ -7,7 +7,8 @@
 	 * 전개도 한 문제(2026-10-20, 단계 도전용) — 판정은 무한 연습과 같다: 두 번 틀리면 정답을 보여 준다.
 	 * 해설은 마주 보는 면 짝(마주 본 두 면은 한 화면에 같이 보이지 않는다). 다 끝나면 onsettle(맞았나).
 	 */
-	let { problem, onsettle }: { problem: CubeNetProblem; onsettle: (ok: boolean) => void } = $props();
+	// bare: 질문 줄과 기본 해설을 숨긴다 — 질문과 풀이를 따로 적는 /cubenet 문제 모음(12/30)이 쓴다
+	let { problem, onsettle, bare = false }: { problem: CubeNetProblem; onsettle: (ok: boolean) => void; bare?: boolean } = $props();
 
 	let picked = $state<number | null>(null);
 	let wrong = $state(0);
@@ -29,7 +30,7 @@
 	}
 </script>
 
-<div class="qtext">이 전개도를 접어 주사위를 만들면, 어떤 모양이 될까요?</div>
+{#if !bare}<div class="qtext">이 전개도를 접어 주사위를 만들면, 어떤 모양이 될까요?</div>{/if}
 <div class="netbox rise-soft">
 	<CubeNetFigure rows={problem.net.rows} cells={problem.net.cells} faceOf={problem.net.faceOf} />
 </div>
@@ -43,7 +44,7 @@
 	{/each}
 </div>
 {#if msg}{#key wrong}<p class="msg" class:okm={judged && picked === problem.answer} class:pop-ok={judged && picked === problem.answer}>{msg}</p>{/key}{/if}
-{#if judged}
+{#if judged && !bare}
 	<p class="explain rise" style="--i:1">
 		<b>해설</b> 마주 보는 면은
 		{#each problem.opposites as [a, b], k (k)}{FACES[a].name} ↔ {FACES[b].name}{k < problem.opposites.length - 1 ? ', ' : ''}{/each}
