@@ -99,6 +99,8 @@
 		deck = set.map((t) => ({ rule: t.rule, m: t.m }));
 		pos = 0;
 		step = 0;
+		// 진행 중에 새로고침했으면 이 방문 기록에 옛 표시가 남아 있다 — 비워야 뒤로가기로 닫힌다
+		replaceState('', {});
 		pushState('', { mshow: true });
 		track('mmake_show', { n: deck.length });
 	}

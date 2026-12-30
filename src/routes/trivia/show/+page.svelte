@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { pushState } from '$app/navigation';
+	import { pushState, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { track } from '$lib/analytics';
 	import OtherGames from '$lib/components/OtherGames.svelte';
@@ -47,6 +47,8 @@
 			deck = await fetchDeck();
 			pos = 0;
 			step = 0;
+			// 진행 중에 새로고침했으면 이 방문 기록에 옛 표시가 남아 있다 — 비워야 뒤로가기로 닫힌다
+			replaceState('', {});
 			pushState('', { tshow: true });
 			track('trivia_show_start', { cat, grade, size });
 		} catch {

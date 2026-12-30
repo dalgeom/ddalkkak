@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { pushState } from '$app/navigation';
+	import { pushState, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { track } from '$lib/analytics';
 	import { CHOSUNG_WORDS, CHOSUNG_TOTAL, isRepeat, chosungOf, categoryBySlug, shownWord, shownCho, type ChosungWord } from '$lib/chosung';
@@ -66,6 +66,8 @@
 		deck = build();
 		pos = 0;
 		step = 0;
+		// 진행 중에 새로고침했으면 이 방문 기록에 옛 표시가 남아 있다 — 비워야 뒤로가기로 닫힌다
+		replaceState('', {});
 		pushState('', { show: true });
 		track('chosung_show_start', { cat, size, level });
 	}
