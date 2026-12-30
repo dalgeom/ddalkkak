@@ -119,7 +119,9 @@
 		} else {
 			tries++;
 			const mine = chosungOf(input.replace(/\s+/g, ''));
-			feedback = mine !== chosungOf(cur.word) ? `초성이 달라요 — 넣은 낱말은 ${mine}` : '아니에요!';
+			const same = mine === chosungOf(cur.word);
+			feedback = same ? '초성은 맞아요! 그런데 준비한 답은 아니에요' : `초성이 달라요 — 넣은 낱말은 ${mine}`;
+			track('chosung_miss', { same: same ? 1 : 0, category: cur.category });
 			shaking = true;
 			setTimeout(() => (shaking = false), 420);
 		}

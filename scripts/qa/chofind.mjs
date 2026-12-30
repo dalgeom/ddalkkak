@@ -66,6 +66,26 @@ await wait(`document.querySelector('.quiz')`);
 const all = await b.ev(`return { cats: [...document.querySelectorAll('.quiz .cat')].map((x) => x.innerText), words: document.querySelectorAll('.words li').length };`);
 ok('도구 전체 — 정답 카드에 분야 이름, 사전 결과도 함께', all.cats.length > 1 && all.cats.includes('과일·채소') && all.words > 5, JSON.stringify(all));
 await b.shot(OUT + 'chofind-all.jpg');
+
+// 은행에 없는 다른 정답(공룡 · 황새 …)도 맞음, 초성만 같은 아무 말은 까닭을 말함
+const ALSO = { ㄱㄹ: '공룡', ㅇㅇ: '잉어', ㄲㅊ: '꽁치', ㅎㅅ: '황새', ㅎㅁ: '해마', ㅂㅇ: '복어', ㄱㅈ: '가재', ㅈㄱ: '전갈', ㅅㅇ: '숭어', ㄷㅈ: '들쥐', ㅁㅅ: '무스', ㅊㅅ: '촉새', ㄱㅇ: '광어', ㅈㅂ: '전복' };
+await b.go('/chosung?c=animal', 500);
+await wait(`document.querySelector('form.ans input')`);
+const type = (t) => b.ev(`const i = document.querySelector('form.ans input'); i.value = ${JSON.stringify(t)}; i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((r) => setTimeout(r, 60)); i.form.requestSubmit(); await new Promise((r) => setTimeout(r, 250)); return document.querySelector('.feedback')?.innerText ?? '';`);
+let cho = '', n = 0;
+for (; n < 80; n++) {
+	cho = await b.ev(`return [...document.querySelectorAll('.tile')].map((x) => x.innerText).join('');`);
+	if (ALSO[cho]) break;
+	await b.ev(`[...document.querySelectorAll('button')].find((x) => x.innerText.trim() === '정답 보기').click(); await new Promise((r) => setTimeout(r, 120)); [...document.querySelectorAll('button')].find((x) => x.innerText.trim().startsWith('다음 문제')).click(); await new Promise((r) => setTimeout(r, 120)); return 1;`);
+}
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const junk = [...cho].map((c) => String.fromCharCode(0xac00 + CHO.indexOf(c) * 588 + 18 * 28)).join('');
+const m1 = await type(junk);
+ok(`초성만 같은 말(${junk}) — 초성은 맞다고 말해 줌`, m1 === '초성은 맞아요! 그런데 준비한 답은 아니에요', m1);
+await b.shot(OUT + 'chofind-miss.jpg');
+const m2 = await type(ALSO[cho] ?? '?');
+ok(`${cho}에 「${ALSO[cho]}」도 정답(${n + 1}번째 문제)`, m2.includes('정답이에요') && m2.includes('준비한 답은'), m2);
+await b.shot(OUT + 'chofind-also.jpg');
 await b.close();
 console.log(fail ? `실패 ${fail}` : '모두 통과');
 process.exit(fail ? 1 : 0);

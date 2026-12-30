@@ -6,6 +6,7 @@
  * 「상식 퀴즈」의 1.8배였다. 네이버 절대 검색량은 재지 못했다 — 효과는 노출로 판정한다.
  */
 import { CHOSUNG_CATEGORIES, type ChosungEntry } from './data/chosung';
+import { CHOSUNG_ALSO } from './data/chosungAlso';
 
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 
@@ -246,13 +247,14 @@ const norm = (s: string) => s.replace(/\s+/g, '').trim();
 /**
  * 채점. 정답 낱말·다른 표기에 더해, **같은 분야에서 초성이 같은 낱말**도 받는다
  * (ㄱㄹ에 고래를 냈는데 기린을 쳐도 맞다). 규칙에 맞는 낱말을 찾는 놀이이지
- * 출제자의 머릿속을 맞히는 놀이가 아니다.
+ * 출제자의 머릿속을 맞히는 놀이가 아니다. 은행에 없는 흔한 말은 chosungAlso.ts에 적어 두고 함께 받는다(12/30).
  */
 export function isCorrect(target: ChosungWord, answer: string): boolean {
 	const a = norm(answer);
 	if (!a) return false;
 	if (a === target.word || target.alts.includes(a)) return true;
 	const cho = chosungOf(target.word);
+	if (chosungOf(a) === cho && CHOSUNG_ALSO[target.category]?.includes(a)) return true;
 	return CHOSUNG_WORDS.some(
 		(w) => w.category === target.category && w.word === a && chosungOf(w.word) === cho
 	);
