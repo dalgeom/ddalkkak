@@ -91,10 +91,17 @@
 			<h2 class="sh">글자 수로 풀어 보기</h2>
 			<p class="sub">{data.category.slug === 'fruit-vegetable' ? '과일과 채소를 나눠 ' : ''}글자 수별로 몇 개씩 골랐습니다. 초성만 보고 떠올린 뒤 「정답 보기」를 누르세요. 글자 수는 띄어쓰기를 빼고 셉니다.</p>
 			{#each data.byLength as g (g.label)}
-				{@const open = data.openLen?.len === g.len ? data.openLen : null}
+				{@const open = data.openLen?.label === g.label ? data.openLen : null}
 				<h3 class="lh">{g.label}</h3>
 				{#if open}
 					<p class="sub">{open.text}</p>
+					{#if open.rows.length}
+						<ul class="coll rows">
+							{#each open.rows as r (r.cho)}
+								<li><span class="cho">{r.cho}</span><span>{r.names.join(' · ')}</span></li>
+							{/each}
+						</ul>
+					{/if}
 				{/if}
 				<ol class="list">
 					{#each g.words as q (q.word)}
@@ -333,6 +340,9 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
+	}
+	.coll.rows {
+		margin-bottom: 14px;
 	}
 	.coll li {
 		display: flex;

@@ -32,4 +32,12 @@ describe('음식 갈래 구역', () => {
 		for (const g of data.groups) expect(g.picks.length).toBe(2);
 		expect(new Set([...shown, ...picks]).size).toBeLessThanOrEqual(words.length / 2);
 	});
+
+	it('두 글자 음식은 이름을 바로 보여 주되, 이미 쪽에 실린 이름만 쓴다(12/30)', () => {
+		const two = words.filter((w) => w.length === 2);
+		const shown = new Set([...data.items.map((x) => x.word), ...data.byLength.flatMap((g) => g.words.map((x) => x.word))]);
+		expect(data.openLen!.names).toEqual(two.filter((w) => shown.has(w)));
+		expect(data.openLen!.text).toContain(`${two.length}개 있습니다`);
+		expect(data.openLen!.text).toContain(`${two.length - data.openLen!.names.length}개는 퀴즈에서`);
+	});
 });

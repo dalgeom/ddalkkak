@@ -69,7 +69,7 @@ describe('나라 대륙 구역', () => {
 			const d = of(c.slug);
 			expect(!!d.lenPhrase, c.slug).toBe(d.byLength.length > 0);
 			expect(d.lenPhrase).not.toContain('undefined');
-			if (!['country', 'animal'].includes(c.slug)) expect(d.openLen).toBeNull();
+			if (!['country', 'animal', 'food', 'fruit-vegetable'].includes(c.slug)) expect(d.openLen).toBeNull();
 		}
 		expect(of('idiom').lenPhrase).toBe('');
 		expect(data.lenPhrase).toBe('두 글자부터 다섯 글자까지 나라 이름을 글자 수로도 골라 풀어요.');
