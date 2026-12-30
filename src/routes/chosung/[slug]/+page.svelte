@@ -9,6 +9,13 @@
 
 	const url = $derived(`https://ddalkkak.app/chosung/${data.category.slug}`);
 	const findable = $derived(FIELDS.some((f) => f.slug === data.category.slug));
+	/** 「ㄱ으로」 · 「ㄹ로」 · 「리로」 · 「국으로」 — 받침이 없거나 ㄹ이면 「로」 */
+	const ro = (k: string) => {
+		const n = k.charCodeAt(0) - 0xac00;
+		const plain = n >= 0 ? n % 28 === 0 || n % 28 === 8 : k === 'ㄹ';
+		return k + (plain ? '로' : '으로');
+	};
+	const noun = $derived(data.category.slug === 'fruit-vegetable' ? '과일·채소' : data.category.name);
 	const heading = $derived(`${data.category.title} ${data.count}문제`);
 	const crumbLd = $derived(
 		JSON.stringify({
@@ -119,6 +126,67 @@
 					{/each}
 				</ol>
 			{/each}
+		</section>
+	{/if}
+
+	{#if data.firsts.length}
+		<section class="sec sound" id="first">
+			<h2 class="sh">첫소리로 {noun} 찾기</h2>
+			<p class="sub">
+				{#if data.category.slug === 'fruit-vegetable'}
+					위 두 글자 과일 줄은 과일만 묶은 것이고, 여기는 채소와 세 글자가 넘는 이름까지 {data.count}개를 모두 첫소리로 셌습니다.
+				{:else}
+					{noun} 이름 {data.count}개를 첫소리로 나눠 셌습니다.
+				{/if}
+				찾는 줄을 누르면 이름이 열려요. 초성 퀴즈 답이 함께 보이니 먼저 풀고 싶다면 나중에 여세요.
+			</p>
+			<ul class="rows2">
+				{#each data.firsts as r (r.key)}
+					<li>
+						{#if r.names.length}
+							<details>
+								<summary>{ro(r.key)} 시작하는 {noun} <b>{r.count}개</b></summary>
+								<p class="names">{r.names.map(shownWord).join(' · ')}{#if r.rest}<span>나머지 {r.rest}개는 퀴즈에서 나와요</span>{/if}</p>
+							</details>
+						{:else}
+							<p class="none">{ro(r.key)} 시작하는 {noun} <b>{r.count}개</b> <span>모두 퀴즈에서 나와요</span></p>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+			{#if data.lasts.length}
+				<h3 class="lh">끝 글자로 찾기</h3>
+				<p class="sub">같은 글자로 끝나는 이름이 셋 이상인 것만 모았습니다.</p>
+				<ul class="rows2">
+					{#each data.lasts as r (r.key)}
+						<li>
+							<details>
+								<summary>{ro(r.key)} 끝나는 {noun} <b>{r.count}개</b></summary>
+								<p class="names">{r.names.map(shownWord).join(' · ')}{#if r.rest}<span>나머지 {r.rest}개는 퀴즈에서 나와요</span>{/if}</p>
+							</details>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+	{/if}
+
+	{#if data.hard.length}
+		<section class="sec lens" id="hard">
+			<h2 class="sh">초성으로 내면 어려운 {data.category.name} 이름 {data.hard.length}개</h2>
+			<p class="sub">
+				{data.category.slug === 'country' ? '이름도 낯설고 초성만 보면 더 막히는 나라들입니다.' : '이름이 낯설어서가 아니라 초성만 보면 막히는 동물들입니다.'}
+				위에 나온 이름 가운데 골라 까닭을 붙였어요. 문제를 내는 분이 쓰기 좋게 이름을 바로 보여 줍니다.
+			</p>
+			<ol class="list">
+				{#each data.hard as q (q.word)}
+					<li class="q">
+						<span class="cho">{q.cho}</span>
+						<p class="ans shown"><b>{shownWord(q.word)}</b> — {q.hint}</p>
+						<p class="why shown">{q.why}{#if q.same.length}{' '}초성이 같은 이름은 {q.same.map(shownWord).join(' · ')}입니다.{/if}</p>
+					</li>
+				{/each}
+			</ol>
 		</section>
 	{/if}
 
@@ -324,6 +392,80 @@
 		font-size: 14px;
 		line-height: 1.7;
 		word-break: keep-all;
+	}
+	.why.shown {
+		flex-basis: 100%;
+		margin: 0;
+	}
+	.rows2 {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+		gap: 8px;
+		align-items: start;
+	}
+	.rows2 li {
+		background: var(--panel);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-1);
+		overflow: hidden;
+	}
+	.rows2 summary,
+	.rows2 .none {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 2px 6px;
+		min-height: 46px;
+		margin: 0;
+		padding: 8px 14px;
+		font-size: 14px;
+		font-weight: 700;
+		color: var(--text);
+		word-break: keep-all;
+	}
+	.rows2 summary::after {
+		content: '';
+		width: 8px;
+		height: 8px;
+		margin-left: auto;
+		border-right: 2px solid var(--muted);
+		border-bottom: 2px solid var(--muted);
+		transform: rotate(45deg) translate(-2px, -2px);
+		transition: transform 0.18s ease;
+	}
+	.rows2 details[open] summary::after {
+		transform: rotate(225deg) translate(-2px, -2px);
+	}
+	.rows2 b {
+		color: var(--accent-text);
+	}
+	.rows2 .none,
+	.rows2 .none b {
+		color: var(--muted);
+	}
+	.rows2 .none span,
+	.names span {
+		font-weight: 500;
+		color: var(--muted);
+	}
+	.names span {
+		display: block;
+		font-size: 13px;
+	}
+	.names {
+		margin: 0;
+		padding: 0 14px 12px;
+		font-size: 14.5px;
+		line-height: 1.8;
+		word-break: keep-all;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.rows2 summary::after {
+			transition: none;
+		}
 	}
 	.ans.shown {
 		flex-basis: 100%;

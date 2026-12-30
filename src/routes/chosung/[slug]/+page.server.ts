@@ -5,6 +5,7 @@ import { COUNTRY_REGION, REGION_ORDER } from '$lib/data/countryRegions';
 import { ANIMAL_GROUP, ANIMAL_GROUP_ORDER } from '$lib/data/animalGroups';
 import { FOOD_GROUP, FOOD_GROUP_ORDER } from '$lib/data/foodGroups';
 import { fruitKind } from '$lib/data/fruitGroups';
+import { CHOSUNG_HARD } from '$lib/data/chosungHard';
 import type { EntryGenerator } from './$types';
 
 // 낱말은 빌드에 박혀 있으니 요청마다 다시 만들 이유가 없다.
@@ -144,6 +145,32 @@ export function load({ params }) {
 				? groupBy(FOOD_GROUP_ORDER, FOOD_GROUP, 2)
 				: [];
 
+	// 첫소리로 찾기 · 초성으로 내면 어려운 이름(12/30) — 「ㄱ으로 시작하는 동물」 · 「어려운 나라 이름」을 찾는 사람이 이 쪽에 오는데 맞는 구역이 없었다.
+	// 수는 분야 전체로 세고, 이름은 위에서 이미 쪽에 실린 것만 쓴다. 나라는 줄마다 세 개까지(전부 늘어놓은 목록은 반려됐다).
+	const onPage = new Set([...shown, ...openNames, ...[...regions, ...groups].flatMap((g) => g.picks.map((x) => x.word))]);
+	const nameCap = c.slug === 'country' ? 3 : Infinity;
+	const all = c.words.map(([w]) => w);
+	const row = (key: string, ws: string[]) => {
+		const names = ws.filter((w) => onPage.has(w)).slice(0, nameCap);
+		return { key, count: ws.length, names, rest: ws.length - names.length };
+	};
+	const bySound = ['animal', 'country', 'fruit-vegetable'].includes(c.slug);
+	const firsts = bySound ? [...new Set(all.map((w) => chosungOf(w)[0]))].sort().map((k) => row(k, all.filter((w) => chosungOf(w)[0] === k))) : [];
+	const lasts = bySound
+		? [...new Set(all.map((w) => w.at(-1)!))]
+				.map((k) => row(k, all.filter((w) => w.endsWith(k))))
+				.filter((r) => r.count >= 3 && r.names.length)
+				.sort((a, b) => b.count - a.count)
+		: [];
+	const collisions = collisionsOf(c.slug);
+	const hard = Object.entries(CHOSUNG_HARD[c.slug] ?? {}).map(([word, why]) => ({
+		cho: chosungOf(word),
+		word,
+		why,
+		hint: CHOSUNG_WORDS.find((x) => x.category === c.slug && x.word === word)!.hint,
+		same: collisions.find((g) => g.words.includes(word))?.words.filter((w) => w !== word) ?? []
+	}));
+
 	// 링크에 쓰는 값만 보낸다 — 분야 객체를 통째로 실으면 남의 분야 낱말·본문이 모든 페이지에
 	// 직렬화된다(trivia/[slug] 주석, 2026-09-28).
 	const others = CHOSUNG_CATEGORIES.filter((x) => x.slug !== c.slug).map((x) => ({
@@ -162,7 +189,10 @@ export function load({ params }) {
 		lenPhrase,
 		regions,
 		groups,
-		collisions: collisionsOf(c.slug),
+		firsts,
+		lasts,
+		hard,
+		collisions,
 		others
 	};
 }
