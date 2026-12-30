@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChoFindBox from '$lib/components/ChoFindBox.svelte';
 	import OtherGames from '$lib/components/OtherGames.svelte';
 	import { track } from '$lib/analytics';
 	import { FIELDS } from '$lib/chosungFind';
@@ -15,6 +16,9 @@
 		const plain = n >= 0 ? n % 28 === 0 || n % 28 === 8 : k === 'ㄹ';
 		return k + (plain ? '로' : '으로');
 	};
+	/** 초성 찾기 칸은 「ㅇㄹㅁ 동물」처럼 묻는 검색이 확인된 네 쪽에만(12/30) */
+	const FIND_SAMPLE: Record<string, string> = { animal: 'ㅇㄹㅁ', country: 'ㅇㄱ', 'fruit-vegetable': 'ㅅㄹ', food: 'ㅂㅂㅂ' };
+	const sample = $derived(FIND_SAMPLE[data.category.slug]);
 	const noun = $derived(data.category.slug === 'fruit-vegetable' ? '과일·채소' : data.category.name);
 	const heading = $derived(`${data.category.title} ${data.count}문제`);
 	const crumbLd = $derived(
@@ -56,6 +60,10 @@
 			{data.category.name} 초성 바로 풀기 <span class="nudge-arrow once" aria-hidden="true">→</span>
 		</a>
 	</header>
+
+	{#if sample}
+		{#key data.category.slug}<ChoFindBox slug={data.category.slug} {noun} {sample} />{/key}
+	{/if}
 
 	<section class="sec article rise" style="--i:0">
 		<h2 class="sh">{data.category.name} 초성, 어디서 막히나</h2>
@@ -281,7 +289,7 @@
 			<span>수업 · 모임에서 TV에 크게 띄우고 힌트 · 정답을 눌러 넘겨요</span>
 		</a>
 		{#if findable}
-			<!-- 11/5 사용자 의견 「초성글자로 동물이름 알려주세요」 — 사전에서 그 분야 이름만 찾는다(퀴즈 정답은 빠짐) -->
+			<!-- 11/5 사용자 의견 「초성글자로 동물이름 알려주세요」 — 사전에서 그 분야 이름만 찾는다(퀴즈 정답은 힌트부터) -->
 			<a class="show tap" href="/chosung/find?c={data.category.slug}" onclick={() => track('chosung_find_in_cat')}>
 				<b>초성으로 {data.category.name} 이름 찾기</b>
 				<span>초성을 넣으면 사전에서 {data.category.name} 이름만 골라 보여 줘요</span>

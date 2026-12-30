@@ -2,20 +2,23 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
-	import { parsePattern, matchWords, firstCho, FIELDS } from '$lib/chosungFind';
+	import { parsePattern, matchWords, firstCho, quizMatches, FIELDS } from '$lib/chosungFind';
 	import { track } from '$lib/analytics';
+	import type { ChosungWord } from '$lib/chosung';
+	import ChoAnswer from '$lib/components/ChoAnswer.svelte';
 	import OtherGames from '$lib/components/OtherGames.svelte';
 
 	/**
 	 * 초성으로 단어 찾기(2026-11-05) — 「ㅅㄱ」 · 「사ㄱ」을 넣으면 사전에서 초성이 맞는 말을 찾는다.
 	 * 왜: GSC 28일 검색어에 초성 그 자체(「ㅁㅋㅅㅂㄷㅅㅅ」 · 「ㅂㅈ」 · 「ㅇㄷ」)가 노출됐다 — 풀어 줄 곳을 찾는 수요로 보인다(가설).
-	 * 사전은 /kkeut과 같은 한국어기초사전 명사. 초성 퀴즈 정답 낱말은 빼 둔다(data.hide).
+	 * 사전은 /kkeut과 같은 한국어기초사전 명사. 초성 퀴즈 정답 낱말은 빼 두고(data.hide) 힌트부터 따로 보여 준다(12/30).
 	 */
 	let { data } = $props();
 
 	const PAGE = 60;
 	let words = $state<string[] | null>(null);
 	let easy = $state<Set<string>>(new Set());
+	let quizWords = $state<ChosungWord[]>([]);
 	let loadErr = $state(false);
 	let q = $state('');
 	let onlyEasy = $state(false);
@@ -34,6 +37,8 @@
 		const ws = matchWords(words, pat).filter((w) => !fs || fs.has(w));
 		return [...ws.filter((w) => e.has(w)), ...ws.filter((w) => !e.has(w))];
 	});
+	/** 초성 퀴즈 정답 가운데 맞는 말 — 빼기만 하면 「ㅇㄹㅁ 동물」에 「없어요」라고 답하게 된다(12/30) */
+	let hits = $derived(quizMatches(quizWords, typed, field));
 	let list = $derived(onlyEasy ? all.filter((w) => easy.has(w)) : all);
 	let easyCount = $derived(all.filter((w) => easy.has(w)).length);
 	let typed = $derived(q.replace(/\s+/g, '').normalize('NFC'));
@@ -47,6 +52,7 @@
 			const res = await fetch('/kkeut/words.json');
 			if (!res.ok) throw new Error(String(res.status));
 			const j: { words: string[]; easy: string[] } = await res.json();
+			quizWords = (await import('$lib/chosung')).CHOSUNG_WORDS;
 			const hide = new Set(data.hide);
 			words = j.words.filter((w) => !hide.has(w));
 			easy = new Set(j.easy);
@@ -71,7 +77,8 @@
 			/* 첫 진입 직후에는 라우터가 아직일 수 있다 */
 		}
 		const n = all.length;
-		track(n ? 'chosung_find_search' : 'chosung_find_none', { n, len: p.length, field: f || 'all' });
+		if (hits.length) track('chosung_find_quiz', { n: hits.length, field: f || 'all' });
+		if (n || !hits.length) track(n ? 'chosung_find_search' : 'chosung_find_none', { n, len: p.length, field: f || 'all' });
 		loadDefs(firstCho(p));
 	});
 
@@ -158,8 +165,17 @@
 		{:else if !pat}
 			<p class="msg">초성(ㄱ~ㅎ)이 한 자리 이상 있어야 찾아요. ㄳ · ㄺ 같은 겹받침, 모음, 영문은 초성이 될 수 없어요.</p>
 		{:else}
+			{#if hits.length}
+				<div class="quiz">
+					<p class="qh">초성 퀴즈에 <b>{typed}</b> 정답이 {hits.length}개 있어요. 힌트부터 볼까요?</p>
+					{#key typed + field}<ChoAnswer {hits} names={field ? {} : data.names} where="find" />{/key}
+				</div>
+			{/if}
+			{#if hits.length && !all.length}
+				<p class="msg">사전에서 더 찾은 {fieldName ? fieldName + ' 이름' : '말'}은 없어요.</p>
+			{:else}
 			<p class="sum">
-				<b>{typed}</b>에 맞는 {pat.length}글자 {fieldName ? fieldName + ' 이름' : '말'} <b>{all.length.toLocaleString()}</b>개
+				{hits.length ? '사전에서 ' : ''}<b>{typed}</b>에 맞는 {pat.length}글자 {fieldName ? fieldName + ' 이름' : '말'} <b>{all.length.toLocaleString()}</b>개
 				{#if easyCount}· 쉬운 말 <b class="em">{easyCount}</b>개{/if}
 			</p>
 			{#if all.length}
@@ -189,6 +205,7 @@
 					사전에 없어요.
 				</p>
 				{/if}
+			{/if}
 			{/if}
 		{/if}
 	</section>
@@ -224,7 +241,7 @@
 		<h2 class="sh">어떤 사전을 쓰나요</h2>
 		<p class="deep">
 			국립국어원 <b>한국어기초사전</b>의 명사 {data.dict.toLocaleString()}개 가운데 초성 퀴즈 정답과 겹치는 {data.quiz.toLocaleString()}개와 함께 보기 어려운 {data.dict - data.total - data.quiz}개를 뺀 {data.total.toLocaleString()}개를 써요. 두 글자 이상인 한글 명사만 남겼고, 딸깍
-			<a class="inl" href="/chosung">초성 퀴즈</a>의 정답 낱말은 빼 두었어요 — 퀴즈는 직접 풀어야 재미있으니까요. 뜻풀이도 같은
+			<a class="inl" href="/chosung">초성 퀴즈</a>의 정답 낱말은 사전 결과에서 빼고 힌트부터 따로 보여 줘요 — 「정답 보기」를 눌러야 낱말이 나와요. 뜻풀이도 같은
 			사전에서 가져왔어요(CC BY-SA 2.0 KR, <a class="inl" href="/kkeut/LICENSE.txt">이용 조건</a>).
 		</p>
 
@@ -289,6 +306,16 @@
 	}
 	.msg {
 		color: var(--muted);
+	}
+	.quiz {
+		margin-top: 14px;
+		padding-bottom: 4px;
+	}
+	.qh {
+		margin: 0 2px;
+		font-size: 14.5px;
+		line-height: 1.6;
+		word-break: keep-all;
 	}
 	.em {
 		color: var(--accent);

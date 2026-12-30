@@ -36,6 +36,13 @@ export function matchWords(words: string[], p: Pattern | null): string[] {
 	});
 }
 
+/** 초성 퀴즈 정답 가운데 맞는 말 — 분야를 주면 그 분야만, 안 주면 같은 낱말은 한 번만 */
+export function quizMatches<T extends { word: string; category: string }>(words: T[], input: string, category = ''): T[] {
+	const hit = new Set(matchWords(words.map((w) => w.word), parsePattern(input)));
+	const seen = new Set<string>();
+	return words.filter((w) => hit.has(w.word) && (!category || w.category === category) && !seen.has(w.word) && !!seen.add(w.word));
+}
+
 /** 첫 자리의 초성 번호 — 뜻풀이 조각(/kkeut/defs/번호.json)을 고른다 */
 export function firstCho(p: Pattern): number {
 	const x = p[0];

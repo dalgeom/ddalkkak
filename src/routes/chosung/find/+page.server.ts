@@ -10,7 +10,7 @@ export async function load({ fetch }) {
 	const r = await fetch('/kkeut/words.json');
 	if (!r.ok) throw new Error('words.json 없음');
 	const j: { words: string[]; easy: string[] } = await r.json();
-	// 초성 퀴즈 정답 낱말은 뺀다 — 도구가 정답을 풀어 주면 퀴즈가 무너진다
+	// 초성 퀴즈 정답 낱말은 뺀다 — 도구가 정답을 풀어 주면 퀴즈가 무너진다. 대신 화면에서 힌트부터 보여 준다(12/30)
 	const quiz = new Set(CHOSUNG_WORDS.map((w) => w.word));
 	// 아이 · 수업에서도 쓰는 쪽이라 함께 보기 어려운 말도 뺀다(12/30 — ㅈㅅ 예시 첫 낱말이 그랬다)
 	const hide = [...new Set([...quiz, ...AVOID_WORDS])];
@@ -42,5 +42,5 @@ export async function load({ fetch }) {
 		if (f) fields[f].push(w);
 	}
 	if (fields.animal.length < 100) throw new Error('분야 낱말이 너무 적음 — 뜻풀이 조각을 못 읽었나');
-	return { fields, dict: j.words.length, total: j.words.length - j.words.filter((w) => hidden.has(w)).length, quiz: j.words.filter((w) => quiz.has(w)).length, topics: CHOSUNG_CATEGORIES.length, hide, common };
+	return { fields, names: Object.fromEntries(CHOSUNG_CATEGORIES.map((c) => [c.slug, c.name])), dict: j.words.length, total: j.words.length - j.words.filter((w) => hidden.has(w)).length, quiz: j.words.filter((w) => quiz.has(w)).length, topics: CHOSUNG_CATEGORIES.length, hide, common };
 }
