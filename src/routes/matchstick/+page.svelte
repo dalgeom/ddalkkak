@@ -2,7 +2,7 @@
 	import { ctaTrack, track } from '$lib/analytics';
 	import DailyNext from '$lib/components/DailyNext.svelte';
 	import PlayRecord from '$lib/components/PlayRecord.svelte';
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount, onDestroy, tick } from 'svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import problems from '$lib/data/matchstick-problems.json';
@@ -22,6 +22,7 @@
 	import MarkRow from '$lib/components/MarkRow.svelte';
 	import { MATCH_KINDS } from '$lib/matchstickKinds';
 	import { MATCH_LEVELS, levelOf, type MatchLevel } from '$lib/matchstickLevels';
+	import { MATCH_PICKS } from '$lib/matchPicks';
 	import { kstDayNumber } from '$lib/game';
 	import PushPrompt from '$lib/components/PushPrompt.svelte';
 	import { shareResult as shareCardResult, outcomeMessage } from '$lib/shareCard';
@@ -71,6 +72,10 @@
 	/** 정답 공개 시 원래 배치 — 성냥이 집혔다 날아가 안착하는 연출에 쓴다.
 	    홈·연속모드엔 있었는데 여기만 보드가 툭 바뀌어서 뭐가 움직였는지 알 수 없었다. */
 	let animFrom = $state<Board | null>(null);
+	/** 「문제 모음 10개」(12/30) — 정답을 연 칸과, 「직접 옮겨 보기」로 연 문제의 자리 */
+	const picks = MATCH_PICKS.map((p) => ({ ...p, before: parseEq(p.displayed), after: parseEq(p.solution), move: moveSentence(p) }));
+	let pickOpen = $state<boolean[]>(MATCH_PICKS.map(() => false));
+	let pickPlay = -1;
 	let picked = $state<PickLoc | null>(null);
 	let attempts = $state(0);
 	let solvedThis = $state<'no' | 'won' | 'revealed'>('no');
@@ -153,6 +158,15 @@
 		screen = 'result';
 	}
 
+	/** 문제 모음의 「직접 옮겨 보기」 — 그 식을 판에 놓고, 나오면 보던 자리로 돌아온다 */
+	function playPick(i: number) {
+		pickPlay = i;
+		level = null;
+		track('mpick_play', { no: i + 1 });
+		startMode({ type: 'free' });
+		scrollTo(0, 0);
+	}
+
 	// 푸는 화면 · 결과에서 뒤로가기(휴대폰)는 성냥 메뉴로 — 홈으로 나가지 않는다(11/12 점검)
 	const ph = playHistory(() => {
 		if (screen === 'menu') return;
@@ -160,6 +174,11 @@
 		timerId = undefined;
 		level = null;
 		screen = 'menu';
+		if (pickPlay >= 0) {
+			const at = `pick-${pickPlay + 1}`;
+			pickPlay = -1;
+			tick().then(() => document.getElementById(at)?.scrollIntoView({ block: 'center' }));
+		}
 	});
 	const toMenu = () => ph.leave();
 
@@ -183,7 +202,9 @@
 		}
 		const forced = Number(page.url.searchParams.get('p'));
 		let idx: number;
-		if (first && mode.type === 'free' && page.url.searchParams.has('p') && !Number.isNaN(forced)) {
+		if (first && mode.type === 'free' && pickPlay >= 0) {
+			idx = problems.findIndex((p) => p.displayed === MATCH_PICKS[pickPlay].displayed);
+		} else if (first && mode.type === 'free' && page.url.searchParams.has('p') && !Number.isNaN(forced)) {
 			idx = Math.max(0, Math.min(problems.length - 1, forced));
 		} else {
 			let pool = problems.map((_, i) => i).filter((i) => inLevel(i) && !done.includes(i));
@@ -542,6 +563,36 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 			{/if}
 		</section>
 
+		<!-- 12/30: 「성냥개비 문제」를 찾아 온 쪽인데 볼 수 있는 문제가 본문에 없었다 -->
+		<section class="sec picks">
+			<h2 class="mh">성냥개비 문제 모음 10개</h2>
+			<p class="mp">
+				쉬운 것부터 어려운 것까지 골랐어요. 성냥 하나만 옮겨 식을 맞춰 보고, 막히면 정답을 열어 보세요.
+			</p>
+			<ol>
+				{#each picks as p, i (p.displayed)}
+					<li id="pick-{i + 1}">
+						<h3>문제 {i + 1} <span class="lv" class:hard={p.level === '어려움'}>{p.level}</span></h3>
+						<div class="pboard">
+							<MatchstickBoard board={p.before} picked={null} onstick={() => {}} interactive={false} label={p.displayed} />
+						</div>
+						<button class="ptry tap" onclick={() => playPick(i)}>직접 옮겨 보기</button>
+						<details bind:open={pickOpen[i]} ontoggle={() => pickOpen[i] && track('mpick_open', { no: i + 1 })}>
+							<summary>정답 보기</summary>
+							{#if pickOpen[i]}
+								<div class="pboard">
+									<MatchstickBoard board={p.after} picked={null} onstick={() => {}} interactive={false} animateFrom={p.before} />
+								</div>
+							{/if}
+							<p class="pans"><b>{p.solution}</b></p>
+							<p>{p.why}</p>
+							<p>{p.move}</p>
+						</details>
+					</li>
+				{/each}
+			</ol>
+		</section>
+
 		<!-- 검색으로 들어온 사람에게 이 퍼즐이 뭔지 설명한다. 놀이 흐름을 막지 않도록 모드 아래에 둔다. -->
 		<section class="sec about article">
 			<h2 class="mh">성냥개비 퍼즐이란</h2>
@@ -828,6 +879,98 @@ ${location.origin}/matchstick?p=${pIdx}&ref=match_send
 	}
 	.glink:hover {
 		text-decoration: underline;
+	}
+	/* 문제 모음 — 카드 속 카드가 되지 않게 가는 줄로만 나눈다 */
+	.picks {
+		word-break: keep-all;
+	}
+	.picks .mh {
+		font-size: 1.25rem;
+		margin-bottom: 0.375rem;
+	}
+	.picks .mp {
+		font-size: 0.9375rem;
+		line-height: 1.7;
+		margin-bottom: 16px;
+	}
+	.picks ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.picks li {
+		border-top: 1px solid var(--border);
+		padding: 18px 0;
+		text-align: center;
+	}
+	.picks li:last-child {
+		padding-bottom: 2px;
+	}
+	.picks h3 {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0 0 12px;
+		font-size: 0.9375rem;
+		font-weight: 800;
+	}
+	.lv {
+		padding: 2px 9px;
+		border-radius: var(--radius-pill);
+		background: var(--green-tint);
+		color: var(--green-tint-ink);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+	.lv.hard {
+		background: var(--panel-2);
+		color: var(--text);
+	}
+	.pboard {
+		max-width: 260px;
+		margin: 0 auto 14px;
+	}
+	.ptry {
+		min-height: 44px;
+		padding: 0 20px;
+		border: 0;
+		border-radius: var(--radius-pill);
+		background: var(--panel-2);
+		color: var(--accent-text);
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.picks details {
+		text-align: left;
+	}
+	.picks summary {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 44px;
+		color: var(--muted);
+		font-size: 0.875rem;
+		font-weight: 700;
+		cursor: pointer;
+		list-style: none;
+	}
+	.picks summary::-webkit-details-marker {
+		display: none;
+	}
+	.picks details[open] summary {
+		margin-bottom: 8px;
+	}
+	.picks details p {
+		margin: 0 0 6px;
+		font-size: 0.9375rem;
+		line-height: 1.7;
+	}
+	.picks .pans {
+		text-align: center;
+		color: var(--green-tint-ink);
+		font-size: 1.0625rem;
 	}
 	.kh {
 		margin: 1.75rem 0 0.375rem;
