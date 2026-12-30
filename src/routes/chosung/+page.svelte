@@ -10,6 +10,7 @@
 	import { CHOSUNG_WORDS, CHOSUNG_TOTAL, isRepeat, chosungOf, isCorrect, categoryBySlug, shownWord, shownCho } from '$lib/chosung';
 	import PushPrompt from '$lib/components/PushPrompt.svelte';
 	import DailyNext from '$lib/components/DailyNext.svelte';
+	import { CHOSUNG_PAIRS, CHO_COUNT } from '$lib/chosungPairs';
 
 	type Mode = { type: 'free'; cat: string };
 
@@ -229,9 +230,31 @@
 				</div>
 			</section>
 
+			<!-- 12/30 문제 모음: 초성은 같고 분야만 다른 낱말 — 이 쪽에는 초성 분야가 모두 있어 여기서만 묶을 수 있다 -->
+			<section class="sec pairs rise" style="--i:5">
+				<h2 class="mh">같은 초성, 다른 분야 — 초성 퀴즈 {CHOSUNG_PAIRS.length}묶음</h2>
+				<p class="mp">초성은 똑같은데 분야를 바꾸면 답이 달라져요. 힌트를 보고 떠올린 다음 눌러서 확인해 보세요.</p>
+				<ol>
+					{#each CHOSUNG_PAIRS as p (p.cho)}
+						<li>
+							<h3 aria-label={p.cho}>{#each [...p.cho] as ch, i (i)}<span aria-hidden="true">{ch}</span>{/each}</h3>
+							{#each p.words as w (w.word)}
+								<details ontoggle={(e) => e.currentTarget.open && track('chopair_open', { cho: p.cho, field: w.field })}>
+									<summary><b>{w.field}</b><span>{w.hint}</span><i aria-hidden="true"></i></summary>
+									<p class="pw" aria-label={w.word}>{#each [...w.word] as ch, i (i)}<span aria-hidden="true" style="--d:{i}">{ch}</span>{/each}</p>
+								</details>
+							{/each}
+						</li>
+					{/each}
+				</ol>
+				<p class="mp long">
+					딸깍 초성 퀴즈에 나오는 초성은 모두 {CHO_COUNT.all}가지예요. 그중 {CHO_COUNT.shared}가지는 분야 둘 이상에 걸쳐 있고,
+					{CHO_COUNT.two}가지가 두 글자예요. 두 글자 초성을 받으면 글자를 맞춰 보기 전에 분야부터 물어보는 편이 빨라요.
+				</p>
+			</section>
 
 			<!-- 검색으로 들어온 사람에게 이 놀이가 뭔지 설명한다. 놀이 흐름을 막지 않도록 아래에 둔다 -->
-			<section class="sec about article rise" style="--i:5">
+			<section class="sec about article rise" style="--i:6">
 				<h2 class="mh">초성 퀴즈란</h2>
 				<p class="mp long">
 					낱말의 각 글자에서 첫 자음만 남긴 것을 보고 원래 낱말을 맞히는 놀이입니다. 「떡볶이」는
@@ -602,5 +625,89 @@
 	}
 	.btn.wide {
 		width: 100%;
+	}
+
+	.pairs ol {
+		list-style: none;
+		margin: 0 0 16px;
+		padding: 0;
+	}
+	.pairs li {
+		border-top: 1px solid var(--border);
+		padding: 16px 0 10px;
+	}
+	.pairs h3 {
+		display: flex;
+		gap: 6px;
+		margin: 0 0 8px;
+	}
+	.pairs h3 span,
+	.pw span {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 44px;
+		background: var(--panel-2);
+		border: 2px solid var(--border-strong);
+		border-radius: 10px;
+		box-shadow: 0 3px 0 var(--border-strong);
+		font-size: 21px;
+		font-weight: 800;
+	}
+	.pairs summary {
+		display: grid;
+		grid-template-columns: 5.2em 1fr 20px;
+		align-items: center;
+		gap: 8px;
+		min-height: 48px;
+		padding: 6px 0;
+		font-size: 14px;
+		line-height: 1.55;
+		cursor: pointer;
+		list-style: none;
+		word-break: keep-all;
+	}
+	.pairs summary::-webkit-details-marker {
+		display: none;
+	}
+	.pairs summary b {
+		color: var(--accent-text);
+		font-weight: 800;
+	}
+	.pairs summary i {
+		width: 9px;
+		height: 9px;
+		margin: 0 auto;
+		border-right: 2px solid var(--muted-2);
+		border-bottom: 2px solid var(--muted-2);
+		transform: rotate(45deg);
+		transition: transform 0.2s;
+	}
+	.pairs details[open] summary i {
+		transform: rotate(-135deg);
+	}
+	.pw {
+		display: flex;
+		gap: 6px;
+		margin: 0;
+		padding: 2px 0 12px calc(5.2em * 14 / 16 + 8px);
+	}
+	.pw span {
+		background: var(--green-tint);
+		border-color: var(--accent);
+		box-shadow: 0 3px 0 var(--accent);
+		animation: pflip 0.32s calc(var(--d) * 70ms) both cubic-bezier(0.2, 0.8, 0.3, 1);
+	}
+	@keyframes pflip {
+		from {
+			opacity: 0;
+			transform: rotateX(80deg);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pw span {
+			animation: none;
+		}
 	}
 </style>
