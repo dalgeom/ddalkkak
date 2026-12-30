@@ -254,7 +254,8 @@
 			<a href="/kkeut">끝말잇기</a>도 있어요.
 		</p>
 		<p class="src">
-			「이것도 정답」과 낱말 수는 한국어기초사전(국립국어원)의 명사 목록에서 셌어요. 이 자료는
+			낱말 수는 한국어기초사전(국립국어원)의 명사 목록에서 셌어요. 「이것도 정답」도 그 목록에서 뽑고, 「고속도로」처럼 목록에 없지만 흔히
+			쓰는 말을 더했어요. 이 자료는
 			<a href="https://creativecommons.org/licenses/by-sa/2.0/kr/" rel="license noopener" target="_blank">CC BY-SA 2.0 KR</a>을 따라요.
 		</p>
 	</section>

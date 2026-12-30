@@ -40,6 +40,11 @@ for (const [w, h] of [[390, 844], [320, 568], [1280, 900], [844, 390]]) {
 	const f2 = await fit();
 	await b.shot(OUT + `four-open-${w}.jpg`);
 	ok(`${w}×${h} 진행 화면이 화면 안 · 글자 안 겹침`, !f1.out.length && !f2.out.length && !f1.hit && !f2.hit && !f1.low && !f2.low, JSON.stringify([f1, f2]));
+	// 이것도 정답이 가장 많은 「교통」(아홉 개)도 화면 안
+	await b.ev(`const s = document.querySelector('.stage'); s.querySelector('.also').textContent = '이것도 정답 · 교통경찰 · 교통사고 · 교통수단 · 교통순경 · 교통안전 · 교통정리 · 교통지옥 · 교통질서 · 교통체증'; await new Promise((r) => setTimeout(r, 200)); return 1;`);
+	const f4 = await fit();
+	ok(`${w}×${h} 이것도 정답 아홉 개도 화면 안`, !f4.out.length && !f4.hit, JSON.stringify(f4));
+	await b.shot(OUT + `four-also-${w}.jpg`);
 	// 가장 긴 속담도 화면 안
 	await b.ev(`history.back(); await new Promise((r) => setTimeout(r, 500)); return 1;`);
 	await click('속담', "document.querySelector('.setup')");

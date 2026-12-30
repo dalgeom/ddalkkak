@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { AVOID_WORDS } from './avoidWords';
 import { CHOSUNG_WORDS } from './chosung';
-import { ALSO, FACT, FOUR_TOTAL, MANY, PROVERBS, SETS, cardsOf, deal, longest, whole } from './fourLetters';
+import { ALSO, COMMON, FACT, FOUR_TOTAL, MANY, PROVERBS, SETS, cardsOf, deal, fourCard, longest, whole } from './fourLetters';
 
 const DICT: string[] = JSON.parse(readFileSync('static/kkeut/words.json', 'utf-8')).words;
 const four = DICT.filter((x) => x.length === 4);
@@ -18,7 +18,7 @@ describe('네 글자 이어 말하기', () => {
 		expect(new Set(words.map((x) => x.slice(0, 2))).size).toBe(words.length);
 	});
 	it('함께 보기 어려운 낱말이 없다', () => {
-		for (const x of [...words, ...Object.values(ALSO).flatMap((s) => s.split(' ')), ...MANY.flatMap((m) => m[1].split(' '))]) expect(AVOID_WORDS.has(x), x).toBe(false);
+		for (const x of [...words, ...Object.values(COMMON).flatMap((s) => s.split(' ')), ...Object.values(ALSO).flatMap((s) => s.split(' ')), ...MANY.flatMap((m) => m[1].split(' '))]) expect(AVOID_WORDS.has(x), x).toBe(false);
 	});
 	it('이것도 정답은 사전에 있는 다른 낱말 전부다', () => {
 		for (const x of words) {
@@ -27,6 +27,18 @@ describe('네 글자 이어 말하기', () => {
 			expect(ALSO[cue]?.split(' ') ?? [], x).toEqual(want);
 		}
 		expect(Object.keys(ALSO).every((c) => words.some((x) => x.startsWith(c)))).toBe(true);
+	});
+	it('더한 말은 네 글자이고 제시어의 앞말로 시작하며 사전 목록과 겹치지 않는다', () => {
+		const cues = new Set(words.map((x) => x.slice(0, 2)));
+		const all = Object.entries(COMMON).flatMap(([cue, s]) => s.split(' ').map((x) => [cue, x]));
+		for (const [cue, x] of all) {
+			expect(x, x).toMatch(/^[가-힣]{4}$/);
+			expect(x.slice(0, 2), x).toBe(cue);
+			expect(cues.has(cue) && !DICT.includes(x) && !words.includes(x), x).toBe(true);
+		}
+		expect(new Set(all.map((a) => a[1])).size).toBe(all.length);
+		expect(fourCard('고속버스').also).toEqual(['고속도로', '고속철도']);
+		expect(fourCard('교통카드').also).toContain('교통체증');
 	});
 	it('글에 적은 수가 사전과 같다', () => {
 		expect(FACT).toEqual({ nouns: four.length, cues: by.size, single: [...by.values()].filter((v) => v.length === 1).length });

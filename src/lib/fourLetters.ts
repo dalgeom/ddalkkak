@@ -78,6 +78,51 @@ export const ALSO: Record<string, string> = {
 	프라: '프라이드'
 };
 
+/** 사전 명사 목록에는 없지만 흔히 쓰는 네 글자 말 — 이것도 정답(12/30, 「고속도로」가 빠져 있던 것) */
+export const COMMON: Record<string, string> = {
+	고속: '고속도로 고속철도',
+	신용: '신용불량',
+	동물: '동물농장',
+	보물: '보물상자 보물지도',
+	불꽃: '불꽃축제',
+	점심: '점심식사',
+	수학: '수학문제 수학시간',
+	졸업: '졸업여행 졸업작품',
+	신혼: '신혼생활',
+	생일: '생일선물 생일파티 생일축하',
+	대한: '대한독립 대한제국',
+	엄지: '엄지공주',
+	슈퍼: '슈퍼스타',
+	국어: '국어시간',
+	제육: '제육덮밥',
+	양념: '양념갈비 양념게장 양념통닭',
+	간장: '간장치킨',
+	감자: '감자조림 감자볶음',
+	호두: '호두파이',
+	곱창: '곱창구이 곱창볶음',
+	새우: '새우버거 새우초밥',
+	열무: '열무국수 열무냉면',
+	꼬리: '꼬리잡기',
+	멸치: '멸치국수',
+	비빔: '비빔만두',
+	메밀: '메밀소바',
+	돼지: '돼지국밥',
+	전화: '전화통화',
+	교통: '교통체증',
+	대기: '대기번호 대기시간',
+	백발: '백발노인',
+	인과: '인과관계',
+	자기: '자기계발',
+	스파: '스파르타',
+	요구: '요구사항',
+	오토: '오토캠핑',
+	종이: '종이가방',
+	전기: '전기요금',
+	공기: '공기오염',
+	어린: '어린왕자',
+	삼각: '삼각함수'
+};
+
 /** 답이 여럿인 앞말 — 「많이 대기」 놀이용 */
 export const MANY: [string, string][] = [
 	['고무', '고무나무 고무도장 고무마개 고무바퀴 고무보트 고무장갑 고무찰흙 고무풍선 고무호스'],
@@ -154,7 +199,7 @@ export type Kind = 'four' | 'proverb';
 export type Card = { cue: string; rest: string; also: string[] };
 
 export const FOUR_TOTAL = SETS.reduce((n, s) => n + s.words.length, 0);
-export const fourCard = (word: string): Card => ({ cue: word.slice(0, 2), rest: word.slice(2), also: ALSO[word.slice(0, 2)]?.split(' ') ?? [] });
+export const fourCard = (word: string): Card => ({ cue: word.slice(0, 2), rest: word.slice(2), also: [ALSO, COMMON].flatMap((m) => m[word.slice(0, 2)]?.split(' ') ?? []) });
 
 /** 고른 묶음의 카드 전부 */
 export function cardsOf(kind: Kind, set: SetKey | 'all'): Card[] {
