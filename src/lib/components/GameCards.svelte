@@ -255,6 +255,20 @@
 			sub: [{ label: '바로 찾기', href: '/read/zodiac-year' }],
 			fresh: true
 		},
+		// 네 글자 이어 말하기(12/30) — 여럿이 화면을 보고 외치는 놀이
+		{
+			key: 'four',
+			name: '이어 말하기',
+			count: 0,
+			cnt: '네 글자 · 속담',
+			line: '앞 두 글자 보고 3초 안에 외치기',
+			href: '/four-letters',
+			sub: [
+				{ label: '바로 하기', href: '/four-letters' },
+				{ label: '제시어 보기', href: '/four-letters#list' }
+			],
+			fresh: true
+		},
 		{
 			key: 'mix',
 			name: '무한 연습',
@@ -313,6 +327,8 @@
 						<span class="eqv">🌿🐰🌿<br />🦔🌿🌿</span>
 					{:else if g.key === 'zodiac'}
 						<span class="eqv">🐴 2026<br />🐑 2027</span>
+					{:else if g.key === 'four'}
+						<span class="tile">고</span><span class="tile">속</span><span class="tile on">?</span><span class="tile on">?</span>
 					{:else if g.key === 'cube'}
 						<CubeDie view={[2, 3, 4]} size={52} />
 					{:else}

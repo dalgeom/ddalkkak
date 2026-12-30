@@ -223,6 +223,12 @@
 			<b>{data.category.name} 초성 학습지 만들기</b>
 			<span>문제 장 · 답 장을 한 번에 뽑아 인쇄해요</span>
 		</a>
+		{#if data.category.slug === 'idiom'}
+			<a class="show tap" href="/four-letters">
+				<b>네 글자 이어 말하기</b>
+				<span>「일석」이 나오면 「이조」, 앞 두 글자를 보고 3초 안에 외쳐요</span>
+			</a>
+		{/if}
 		<div class="cats">
 			{#each data.others as c (c.slug)}
 				<a class="cat tap" href="/chosung/{c.slug}">{c.title} <b>{c.count}</b></a>

@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-30-four',
+		date: '2026-12-30',
+		title: '네 글자 이어 말하기가 생겼어요',
+		body: '「고속」이 나오면 3초 안에 「버스」를 외치는 놀이예요. 휴대폰이나 TV에 크게 띄우면 여럿이 바로 할 수 있어요. 속담 이어 말하기도 있고, 문제지는 A4로 인쇄돼요.',
+		href: '/four-letters',
+		cta: '이어 말하기 하기'
+	},
+	{
 		id: '2026-12-30-gugudan',
 		date: '2026-12-30',
 		title: '구구단 게임과 구구단표가 생겼어요',

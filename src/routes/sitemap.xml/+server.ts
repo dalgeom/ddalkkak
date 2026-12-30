@@ -71,6 +71,8 @@ const PAGES: Entry[] = [
 	{ path: '/vocab-test', freq: 'monthly', priority: '0.7', lastmod: '2026-12-30' },
 	// 구구단 게임 · 구구단표(12/30) — 「구구단 게임」 · 「구구단표」 검색 입구. 표와 규칙 글이 HTML에 있다
 	{ path: '/gugudan', freq: 'monthly', priority: '0.7', lastmod: '2026-12-30' },
+	// 네 글자 이어 말하기(12/30) — 「네글자 이어말하기 문제」 검색 입구. 제시어 전부와 하는 법이 HTML에 있다
+	{ path: '/four-letters', freq: 'monthly', priority: '0.7', lastmod: '2026-12-30' },
 	// 공간지각 테스트 10문제(12/11) — 「공간지각 테스트」 검색 입구. 설명 글이 HTML에 있다
 	{ path: '/space-test', freq: 'monthly', priority: '0.7', lastmod: '2026-12-11' },
 	// 반응속도 테스트(12/14) — 「반응속도테스트」 검색 입구. 재는 법 · 기기 지연 설명 글이 HTML에 있다

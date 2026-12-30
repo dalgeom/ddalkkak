@@ -236,7 +236,8 @@
 		</p>
 		<p class="deep">
 			혼자 연습하고 싶은 사람은 <a class="inl" href="/chosung">초성 퀴즈</a>에서 직접 입력해 풀 수 있고, 막혔을 때 어디부터 붙잡을지는
-			<a class="inl" href="/read/chosung-tips">초성 퀴즈 잘 푸는 법</a>에 정리해 두었어요.
+			<a class="inl" href="/read/chosung-tips">초성 퀴즈 잘 푸는 법</a>에 정리해 두었어요. 앞 두 글자를 보고 뒤를 외치는
+			<a class="inl" href="/four-letters">네 글자 이어 말하기</a>도 같은 방식으로 띄울 수 있어요.
 		</p>
 	</section>
 
