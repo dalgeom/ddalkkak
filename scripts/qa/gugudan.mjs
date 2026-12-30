@@ -16,8 +16,11 @@ for (const [w, h] of [[390, 844], [320, 568]]) {
 	await b.viewport(w, h, true);
 	await b.go('/gugudan', 1200);
 	await b.ev(`localStorage.removeItem('ddal.gugudan.best'); return 1;`);
+	// 화면은 살아날 때 기록을 한 번만 읽는다 — 지운 뒤 다시 열어야 앞 폭의 기록이 안 남는다(남으면 더 느린 판에 「새 기록」이 안 뜨는 게 맞다)
+	await b.go('/gugudan', 1200);
 	// 화면이 살아난 뒤에 잰다 — 단추를 눌러 고른 표시가 바뀔 때까지
 	await until(`(() => { const x = [...document.querySelectorAll('.dans button')]; x[1].click(); return x[1].getAttribute('aria-pressed') === 'true'; })()`);
+	ok(`${w} 앞 폭의 기록이 남지 않음`, !/최고 기록/.test(await b.ev(`return document.querySelector('.best').innerText;`)));
 	const c = await b.ev(`return { li: document.querySelectorAll('.tcard li').length, bad: [...document.querySelectorAll('.tcard li')].filter((x) => { const n = x.innerText.match(/\\d+/g).map(Number); return n[0] * n[1] !== n[2]; }).length, start: Math.round(document.querySelector('.start').getBoundingClientRect().bottom) };`);
 	ok(`${w} 표 72칸이 모두 맞음`, c.li === 72 && c.bad === 0, JSON.stringify(c));
 	if (w === 390) ok('390 시작 단추가 첫 화면에 보임', c.start < h, `${c.start}/${h}`);
