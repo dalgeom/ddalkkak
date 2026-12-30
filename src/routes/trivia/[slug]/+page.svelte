@@ -3,6 +3,8 @@
 	import Fold from '$lib/components/Fold.svelte';
 	import PlayRecord from '$lib/components/PlayRecord.svelte';
 	import Figure from '$lib/components/Figure.svelte';
+	import FigureHints from '$lib/components/FigureHints.svelte';
+	import { FIGURES } from '$lib/figureHints';
 	import type { PageData } from './$types';
 	import { ctaTrack } from '$lib/analytics';
 
@@ -12,8 +14,12 @@
 	const url = $derived(`https://ddalkkak.app/trivia/${data.category.slug}`);
 	const heading = $derived(`${data.category.title} ${data.count}문제`);
 	const pageTitle = $derived(data.category.pageTitle ?? `${heading} — 정답·해설 포함`);
+	/** 인물 퀴즈(12/30) — 힌트 셋으로 30명을 맞히는 판이 앞에 온다 */
+	const people = $derived(data.category.slug === 'figures');
 	const desc = $derived(
-		`${data.category.title} ${data.count}문제. ${data.category.desc}`
+		people
+			? `힌트 3개를 하나씩 열며 누구인지 맞히는 인물 퀴즈 ${FIGURES.length}명과 위인 상식 ${data.count}문제예요. 세종대왕부터 스티브 잡스까지, 사진 없이 이야기로 맞혀요. 정답마다 뒷이야기가 있어요.`
+			: `${data.category.title} ${data.count}문제. ${data.category.desc}`
 	);
 	const crumbLd = $derived(
 		JSON.stringify({
@@ -43,6 +49,11 @@
 		<nav class="crumb" aria-label="위치">
 			<a href="/trivia">상식 퀴즈</a><span aria-hidden="true">›</span><span>{data.category.name}</span>
 		</nav>
+		{#if people}
+			<h1>인물 퀴즈<br /><b>힌트 셋으로 {FIGURES.length}명</b></h1>
+			<p class="lead">어려운 힌트부터 하나씩 열려요. 몇 번째 힌트에서 알아챌까요? 아래에는 위인 상식 {data.count}문제도 있어요.</p>
+			<FigureHints />
+		{:else}
 		<h1>{data.category.title}<br /><b>{data.count}문제</b></h1>
 		<p class="lead">{data.category.intro}</p>
 		<div class="facts">
@@ -51,7 +62,33 @@
 			{/each}
 		</div>
 		<a class="cta top press block" href="/play?filter=trivia&field={data.category.slug}">{data.category.name} 문제만 바로 풀기 <span aria-hidden="true">→</span></a>
+		{/if}
 	</header>
+
+	{#if people}
+		<section class="sec">
+			<h2 class="sh">인물 퀴즈 문제 모음 {FIGURES.length}명</h2>
+			<p class="sub">
+				모임이나 수업에서는 힌트를 한 줄씩 천천히 읽어 주세요. 첫 힌트에 맞히면 3점, 두 번째는 2점, 세 번째는 1점으로 세면 팀 대결이 돼요. 한국 인물과 세계
+				인물이 번갈아 나와요.
+			</p>
+			<Fold height={1100} label="{FIGURES.length}명 모두 보기">
+			<ol class="list">
+				{#each FIGURES as f, i (f.name)}
+					<li class="q">
+						<div class="qhead"><span class="no">{i + 1}</span></div>
+						<ol class="three">{#each f.hints as h (h)}<li>{h}</li>{/each}</ol>
+						<details>
+							<summary>정답 보기</summary>
+							<p class="fl-ans"><b>{f.name}</b></p>
+							<p class="fl-why">{f.story}</p>
+						</details>
+					</li>
+				{/each}
+			</ol>
+			</Fold>
+		</section>
+	{/if}
 
 	<!-- 문제 목록만 늘어놓으면 어디서나 볼 수 있는 상식 퀴즈와 구분이 안 된다.
 	     그 분야에서 무엇을 자주 틀리는지를 먼저 짚어 둔다 — 이건 은행을 실제로 훑어보고
@@ -309,6 +346,16 @@
 		font-weight: 700;
 		line-height: 1.55;
 		word-break: keep-all;
+	}
+	.three {
+		margin: 0 0 10px;
+		padding-left: 20px;
+		font-size: 15px;
+		line-height: 1.65;
+		word-break: keep-all;
+	}
+	.three li + li {
+		margin-top: 4px;
 	}
 	.choices {
 		list-style: none;

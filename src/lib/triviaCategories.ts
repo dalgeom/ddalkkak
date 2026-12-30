@@ -363,6 +363,7 @@ export const TRIVIA_CATEGORIES: TriviaCategory[] = [
 		slug: 'figures',
 		name: '위인',
 		title: '위인·인물 상식 퀴즈',
+		pageTitle: '인물 퀴즈 문제 모음 — 힌트 3개로 맞히는 위인 30명, 정답과 뒷이야기',
 		intro:
 			'역사에 이름을 남긴 사람들이 실제로 무엇을 했는지 물어요. 이름은 유명한데 업적은 헷갈리는 인물이 생각보다 많아요.',
 		desc:

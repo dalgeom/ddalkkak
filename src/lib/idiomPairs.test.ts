@@ -30,6 +30,6 @@ describe('헷갈리는 사자성어 짝', () => {
 	it('검색 제목의 문제 수가 실제와 같다', () => {
 		const n = TRIVIA.filter((t) => t.category === idiom.name).length;
 		expect(idiom.pageTitle).toContain(`${n}문제`);
-		expect(TRIVIA_CATEGORIES.filter((c) => c.pageTitle).map((c) => c.slug)).toEqual(['idiom']);
+		expect(TRIVIA_CATEGORIES.filter((c) => c.pageTitle).map((c) => c.slug)).toEqual(['idiom', 'figures']);
 	});
 });
