@@ -78,13 +78,21 @@ export function load({ params }) {
 
 	// 다섯 글자 나라는 접지 않고 이름을 바로 보여 준다(12/29) — 이름을 찾으러 온 검색이라 초성만 보이면 답이 아니다.
 	// 이 쪽에 이미 실린 이름만 쓴다. 세계 나라를 다 늘어놓지 말 것(위 반려 주석).
-	const five = c.slug === 'country' ? c.words.map(([w]) => w).filter((w) => w.length === 5) : [];
-	const openLen = five.length
+	// 네 글자 동물도 같은 까닭으로 연다(12/30) — 「네글자 동물」 검색 순위가 두 · 세 글자보다 낮았다. 열 개 모두 이미 쪽에 있다.
+	const OPEN_LEN: Record<string, number> = { country: 5, animal: 4 };
+	const openWords = c.words.map(([w]) => w).filter((w) => w.length === OPEN_LEN[c.slug]);
+	const openNames = openWords.filter((w) => c.featured.includes(w) || byLength.some((g) => g.words.some((x) => x.word === w)));
+	const openRest = openWords.length - openNames.length;
+	const bugs = openNames.filter((w) => ANIMAL_GROUP[w] === '곤충과 작은 벌레');
+	const openLen = openWords.length
 		? {
-				len: 5,
-				total: five.length,
-				endA: five.filter((w) => w.endsWith('아')).length,
-				names: five.filter((w) => c.featured.includes(w) || byLength.some((g) => g.words.some((x) => x.word === w)))
+				len: OPEN_LEN[c.slug],
+				total: openWords.length,
+				names: openNames,
+				text:
+					c.slug === 'country'
+						? `다섯 글자 나라 이름은 이 퀴즈에 ${openWords.length}개 있습니다. ${openNames.join(', ')}가 있고, ${openRest}개는 퀴즈에서 찾아보세요. ${openWords.length}개 가운데 ${openWords.filter((w) => w.endsWith('아')).length}개가 「아」로 끝납니다. 이 구역만 이름을 바로 보여 줍니다.`
+						: `네 글자 동물 이름은 이 퀴즈에 ${openWords.length}개 있습니다. ${openNames.join(', ')}입니다. 이 가운데 ${bugs.join(' · ')} ${nums[bugs.length]} 가지는 곤충입니다. 이 구역만 이름을 바로 보여 줍니다.`
 			}
 		: null;
 

@@ -1,4 +1,6 @@
+import { AVOID_WORDS } from '$lib/avoidWords';
 import { CHOSUNG_WORDS, chosungOf } from '$lib/chosung';
+import { CHOSUNG_CATEGORIES } from '$lib/data/chosung';
 import { FIELDS, fieldOf } from '$lib/chosungFind';
 
 // 초성으로 단어 찾기(2026-11-05) — 검색은 브라우저에서 한다. 「자주 쓰는 초성」 표는 빌드에 구워 HTML에 남긴다.
@@ -9,7 +11,9 @@ export async function load({ fetch }) {
 	if (!r.ok) throw new Error('words.json 없음');
 	const j: { words: string[]; easy: string[] } = await r.json();
 	// 초성 퀴즈 정답 낱말은 뺀다 — 도구가 정답을 풀어 주면 퀴즈가 무너진다
-	const hide = [...new Set(CHOSUNG_WORDS.map((w) => w.word))];
+	const quiz = new Set(CHOSUNG_WORDS.map((w) => w.word));
+	// 아이 · 수업에서도 쓰는 쪽이라 함께 보기 어려운 말도 뺀다(12/30 — ㅈㅅ 예시 첫 낱말이 그랬다)
+	const hide = [...new Set([...quiz, ...AVOID_WORDS])];
 	const hidden = new Set(hide);
 	const easy = new Set(j.easy);
 	// 쉬운 두 글자 말이 많은 초성부터 — 처음 온 사람이 눌러 볼 예시
@@ -38,5 +42,5 @@ export async function load({ fetch }) {
 		if (f) fields[f].push(w);
 	}
 	if (fields.animal.length < 100) throw new Error('분야 낱말이 너무 적음 — 뜻풀이 조각을 못 읽었나');
-	return { fields, dict: j.words.length, total: j.words.length - j.words.filter((w) => hidden.has(w)).length, hide, common };
+	return { fields, dict: j.words.length, total: j.words.length - j.words.filter((w) => hidden.has(w)).length, quiz: j.words.filter((w) => quiz.has(w)).length, topics: CHOSUNG_CATEGORIES.length, hide, common };
 }

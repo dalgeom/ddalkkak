@@ -1,3 +1,4 @@
+import { polite } from './avoidWords';
 import type { Tier } from './tiers';
 import { best, bestMoves, check, last, movesFrom, pickMove, type Dict, type Reject, type Table } from './kkeut';
 
@@ -40,7 +41,7 @@ export const newFree = (start: string) => make('free', 5, 0, start);
 export function firstWord(d: Dict, t: Table, tier: Tier, rand: () => number = Math.random): string {
 	const ok = (w: string) => !t.lose.has(last(w)) && movesFrom(d, last(w)).filter((x) => tier > 2 || d.easy.has(x)).length > 5;
 	const pool = d.words.filter((w) => d.easy.has(w) && ok(w));
-	const from = pool.length ? pool : d.words.filter((w) => !t.lose.has(last(w)));
+	const from = polite(pool.length ? pool : d.words.filter((w) => !t.lose.has(last(w))));
 	return from[Math.floor(rand() * from.length)];
 }
 
@@ -80,6 +81,6 @@ function puzzleReply(g: Game, d: Dict, t: Table, w: string, rand: () => number):
 /** 「모르겠어요」 — 판을 끝내고 낼 수 있었던 말을 셋까지(쉬운 말 먼저) */
 export function giveUp(g: Game, d: Dict): string[] {
 	g.end = 'giveup';
-	const ms = movesFrom(d, last(g.chain[g.chain.length - 1].word), g.used);
+	const ms = polite(movesFrom(d, last(g.chain[g.chain.length - 1].word), g.used));
 	return [...ms.filter((w) => d.easy.has(w)), ...ms.filter((w) => !d.easy.has(w))].slice(0, 3);
 }

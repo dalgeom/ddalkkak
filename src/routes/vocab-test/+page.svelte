@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { track } from '$lib/analytics';
-	import { VOCAB_QS, vocabGrade } from '$lib/vocabTest';
+	import { VOCAB_PAIRS, VOCAB_QS, vocabGrade } from '$lib/vocabTest';
 
 	/**
 	 * 어휘력 테스트(2026-12-09) — 「어휘력 테스트」 · 「문해력 테스트」로 찾아오는 사람의 입구.
@@ -99,10 +99,16 @@
 					{#each VOCAB_QS as v, i (v.word)}<span>{v.word}</span>{i < VOCAB_QS.length - 1 ? ' · ' : ''}{/each}
 				</p>
 			</div>
+			<h2>틀리기 쉬운 짝 {VOCAB_PAIRS.length}가지</h2>
+			<p>테스트에는 안 나오지만 글자 하나 차이로 자주 바뀌어 쓰이는 말이에요. 풀기 전에 읽어도 답은 새지 않아요.</p>
+			{#each VOCAB_PAIRS as p (p.a)}
+				<h3>{p.a}{(p.a.charCodeAt(1) - 0xac00) % 28 ? '과' : '와'} {p.b}</h3>
+				<p>{p.body}</p>
+			{/each}
 			<div class="qa">
 				<h3>뜻은 어디를 기준으로 했나요?</h3>
 				<p>
-					뜻은 <b>표준국어대사전</b>(국립국어원)을 참고해 쉬운 말로 풀어 썼습니다(CC BY-SA 2.0 KR).
+					뜻은 <b>표준국어대사전</b>과 <b>한국어기초사전</b>(국립국어원)을 참고해 쉬운 말로 풀어 썼습니다(CC BY-SA 2.0 KR).
 					보기 가운데 오답은 실제로 자주 헷갈리는 뜻으로 골랐어요.
 				</p>
 			</div>

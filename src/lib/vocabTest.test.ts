@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { VOCAB_QS, vocabGrade, type VocabQ } from './vocabTest';
+import { VOCAB_PAIRS, VOCAB_QS, vocabGrade, type VocabQ } from './vocabTest';
 
 function problems(qs: VocabQ[]): string[] {
 	const out: string[] = [];
@@ -31,6 +31,17 @@ describe('어휘력 테스트', () => {
 		expect(problems(broken).some((p) => p.includes('정답 자리'))).toBe(true);
 		const leak = VOCAB_QS.map((q, i) => (i === 0 ? { ...q, example: '**금일**은 오늘이다.' } : q));
 		expect(problems(leak).some((p) => p.includes('정답이 그대로'))).toBe(true);
+	});
+
+	it('헷갈리는 짝에 테스트 낱말이 섞이지 않는다(12/30)', () => {
+		const leak = (text: string) => VOCAB_QS.filter((q) => text.includes(q.word.replace(/하?다$/, ''))).map((q) => q.word);
+		for (const p of VOCAB_PAIRS) {
+			expect(leak(p.a + ' ' + p.b + ' ' + p.body)).toEqual([]);
+			expect(p.body).toContain(`${p.a}(`);
+			expect(p.body).toContain(`${p.b}(`);
+		}
+		// 양성 대조 — 테스트 낱말이 들어가면 잡는다
+		expect(leak('금일 마감')).toEqual(['금일']);
 	});
 
 	it('등급은 0~20점 모두 문구가 있다', () => {

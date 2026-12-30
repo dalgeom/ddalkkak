@@ -3,6 +3,7 @@
  * 사전은 한국어기초사전(국립국어원, CC BY-SA 2.0 KR) 명사 — scripts/kkeut-build.mjs가 static/kkeut/에 굽는다.
  * 설계: docs/superpowers/specs/2026-11-03-kkeut-design.md
  */
+import { polite } from './avoidWords';
 import type { Tier } from './tiers';
 
 const BASE = 0xac00;
@@ -119,7 +120,7 @@ export function bestMoves(t: Table, ms: string[]): string[] {
 }
 
 export function best(t: Table, ms: string[], rand: () => number = Math.random): string | null {
-	return ms.length ? pick(bestMoves(t, ms), rand) : null;
+	return ms.length ? pick(polite(bestMoves(t, ms)), rand) : null;
 }
 
 /**
@@ -137,6 +138,7 @@ export function pickMove(
 	let ms = movesFrom(d, c, used);
 	if (tier <= 2) ms = ms.filter((w) => d.easy.has(w));
 	if (!ms.length) return null;
+	ms = polite(ms);
 	const dead = (w: string) => t.lose.get(last(w)) === 0;
 	if (tier === 1) {
 		const soft = ms.filter((w) => !dead(w));

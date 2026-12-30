@@ -218,6 +218,23 @@ export function altShapeNote(orig: Board, cur: Board, rule: MatchRule = 'move1')
 	return `${eq}${/[036]$/.test(eq) ? '으로' : '로'} 보이지만, 여기서는 ${STICKS_KO[used[0]]} 만들어요. 다른 답을 찾아보세요.`;
 }
 
+/**
+ * 틀린 자리에 꽂았을 때, 방금 만든 식이 왜 안 맞는지(12/30 미리 풀기) — 판이 0.4초 만에 되돌아가 무엇을 만들었는지 볼 수 없었다.
+ * 사용자가 만든 식만 풀이하고 정답은 말하지 않는다. 참인 식이면(옮긴 수가 다를 때) null.
+ */
+export function missNote(cur: Board): string | null {
+	const d = digitsOf(cur);
+	if (d.some((x) => x === undefined)) return '숫자가 아닌 모양이 생겼어요.';
+	if (isTrue(cur)) return null;
+	const left = `${d[0]} ${cur.opPlus ? '+' : '−'} ${d[1]}`;
+	const v = cur.opPlus ? d[0]! + d[1]! : d[0]! - d[1]!;
+	const made = `만든 식은 ${eqString(cur).replace('-', '−')}`;
+	if (v < 0) return `${made} — 그런데 ${left}${BATCHIM[d[1]!] ? '은' : '는'} 0보다 작아요.`;
+	return `${made} — 그런데 ${left}${BATCHIM[d[1]!] ? '은' : '는'} ${v}${BATCHIM[v % 10] ? '이에요' : '예요'}.`;
+}
+/** 읽었을 때 받침으로 끝나는 숫자 — 영 일 삼 육 칠 팔 */
+const BATCHIM = [true, true, false, true, false, false, true, true, true, false];
+
 function popcount(n: number): number {
 	let c = 0;
 	while (n) {

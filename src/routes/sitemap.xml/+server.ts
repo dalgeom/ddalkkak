@@ -68,7 +68,9 @@ const PAGES: Entry[] = [
 	// 그림 성냥 10문제(11/16) — 본문 한글 406자(thin 기준 200 통과), 문제마다 조건 글이 HTML에 있다. 11/16 블로그 matchpic1 착지인데 구글이 모르는 쪽이라 넣는다
 	{ path: '/matchstick/picture', freq: 'monthly', priority: '0.7', lastmod: '2026-10-14' },
 	// 어휘력 테스트 20문제(12/9) — 「어휘력 테스트」 검색 입구. 낱말 20개와 설명 글이 HTML에 있다
-	{ path: '/vocab-test', freq: 'monthly', priority: '0.7', lastmod: '2026-12-09' },
+	{ path: '/vocab-test', freq: 'monthly', priority: '0.7', lastmod: '2026-12-30' },
+	// 구구단 게임 · 구구단표(12/30) — 「구구단 게임」 · 「구구단표」 검색 입구. 표와 규칙 글이 HTML에 있다
+	{ path: '/gugudan', freq: 'monthly', priority: '0.7', lastmod: '2026-12-30' },
 	// 공간지각 테스트 10문제(12/11) — 「공간지각 테스트」 검색 입구. 설명 글이 HTML에 있다
 	{ path: '/space-test', freq: 'monthly', priority: '0.7', lastmod: '2026-12-11' },
 	// 반응속도 테스트(12/14) — 「반응속도테스트」 검색 입구. 재는 법 · 기기 지연 설명 글이 HTML에 있다

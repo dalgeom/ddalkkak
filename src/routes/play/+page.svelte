@@ -9,7 +9,7 @@
 	import { wrongNote } from '$lib/wrongNotes';
 	import PickChips from '$lib/components/PickChips.svelte';
 	import { track } from '$lib/analytics';
-	import { parseEq, cloneBoard, isSolved, altShapeNote, bit, type Board } from '$lib/matchstick';
+	import { parseEq, cloneBoard, isSolved, altShapeNote, missNote, bit, type Board } from '$lib/matchstick';
 	import MatchstickBoard, { type PickLoc } from '$lib/components/MatchstickBoard.svelte';
 	import SevenSeg from '$lib/components/SevenSeg.svelte';
 	import ColorBlocks from '$lib/components/ColorBlocks.svelte';
@@ -394,7 +394,7 @@
 		if (isSolved(mOrig, mCur)) settle(true, '딸깍! 맞혔어요');
 		else {
 			mMisses += 1;
-			feedback = { msg: altShapeNote(mOrig, mCur) ?? '식이 맞지 않아요 — 성냥을 원래 자리로 되돌렸어요', ok: false };
+			feedback = { msg: altShapeNote(mOrig, mCur) ?? `${missNote(mCur) ?? '식이 맞지 않아요.'} 성냥은 되돌렸어요.`, ok: false };
 			clearTimeout(mRevertTimer);
 			mRevertTimer = setTimeout(() => {
 				if (mOrig) mCur = cloneBoard(mOrig);

@@ -94,10 +94,7 @@
 				{@const open = data.openLen?.len === g.len ? data.openLen : null}
 				<h3 class="lh">{g.label}</h3>
 				{#if open}
-					<p class="sub">
-						{g.label}은 이 퀴즈에 {open.total}개 있습니다. {open.names.join(', ')}가 있고, {open.total - open.names.length}개는 퀴즈에서 찾아보세요.
-						{open.total}개 가운데 {open.endA}개가 「아」로 끝납니다. 이 구역만 이름을 바로 보여 줍니다.
-					</p>
+					<p class="sub">{open.text}</p>
 				{/if}
 				<ol class="list">
 					{#each g.words as q (q.word)}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PRACTICE_BASE, SCRAMBLE_POOL, SCRAMBLE_PRACTICE, scramblePracticeAt } from './scramble';
 import { countSolutions, sudokuAt } from './sudoku';
-import { equationAt } from './equation';
+import { equationAt, wrongEquationNote } from './equation';
 import { kstDayNumber } from './game';
 
 /* 놀이 탭 연습 판(/sudoku · /scramble · /equation, 11/25) — 데일리와 안 겹치고, 판 번호가 늘 같은 문제를 가리킨다 */
@@ -21,6 +21,23 @@ describe('연습 판', () => {
 
 	it('그림 방정식 연습 판은 답이 양수', () => {
 		for (let k = 0; k < 200; k++) expect(equationAt(PRACTICE_BASE + k).answer).toBeGreaterThan(0);
+	});
+
+	it('그림 방정식 오답 까닭은 차례로 셈한 값에만, 정답에는 안 붙는다(12/30)', () => {
+		let hit = 0;
+		for (let k = 0; k < 400; k++) {
+			const e = equationAt(PRACTICE_BASE + k);
+			const [a, b, c] = e.values;
+			expect(wrongEquationNote(e, e.answer)).toBeNull();
+			const noted = Array.from({ length: 200 }, (_, i) => i).filter((x) => wrongEquationNote(e, x));
+			// 틀마다 차례로 셈한 값: (A+B)×C, (C+A)×B. 나머지 두 틀은 차례로 셈해도 정답이라 까닭이 없다
+			const seq = e.answer === a + b * c ? (a + b) * c : e.answer === c + a * b ? (c + a) * b : null;
+			if (noted.length) {
+				hit++;
+				expect(noted).toEqual([seq]);
+			}
+		}
+		expect(hit).toBeGreaterThan(150);
 	});
 
 	it('글자 섞기 연습 낱말은 오늘의 10문제 풀에 없다', () => {

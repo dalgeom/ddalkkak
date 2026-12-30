@@ -4,6 +4,7 @@
 라운드당 3문제, 힌트 사다리, 점수·연속 기록, 결과 공유를 갖춘 두뇌 퍼즐 웹게임.
 
 **바로 하기** — [딸깍 ddalkkak.app](https://ddalkkak.app/?utm_source=github&utm_medium=readme&utm_campaign=readme) ·
+[구구단 게임](https://ddalkkak.app/gugudan?utm_source=github&utm_medium=readme&utm_campaign=readme) ·
 [미로찾기](https://ddalkkak.app/maze?utm_source=github&utm_medium=readme&utm_campaign=readme) ·
 [틀린그림찾기](https://ddalkkak.app/spot-difference?utm_source=github&utm_medium=readme&utm_campaign=readme) ·
 [초성 퀴즈 속담](https://ddalkkak.app/chosung/proverb?utm_source=github&utm_medium=readme&utm_campaign=readme) ·

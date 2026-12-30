@@ -1,4 +1,8 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { AVOID_WORDS } from './avoidWords';
+import { CHOSUNG_WORDS } from './chosung';
+import { matchWords, parsePattern } from './chosungFind';
 import { ARTICLES, articleBySlug } from './articles';
 import { DISCOVER_FIELD_META } from './discoverFields';
 import { CROSSWORD_PUZZLES } from './data/crosswordPuzzles';
@@ -56,6 +60,18 @@ describe('읽을거리', () => {
 		for (const clue of Object.values(p.clues)) expect(body, clue).toContain(`「${clue}」`);
 		expect(body).toContain(p.rows.map((r) => [...r].map((c) => (c === '■' ? '■' : '□')).join(' ')).join('\n'));
 		expect(body).toContain(p.rows.map((r) => [...r].join(' ')).join('\n'));
+	});
+
+	it('초성 요령 글의 낱말 구역 — 수는 초성 찾기 도구와 같고, 퀴즈 정답은 섞이지 않는다(12/30)', () => {
+		const dict: string[] = JSON.parse(readFileSync('static/kkeut/words.json', 'utf8')).words;
+		const quiz = new Set([...CHOSUNG_WORDS.map((x) => x.word), ...AVOID_WORDS]);
+		const rows = [...articleBySlug('chosung-tips')!.body.matchAll(/<li><b>([ㄱ-ㅎ]{2}) (\d+)개<\/b>: ([가-힣, ]+)<\/li>/g)];
+		expect(rows.length).toBe(3);
+		for (const [, cho, n, list] of rows) {
+			const all = matchWords(dict, parsePattern(cho)).filter((w) => !quiz.has(w));
+			expect(all.length, cho).toBe(Number(n));
+			expect(list.split(', ').filter((w) => !all.includes(w)), cho).toEqual([]);
+		}
 	});
 
 	it('슬러그로 되찾을 수 있다', () => {

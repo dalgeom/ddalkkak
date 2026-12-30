@@ -6,7 +6,7 @@
 	 * 놀이 탭 연습 판(11/25) — /sudoku · /scramble · /equation이 같이 쓴다.
 	 * 몇 번째 판인지(k)는 이 기기에만 남긴다. 판 자체는 쪽이 k로 만들고 card 조각으로 넘긴다.
 	 */
-	type Ctx = { judged: boolean; onwrong: () => void; onsolve: () => void };
+	type Ctx = { judged: boolean; onwrong: (why?: string | null) => void; onsolve: () => void };
 	let {
 		kind,
 		k = $bindable(0),
@@ -33,8 +33,8 @@
 
 	// 틀릴 때마다 문구를 한 번 흔든다(표시만, 판정과 무관)
 	let wrongN = $state(0);
-	const onwrong = () => {
-		msg = '아직이에요 — 다시 들여다볼까요?';
+	const onwrong = (why?: string | null) => {
+		msg = why || '아직이에요 — 다시 들여다볼까요?';
 		wrongN += 1;
 	};
 	const onsolve = () => {

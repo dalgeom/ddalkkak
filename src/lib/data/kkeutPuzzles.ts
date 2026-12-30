@@ -75,6 +75,7 @@ export const KKEUT_PUZZLES: KkeutPuzzle[] = [
 	{ date: '2027-01-05', start: '거실', line: ['실루엣'] },
 	{ date: '2027-01-06', start: '농구', line: ['구름'] },
 	{ date: '2027-01-07', start: '꿀벌', line: ['벌칙'] },
+	{ date: '2027-01-08', start: '기침', line: ['침대칸', '칸막이', '이만큼'] },
 ];
 
 export function puzzleFor(day: number): KkeutPuzzle | null {

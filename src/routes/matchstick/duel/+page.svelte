@@ -7,7 +7,7 @@
 	import { duelOutcome } from '$lib/duel';
 	import { MDUEL_SIZE } from '$lib/matchDuel';
 	import { formatDuration } from '$lib/game';
-	import { parseEq, cloneBoard, bit, judgeRule, altShapeNote, moveHints, type Board } from '$lib/matchstick';
+	import { parseEq, cloneBoard, bit, judgeRule, altShapeNote, missNote, moveHints, type Board } from '$lib/matchstick';
 
 	/**
 	 * 성냥 대결(2026-10-20) — 같은 5문제(하나 옮기기)로 친구와 맞힌 수 · 시간을 겨룬다(matchDuel.ts).
@@ -107,7 +107,7 @@
 		applyAdd(loc);
 		picked = null;
 		if (judgeRule(orig, cur, 'move1') === 'solved') return settle('win');
-		feedback = altShapeNote(orig, cur) ?? '아직 아니에요!';
+		feedback = altShapeNote(orig, cur) ?? `아직 아니에요! ${missNote(cur) ?? ''}`.trim();
 		shaking = true;
 		later(() => {
 			shaking = false;

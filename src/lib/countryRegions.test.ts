@@ -54,7 +54,8 @@ describe('나라 대륙 구역', () => {
 	it('다섯 글자 나라는 이름을 바로 보여 주되, 이미 쪽에 실린 이름만 쓴다(12/29)', () => {
 		const five = words.filter((w) => w.length === 5);
 		const shown = new Set([...data.items.map((x) => x.word), ...data.byLength.flatMap((g) => g.words.map((x) => x.word))]);
-		expect(data.openLen).toEqual({ len: 5, total: 10, endA: 6, names: five.filter((w) => shown.has(w)) });
+		expect(data.openLen).toMatchObject({ len: 5, total: 10, names: five.filter((w) => shown.has(w)) });
+		expect(data.openLen!.text).toContain('1개는 퀴즈에서 찾아보세요. 10개 가운데 6개가 「아」로 끝납니다.');
 		expect(five.length).toBe(10);
 		expect(five.filter((w) => w.at(-1) === '아').length).toBe(6);
 		expect(data.openLen!.names.length).toBe(9);
@@ -68,7 +69,7 @@ describe('나라 대륙 구역', () => {
 			const d = of(c.slug);
 			expect(!!d.lenPhrase, c.slug).toBe(d.byLength.length > 0);
 			expect(d.lenPhrase).not.toContain('undefined');
-			if (c.slug !== 'country') expect(d.openLen).toBeNull();
+			if (!['country', 'animal'].includes(c.slug)) expect(d.openLen).toBeNull();
 		}
 		expect(of('idiom').lenPhrase).toBe('');
 		expect(data.lenPhrase).toBe('두 글자부터 다섯 글자까지 나라 이름을 글자 수로도 골라 풀어요.');

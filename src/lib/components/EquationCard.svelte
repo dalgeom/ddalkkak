@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Equation } from '$lib/equation';
+	import { wrongEquationNote, type Equation } from '$lib/equation';
 
 	/** 그림 방정식 한 문제(오늘의 10문제 4번 칸, 11/24부터) — 그림마다 숨은 수를 찾아 마지막 식을 계산한다 */
 	let {
@@ -7,14 +7,14 @@
 		judged,
 		onwrong,
 		onsolve
-	}: { data: Equation; judged: boolean; onwrong: () => void; onsolve: () => void } = $props();
+	}: { data: Equation; judged: boolean; onwrong: (why?: string | null) => void; onsolve: () => void } = $props();
 
 	let value = $state('');
 
 	function submit() {
 		if (judged || !value.trim()) return;
 		if (Number(value.trim()) === data.answer) onsolve();
-		else onwrong();
+		else onwrong(wrongEquationNote(data, Number(value.trim())));
 	}
 </script>
 

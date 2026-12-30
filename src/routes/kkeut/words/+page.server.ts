@@ -1,3 +1,4 @@
+import { AVOID_WORDS } from '$lib/avoidWords';
 import { makeDict, movesFrom, last } from '$lib/kkeut';
 
 // 끝말잇기 단어 찾기(2026-11-04) — 검색은 브라우저에서 한다. 한방 끝 글자 표는 빌드에 구워 HTML에 남긴다.
@@ -10,7 +11,9 @@ export async function load({ fetch }) {
 	const d = makeDict(j.words, j.easy);
 	// 끝 글자별로 그 글자로 끝나는 말을 모은다 — 받을 말이 하나도 없으면 한방 끝 글자
 	const byLast = new Map<string, string[]>();
-	for (const w of d.words) {
+	// 한방 판정은 사전 전체로 하고, 보여 주는 낱말만 거른다(12/30)
+	const show = d.words.filter((w) => !AVOID_WORDS.has(w));
+	for (const w of show) {
 		const c = last(w);
 		const a = byLast.get(c);
 		if (a) a.push(w);
@@ -30,7 +33,7 @@ export async function load({ fetch }) {
 	const GROUP = [0, 0, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 10, 11, 12, 13];
 	const LABEL = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
 	const byFirst = new Map<string, string[]>();
-	for (const w of d.words) {
+	for (const w of show) {
 		if (!dead.has(last(w))) continue;
 		const a = byFirst.get(w[0]);
 		if (a) a.push(w);

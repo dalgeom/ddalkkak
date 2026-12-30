@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseEq, isTrue, isSolved, eqString, moveDiff, moveHints, judgeRule, ruleHints, altShapeNote, toMask, type Board } from './matchstick';
+import { parseEq, isTrue, isSolved, eqString, moveDiff, moveHints, judgeRule, ruleHints, missNote, altShapeNote, toMask, type Board } from './matchstick';
 import V from './data/matchstick-variants.json';
 import problems from './data/matchstick-problems.json';
 import { MATCH_TOTAL } from './game';
@@ -205,6 +205,20 @@ describe('ruleHints — 규칙별 힌트', () => {
 				expect(h.join(' '), p.displayed).not.toMatch(/undefined|: $/);
 			}
 		}
+	});
+});
+
+describe('방금 만든 식이 왜 안 맞는지(12/30)', () => {
+	const made = (eq: string) => missNote(parseEq(eq));
+	it('만든 식과 왼쪽 값을 말하고 조사가 맞다', () => {
+		expect(made('6 - 1 = 8')).toBe('만든 식은 6 − 1 = 8 — 그런데 6 − 1은 5예요.');
+		expect(made('9 + 4 = 12')).toBe('만든 식은 9 + 4 = 12 — 그런데 9 + 4는 13이에요.');
+		expect(made('1 - 5 = 3')).toBe('만든 식은 1 − 5 = 3 — 그런데 1 − 5는 0보다 작아요.');
+	});
+	it('숫자가 안 되는 모양은 그렇게 말하고, 참인 식에는 안 붙는다', () => {
+		const b = parseEq('9 - 2 = 4');
+		expect(missNote({ ...b, glyphs: [b.glyphs[0], b.glyphs[1], toMask('bcef')] })).toBe('숫자가 아닌 모양이 생겼어요.');
+		for (const p of problems) expect(missNote(parseEq(p.solution))).toBeNull();
 	});
 });
 

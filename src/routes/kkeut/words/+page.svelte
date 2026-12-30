@@ -4,6 +4,7 @@
 	import { replaceState } from '$app/navigation';
 	import { makeDict, movesFrom, startsFor, dueum, last, type Dict } from '$lib/kkeut';
 	import { track } from '$lib/analytics';
+	import { AVOID_WORDS } from '$lib/avoidWords';
 	import OtherGames from '$lib/components/OtherGames.svelte';
 
 	/**
@@ -36,7 +37,7 @@
 	let all = $derived.by(() => {
 		if (!dict || !key) return [];
 		const d = dict;
-		const ws = movesFrom(d, key);
+		const ws = movesFrom(d, key).filter((w) => !AVOID_WORDS.has(w));
 		const isHan = (w: string) => movesFrom(d, last(w)).length === 0;
 		const rows = ws.map((w) => ({ w, han: isHan(w), easy: d.easy.has(w) }));
 		// 한방 단어 먼저, 그다음 쉬운 말, 짧은 말 먼저
@@ -178,6 +179,8 @@
 				{:else}
 					<p class="msg">이 보기에 맞는 말이 없어요.</p>
 				{/if}
+			{:else if dict && movesFrom(dict, key).length}
+				<p class="msg">「{key}」로 시작하는 말은 함께 보기 어려운 낱말뿐이라 보여 드리지 않아요. 한방 끝 글자는 아니에요.</p>
 			{:else}
 				<p class="msg">
 					사전에 「{key}」로 시작하는 명사가 없어요. 끝말잇기에서 이 글자로 끝나는 말을 내면 상대가 받을 수 없어요 — 「{key}」는 한방

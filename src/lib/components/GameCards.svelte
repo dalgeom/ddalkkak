@@ -109,6 +109,20 @@
 			sub: [{ label: '바로 풀기', href: '/equation' }],
 			fresh: true
 		},
+		// 구구단(12/30) — 10문제 게임 · 표 인쇄 · 일의 자리 별
+		{
+			key: 'gugu',
+			name: '구구단 게임',
+			count: 0,
+			cnt: '2단~9단',
+			line: '10문제 풀고 틀린 칸 다시',
+			href: '/gugudan',
+			sub: [
+				{ label: '바로 하기', href: '/gugudan' },
+				{ label: '구구단표', href: '/gugudan#table' }
+			],
+			fresh: true
+		},
 		{
 			key: 'vocab',
 			name: '어휘력 테스트',
@@ -279,6 +293,8 @@
 						<span class="tile">기</span><span class="tile">사</span><span class="tile">과</span><span class="arr">→</span><span class="tile on">?</span>
 					{:else if g.key === 'eq'}
 						<span class="eqv">🍎+🍎=6<br />🍎+🍌=<b>?</b></span>
+					{:else if g.key === 'gugu'}
+						<span class="eqv">7 × 6 = 42<br />7 × 7 = <b>?</b></span>
 					{:else if g.key === 'vocab'}
 						<span class="tile">심</span><span class="tile">심</span><span class="tile">한</span><span class="arr">→</span><span class="tile on">?</span>
 					{:else if g.key === 'react'}

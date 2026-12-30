@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-30-gugudan',
+		date: '2026-12-30',
+		title: '구구단 게임과 구구단표가 생겼어요',
+		body: '2단부터 9단까지 골라 10문제를 풀어요. 틀린 칸은 끝에 한 번 더 나와요. 구구단표는 A4 한 장으로 인쇄돼요. 3단과 7단이 같은 별을 그린다는 것도 확인해 보세요.',
+		href: '/gugudan',
+		cta: '구구단 풀기'
+	},
+	{
 		id: '2026-12-29-zodiac',
 		date: '2026-12-29',
 		title: '내 띠를 바로 알려 주는 계산기가 생겼어요',

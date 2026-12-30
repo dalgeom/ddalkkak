@@ -98,6 +98,22 @@ export function evalExpr(expr: string, v: Record<string, number>): number {
 	return terms.slice(1).reduce((acc, x, i) => (ops[i] === '+' ? acc + x : acc - x), terms[0]);
 }
 
+/**
+ * 흔한 오답의 까닭(12/30) — 그림 수는 다 찾고 마지막 식을 앞에서부터 차례로 셈한 값이면 알려 준다.
+ * 차례로 셈해도 정답과 같은 식(곱셈이 맨 앞)이면 까닭이 아니므로 null.
+ */
+export function wrongEquationNote(e: Equation, value: number): string | null {
+	if (value === e.answer) return null;
+	const v = Object.fromEntries(e.symbols.map((s, i) => [s, e.values[i]]));
+	const tok = e.question.split(' ');
+	let acc = v[tok[0]];
+	for (let i = 1; i < tok.length; i += 2) {
+		const x = v[tok[i + 1]];
+		acc = tok[i] === '×' ? acc * x : tok[i] === '+' ? acc + x : acc - x;
+	}
+	return value === acc && acc !== e.answer ? '앞에서부터 차례로 셈한 값이에요 — 마지막 식은 곱셈부터 셈해 보세요' : null;
+}
+
 function rng(seed: number) {
 	let s = seed >>> 0;
 	return () => {
