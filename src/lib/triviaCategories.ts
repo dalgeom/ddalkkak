@@ -182,6 +182,7 @@ export const TRIVIA_CATEGORIES: TriviaCategory[] = [
 		slug: 'world-history',
 		name: '세계사',
 		title: '세계사 상식 퀴즈',
+		pageTitle: '세계사 퀴즈 모음 40문제 — 정답·해설 포함',
 		intro:
 			'로마와 이집트부터 두 번의 세계대전까지, 세계가 어떻게 지금 모양이 됐는지를 짚어요. 사건 하나가 다음 사건을 어떻게 불렀는지가 해설에 함께 붙어 있어요.',
 		desc:

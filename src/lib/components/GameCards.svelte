@@ -269,6 +269,20 @@
 			],
 			fresh: true
 		},
+		// 연표 퀴즈(12/31) — 사건 카드를 연표의 알맞은 자리에 끼운다
+		{
+			key: 'time',
+			name: '연표 퀴즈',
+			count: 0,
+			cnt: '한국사 · 세계사',
+			line: '무엇이 먼저일까, 사건 끼워 넣기',
+			href: '/timeline',
+			sub: [
+				{ label: '바로 하기', href: '/timeline' },
+				{ label: '연표 보기', href: '/timeline#table' }
+			],
+			fresh: true
+		},
 		{
 			key: 'mix',
 			name: '무한 연습',
@@ -329,6 +343,8 @@
 						<span class="eqv">🐴 2026<br />🐑 2027</span>
 					{:else if g.key === 'four'}
 						<span class="tile">고</span><span class="tile">속</span><span class="tile on">?</span><span class="tile on">?</span>
+					{:else if g.key === 'time'}
+						<span class="eqv">1392 조선<br /><b>?</b> 콜럼버스</span>
 					{:else if g.key === 'cube'}
 						<CubeDie view={[2, 3, 4]} size={52} />
 					{:else}

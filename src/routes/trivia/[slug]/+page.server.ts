@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { TRIVIA } from '$lib/trivia';
 import { displayChoices } from '$lib/game';
 import { categoryBySlug, TRIVIA_CATEGORIES } from '$lib/triviaCategories';
+import { SIDE_BY_SIDE, cardById, yearLabel } from '$lib/timeline';
 import type { Grade, Problem } from '$lib/problems';
 import type { EntryGenerator } from './$types';
 
@@ -121,6 +122,14 @@ export function load({ params }) {
 		count: all.length,
 		byGrade,
 		others,
-		total: TRIVIA.length
+		total: TRIVIA.length,
+		/** 세계사 쪽의 「같은 때, 한국은」(12/31) — 연표 퀴즈 카드에서 가져온다 */
+		sideBySide:
+			category.slug === 'world-history'
+				? SIDE_BY_SIDE.map((s) => {
+						const [w, k] = [cardById(s.world), cardById(s.korea)];
+						return { world: w.title, worldYear: yearLabel(w.year), korea: k.title, koreaYear: yearLabel(k.year), text: s.text };
+					})
+				: null
 	};
 }

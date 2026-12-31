@@ -12,7 +12,8 @@ for (const p of pages) {
 		// 본문의 바로 아래 자식들을 따라 내려가며(한 겹짜리 감싸개는 건너뜀) 형제 상자 사이 간격을 잰다
 		const main = document.querySelector('main') || document.body;
 		const out = [];
-		const visible = (e) => { const c = getComputedStyle(e); return e.getBoundingClientRect().height > 0 && c.display !== 'none' && c.position !== 'fixed'; };
+		// .fade는 접힌 목록(Fold) 끝을 흐리게 덮는 장식이라 간격을 재지 않는다(12/31 /timeline)
+		const visible = (e) => { const c = getComputedStyle(e); return e.getBoundingClientRect().height > 0 && c.display !== 'none' && c.position !== 'fixed' && !(e.classList.contains('fade') && c.position === 'absolute'); };
 		const boxed = (e) => { const c = getComputedStyle(e); return c.borderTopWidth !== '0px' || (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.boxShadow !== 'none'; };
 		function walk(el, depth) {
 			const kids = [...el.children].filter(visible);

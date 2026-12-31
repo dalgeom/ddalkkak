@@ -22,6 +22,14 @@ export interface Notice {
 
 export const NOTICES: Notice[] = [
 	{
+		id: '2026-12-31-timeline',
+		date: '2026-12-31',
+		title: '연표 퀴즈가 생겼어요',
+		body: '조선 건국과 콜럼버스, 무엇이 먼저일까요? 사건 카드를 연표의 알맞은 자리에 끼우는 놀이예요. 한국사 · 세계사 · 발명과 생활 가운데 고를 수 있고, 한국과 세계를 나란히 놓은 연표도 있어요.',
+		href: '/timeline',
+		cta: '연표 퀴즈 하기'
+	},
+	{
 		id: '2026-12-30-four',
 		date: '2026-12-30',
 		title: '네 글자 이어 말하기가 생겼어요',

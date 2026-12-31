@@ -105,6 +105,26 @@
 
 	<PlayRecord group="t:{data.category.name}" />
 
+	{#if data.sideBySide}
+		<!-- 세계사만 따로 외우면 우리 역사와 나란히 놓이지 않는다(12/31). 연표 퀴즈로 이어진다 -->
+		<section class="sec">
+			<h2 class="sh">같은 때, 한국은</h2>
+			<p class="sub">세계사 사건 {data.sideBySide.length}개와 그 무렵 한국에서 일어난 일을 나란히 놓았어요. 하나를 알면 다른 하나의 때도 함께 잡혀요.</p>
+			<ul class="pr">
+				{#each data.sideBySide as s (s.world)}
+					<li>
+						<div class="pr-two">
+							<div><b>{s.worldYear}</b> <span>세계</span><p>{s.world}</p></div>
+							<div><b>{s.koreaYear}</b> <span>한국</span><p>{s.korea}</p></div>
+						</div>
+						<p class="pr-tip">{s.text}</p>
+					</li>
+				{/each}
+			</ul>
+			<p class="pv-links"><a href="/timeline">연표 퀴즈에서 사건 순서 맞혀 보기</a> · <a href="/trivia/korean-history">한국사 퀴즈</a></p>
+		</section>
+	{/if}
+
 	{#if data.category.pairs}
 		<!-- 「헷갈리는 사자성어」 검색과, 뜻이 비슷해 틀리는 사람을 위한 자리(12/29) -->
 		<section class="sec">

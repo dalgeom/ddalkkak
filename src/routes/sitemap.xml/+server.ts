@@ -73,6 +73,8 @@ const PAGES: Entry[] = [
 	{ path: '/gugudan', freq: 'monthly', priority: '0.7', lastmod: '2026-12-30' },
 	// 네 글자 이어 말하기(12/30) — 「네글자 이어말하기 문제」 검색 입구. 제시어 전부와 하는 법이 HTML에 있다
 	{ path: '/four-letters', freq: 'monthly', priority: '0.7', lastmod: '2026-12-30' },
+	// 연표 퀴즈(12/31) — 「연표 퀴즈」 · 「역사 순서 맞히기」 검색 입구. 한국 · 세계를 나란히 놓은 연표와 외우는 요령이 HTML에 있다
+	{ path: '/timeline', freq: 'monthly', priority: '0.7', lastmod: '2026-12-31' },
 	// 공간지각 테스트 10문제(12/11) — 「공간지각 테스트」 검색 입구. 설명 글이 HTML에 있다
 	{ path: '/space-test', freq: 'monthly', priority: '0.7', lastmod: '2026-12-11' },
 	// 반응속도 테스트(12/14) — 「반응속도테스트」 검색 입구. 재는 법 · 기기 지연 설명 글이 HTML에 있다
@@ -117,7 +119,8 @@ export const GET: RequestHandler = () => {
 	const triviaCats = TRIVIA_CATEGORIES.map((c) => ({
 		path: `/trivia/${c.slug}`,
 		freq: 'monthly',
-		priority: '0.7'
+		priority: '0.7',
+		...(c.slug === 'world-history' ? { lastmod: '2026-12-31' } : {})
 	}));
 	const discoverFields = DISCOVER_FIELD_META.map((f) => ({
 		path: `/discover/${f.slug}`,
