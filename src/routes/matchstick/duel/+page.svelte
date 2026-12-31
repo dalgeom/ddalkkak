@@ -6,7 +6,7 @@
 	import MatchstickBoard, { type PickLoc } from '$lib/components/MatchstickBoard.svelte';
 	import { duelOutcome } from '$lib/duel';
 	import { MDUEL_SIZE } from '$lib/matchDuel';
-	import { formatDuration } from '$lib/game';
+	import { formatDuration, MATCH_TOTAL } from '$lib/game';
 	import { parseEq, cloneBoard, bit, judgeRule, altShapeNote, missNote, moveHints, type Board } from '$lib/matchstick';
 
 	/**
@@ -280,7 +280,7 @@
 			<h2>대결은 이렇게 해요</h2>
 			<ul>
 				<li>옮길 성냥을 한 번 눌러 집고, 놓을 자리를 한 번 더 눌러요. 컴퓨터에서는 끌어다 놓아도 돼요.</li>
-				<li>5문제는 쉬운 문제 둘, 아무 난이도 둘, 어려운 문제 하나로 짜여요. 같은 링크를 연 친구는 똑같은 5문제를 받아요.</li>
+				<li>5문제는 쉬운 문제 둘, 보통 문제 둘, 어려운 문제 하나로 짜여요. 같은 링크를 연 친구는 똑같은 5문제를 받아요.</li>
 				<li>더 많이 맞힌 쪽이 이기고, 맞힌 수가 같으면 더 빨리 푼 쪽이 이겨요.</li>
 				<li>시간은 처음 성냥을 누르거나 힌트 · 넘기기를 누른 순간부터 재요.</li>
 				<li>막히면 「힌트」 — 한 문제에 한 번, 성냥을 빼는 곳을 알려 주고 결과 시간에 10초를 더해요.</li>
@@ -288,6 +288,17 @@
 				<li>친구도 똑같이 힌트를 쓸 수 있어요. 결과를 보내고 친구가 답장을 보내 오면, 그 화면의 「새 문제로 복수전」으로 다시 겨뤄요.</li>
 				<li>요령: 성냥이 적은 숫자 1 · 7 · 4(2 · 3 · 4개)와 가장 많은 8(7개)부터 보세요. 하나를 빼거나 더해 다른 숫자가 되는 짝이 거기 많아요. 예를 들어 9에서 하나를 빼면 3이나 5, 6에 하나를 더하면 8이 돼요.</li>
 			</ul>
+			<h3>다섯 문제는 이렇게 골라요</h3>
+			<p>
+				성냥 하나만 옮기는 문제 {MATCH_TOTAL}개를 먼저 셋으로 나눠요. 수가 모두 한 자리이고 성냥이 한 숫자 안에서만 움직이면 쉬운 문제,
+				두 자리 수가 나오면서 성냥이 다른 숫자로 건너가거나 기호를 바꾸면 어려운 문제, 나머지가 보통이에요. 쉬운 것부터 나오니 처음 두 문제에서
+				손을 풀 수 있어요.
+			</p>
+			<h3>이기고 지는 것은 이렇게 갈려요</h3>
+			<p>
+				4개를 3분에 맞힌 사람과 3개를 1분에 맞힌 사람이 겨루면 4개 맞힌 쪽이 이겨요. 둘 다 4개일 때만 시간을 보고, 시간까지 같으면 비겨요.
+				틀린 자리에 놓으면 성냥이 제자리로 돌아올 뿐 벌점은 없으니 마음껏 옮겨 보세요. 준비한 답과 달라도 식이 맞으면 맞힌 것으로 쳐요.
+			</p>
 			<a href="/matchstick/guide">성냥개비 문제 푸는 법 더 보기 →</a>
 		</section>
 	{/if}

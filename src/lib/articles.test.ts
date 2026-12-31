@@ -66,7 +66,7 @@ describe('읽을거리', () => {
 		const dict: string[] = JSON.parse(readFileSync('static/kkeut/words.json', 'utf8')).words;
 		const quiz = new Set([...CHOSUNG_WORDS.map((x) => x.word), ...AVOID_WORDS]);
 		const rows = [...articleBySlug('chosung-tips')!.body.matchAll(/<li><b>([ㄱ-ㅎ]{2}) (\d+)개<\/b>: ([가-힣, ]+)<\/li>/g)];
-		expect(rows.length).toBe(3);
+		expect(rows.length).toBe(4);
 		for (const [, cho, n, list] of rows) {
 			const all = matchWords(dict, parsePattern(cho)).filter((w) => !quiz.has(w));
 			expect(all.length, cho).toBe(Number(n));
