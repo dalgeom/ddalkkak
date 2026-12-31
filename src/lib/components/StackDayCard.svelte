@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { isoSvg, STACK_Q, threeViews, type StackProblem } from '$lib/stack';
+	import { isoSvg, STACK_Q, threeViews, wrongStackNote, type StackProblem } from '$lib/stack';
 
 	/** 쌓기나무 한 문제(오늘의 10문제 5번 칸, 12/15부터) — 다른 10문제 카드처럼 틀려도 다시 답할 수 있다 */
 	let {
@@ -7,14 +7,14 @@
 		judged,
 		onwrong,
 		onsolve
-	}: { data: StackProblem; judged: boolean; onwrong: () => void; onsolve: () => void } = $props();
+	}: { data: StackProblem; judged: boolean; onwrong: (why?: string | null) => void; onsolve: () => void } = $props();
 
 	let value = $state('');
 
 	function submit() {
 		if (judged || !value.trim()) return;
 		if (Number(value.trim()) === data.ans) onsolve();
-		else onwrong();
+		else onwrong(wrongStackNote(data, Number(value.trim())));
 	}
 </script>
 

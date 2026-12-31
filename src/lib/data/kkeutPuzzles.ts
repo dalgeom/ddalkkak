@@ -70,12 +70,15 @@ export const KKEUT_PUZZLES: KkeutPuzzle[] = [
 	{ date: '2026-12-31', start: '목소리', line: ['리듬'] },
 	{ date: '2027-01-01', start: '얼굴', line: ['굴뚝', '뚝배기', '기름'] },
 	{ date: '2027-01-02', start: '계좌', line: ['좌측', '측면', '면접시험', '험구', '구레나룻'] },
-	{ date: '2027-01-03', start: '표현', line: ['현혹', '혹평', '평균값', '값어치', '치킨'] },
+	{ date: '2027-01-03', start: '보급', line: ['급훈', '훈제', '제멋', '멋쟁이', '이쯤'] },
 	{ date: '2027-01-04', start: '연필', line: ['필름'] },
 	{ date: '2027-01-05', start: '거실', line: ['실루엣'] },
 	{ date: '2027-01-06', start: '농구', line: ['구름'] },
 	{ date: '2027-01-07', start: '꿀벌', line: ['벌칙'] },
 	{ date: '2027-01-08', start: '기침', line: ['침대칸', '칸막이', '이만큼'] },
+	{ date: '2027-01-09', start: '명절', line: ['절벽', '벽촌', '촌놈', '놈팡이', '이니셜'] },
+	{ date: '2027-01-10', start: '오답', line: ['답글', '글라이더', '더빙', '빙하', '하이킹'] },
+	{ date: '2027-01-11', start: '결심', line: ['심부름'] },
 ];
 
 export function puzzleFor(day: number): KkeutPuzzle | null {

@@ -393,7 +393,7 @@
 					<p class="msg" aria-live="assertive">{msg}</p>
 				</div>
 				{#if game.mode === 'puzzle' && puzzle && tries > 0}
-					{#if hint}<p class="note">힌트: 내 첫 말의 끝 글자는 「{last(puzzle.line[0])}」예요.</p>
+					{#if hint}<p class="note">힌트: 내 첫 말의 끝 글자는 「{last(puzzle.line[0])}」{(last(puzzle.line[0]).charCodeAt(0) - 0xac00) % 28 ? '이에요' : '예요'}.</p>
 					{:else}<button class="ghost tap" onclick={() => (hint = true)}>힌트 보기</button>{/if}
 				{/if}
 				{#if game.mode !== 'puzzle'}<button class="ghost tap" onclick={quit}>모르겠어요</button>{/if}

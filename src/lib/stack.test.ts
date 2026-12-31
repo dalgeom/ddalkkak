@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hiddenCount, isoKey, isoSignature, minMax, STACK_TWIN_FIRST_DAY, stackDaily, stackRound, stackStage, rngOf, twinTower, views, type Grid } from './stack';
+import { hiddenCount, isoKey, isoSignature, minMax, STACK_TWIN_FIRST_DAY, stackDaily, stackRound, stackStage, rngOf, twinTower, views, wrongStackNote, type Grid } from './stack';
 import { STACK_STAGES } from './stackStages';
 
 /** 작은 판 전수 — 같은 세 그림을 내는 모든 쌓기 중 가장 적은 · 많은 개수 */
@@ -122,5 +122,40 @@ describe('쌓기나무', () => {
 
 	it('오늘의 10문제 칸 — 날마다 만들어진다', () => {
 		for (let d = 20802; d < 20802 + 60; d++) expect(stackDaily(d).ans).toBeGreaterThan(0);
+	});
+});
+
+describe('흔한 오답의 까닭(12/31)', () => {
+	const days = Array.from({ length: 60 }, (_, i) => stackDaily(20819 + i));
+
+	it('앞으로 60일 — 정답에는 말하지 않고, 까닭에 숫자가 없다', () => {
+		for (const p of days) {
+			expect(wrongStackNote(p, p.ans)).toBeNull();
+			for (let v = 0; v <= 40; v++) expect(wrongStackNote(p, v) ?? '').not.toMatch(/\d/);
+		}
+	});
+
+	it('입체 — 바닥 칸만 센 답 · 빈칸을 채워 센 답 · 덜 센 답을 가린다', () => {
+		const iso = days.flatMap((p) => (p.kind === 'iso' ? [p] : []));
+		expect(iso.length).toBeGreaterThan(10);
+		for (const p of iso) {
+			const floor = p.H.flat().filter((v) => v > 0).length;
+			if (floor !== p.ans) expect(wrongStackNote(p, floor)).toMatch(/바닥/);
+			if (p.H.flat().includes(0)) expect(wrongStackNote(p, p.ans + 1)).toMatch(/비어 있는/);
+			if (p.ans - 1 !== floor) expect(wrongStackNote(p, p.ans - 1)).toMatch(/덜 세었어요/);
+			expect(wrongStackNote(p, p.ans + 9)).toBeNull();
+		}
+	});
+
+	it('세 그림 — 가장 적게와 가장 많이를 바꿔 낸 답 · 차이 대신 한쪽을 낸 답을 가린다', () => {
+		const vw = days.flatMap((p) => (p.kind === 'views' ? [p] : []));
+		const seen = new Set<string>();
+		for (const p of vw) {
+			if (p.ask === 'min' && p.max > p.min) (seen.add('min'), expect(wrongStackNote(p, p.max)).toMatch(/더 적게도/));
+			if (p.ask === 'max' && p.max > p.min) (seen.add('max'), expect(wrongStackNote(p, p.min)).toMatch(/더 많이도/));
+			if (p.ask === 'diff' && p.max !== p.ans) (seen.add('diff'), expect(wrongStackNote(p, p.max)).toMatch(/가장 많이 쌓았을 때/));
+			if (p.ask !== 'diff') expect(wrongStackNote(p, p.max + 5)).toBeNull();
+		}
+		expect(seen.size).toBeGreaterThan(0);
 	});
 });

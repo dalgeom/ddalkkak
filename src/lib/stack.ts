@@ -366,3 +366,28 @@ export function stackExplain(q: StackProblem): string {
 		return `<p>칸마다 앞 · 옆 그림 중 <b>낮은 쪽 높이</b>까지 꽉 채우면 가장 많아요 — <b>${q.max}개</b>.</p><div class="fig">${mx}</div>`;
 	return `<p>가장 많을 때 ${q.max}개 − 가장 적을 때 ${q.min}개 = <b>${q.ans}개</b>.</p><div class="fig">${mx}${mn}</div>`;
 }
+
+/**
+ * 흔한 오답의 까닭(12/31) — 오늘의 10문제 5번 칸. 까닭이 정해지는 오답만 말하고 정답 수는 말하지 않는다.
+ * 가장 적게 · 가장 많이 사이의 수는 모두 세 그림에 맞는다(minArr에서 maxArr까지 하나씩 얹으면 된다).
+ */
+export function wrongStackNote(p: StackProblem, value: number): string | null {
+	if (!Number.isInteger(value) || value === p.ans) return null;
+	if (p.kind === 'iso') {
+		const cells = p.H.flat();
+		if (value === cells.filter((v) => v > 0).length) return '바닥에 닿은 칸만 센 수예요 — 위에 쌓인 나무도 더해 보세요';
+		if (Math.abs(value - p.ans) > 3) return null;
+		if (value < p.ans) return '덜 세었어요 — 높은 기둥은 맨 아래층까지 모두 세어 보세요';
+		return cells.includes(0) ? '더 세었어요 — 비어 있는 칸을 채워 센 곳은 없나요?' : null;
+	}
+	const { min, max, ask } = p;
+	if (ask === 'diff')
+		return value === max
+			? '가장 많이 쌓았을 때의 수예요 — 거기서 가장 적게 쌓았을 때의 수를 빼 보세요'
+			: value === min
+				? '가장 적게 쌓았을 때의 수예요 — 가장 많이 쌓았을 때의 수에서 빼 보세요'
+				: null;
+	if (ask === 'min' && value > min && value <= max) return '세 그림에 맞는 수예요 — 그런데 더 적게도 쌓을 수 있어요';
+	if (ask === 'max' && value < max && value >= min) return '세 그림에 맞는 수예요 — 그런데 더 많이도 쌓을 수 있어요';
+	return null;
+}

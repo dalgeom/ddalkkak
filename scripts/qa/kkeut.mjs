@@ -44,6 +44,18 @@ for (const [w, h] of [[390, 844], [320, 568]]) {
 		for (let i = 0; i < p.line.length; i += 2) { await say(p.line[i]); await sleep(300); }
 		ok(`${w} 정답 길로 막음`, await until(`/막았어요/.test(document.querySelector('.end h2')?.innerText ?? '')`), p.line.join('→'));
 		ok(`${w} 막은 뒤 기록 공유 버튼`, await b.ev(`return [...document.querySelectorAll('.end button')].some((x) => x.innerText.trim() === '기록 공유하기');`));
+		// 힌트의 끝 글자에 받침이 있으면 「이에요」, 없으면 「예요」(12/31 — 「혹」예요로 나갔다)
+		for (const [day, end] of [[20820, '」이에요.'], [KKEUT_FIRST_DAY + [...src.matchAll(/line:\s*\['([^']+)'/g)].findIndex((m) => (m[1].at(-1).charCodeAt(0) - 0xac00) % 28 === 0), '」예요.']]) {
+			await b.ev(`localStorage.setItem('ddal.kkeut.tries', JSON.stringify({ day: ${day}, tries: 1 })); return 1;`); // 힌트는 한 번 놓친 뒤에만 나온다
+			await b.go(`/kkeut?day=${day}`, 800);
+			await until(`!document.querySelector('.tier')?.disabled`);
+			await click('풀어 보기');
+			await until(`document.querySelector('form input')`);
+			await click('힌트');
+			await sleep(300);
+			const t = await b.ev(`return [...document.querySelectorAll('.note')].map((x) => x.innerText).find((x) => x.startsWith('힌트')) ?? '';`);
+			ok(`${w} 힌트 조사 ${day}`, t.endsWith(end), t);
+		}
 		await b.go(`/kkeut${q}`, 800);
 		ok(`${w} 새로 고침 뒤 풀었음 · 연속`, await until(`/풀었어요/.test(document.body.innerText) && /1일 연속/.test(document.body.innerText)`));
 	}

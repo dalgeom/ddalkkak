@@ -38,11 +38,25 @@ describe('오늘의 끝말잇기 퍼즐', () => {
 				expect(g.end, `${p.date} rand=${r}`).toBe('win');
 			}
 	});
-	/** 12/24 이후 판 가운데 시작 낱말이나 정답 첫 수가 앞서 나온 적 있는 날(12/23 — 12/8 판이 12/24에 그대로 다시 들어가 있었다) */
+	/**
+	 * 12/24 이후 판 가운데 시작 낱말이 앞서 나왔거나, 정답 첫 수가 앞 28일 안에 나온 날(12/23 — 12/8 판이 12/24에 그대로 다시 들어가 있었다).
+	 * 첫 수는 처음엔 영영 되풀이하지 않게 했는데, 주말 3수 판의 이기는 첫 수가 사전 전체에서 열몇 개뿐이라 12/31에 28일로 좁혔다.
+	 */
 	const repeats = (list: { date: string; start: string; line: string[] }[]) =>
-		list.filter((p, i) => p.date >= '2026-12-24' && list.slice(0, i).some((q) => q.start === p.start || q.line[0] === p.line[0])).map((p) => p.date);
-	it('12/24부터는 시작 낱말도 정답 첫 수도 되풀이하지 않는다', () => {
+		list.filter((p, i) => p.date >= '2026-12-24' && list.slice(0, i).some((q, j) => q.start === p.start || (i - j < 28 && q.line[0] === p.line[0]))).map((p) => p.date);
+	it('12/24부터는 시작 낱말을 되풀이하지 않고, 정답 첫 수는 28일 안에 되풀이하지 않는다', () => {
 		expect(repeats(KKEUT_PUZZLES)).toEqual([]);
+	});
+	it('1/3부터 3수 판의 둘째 낱말부터 끝까지는 앞 60일 판과 하나도 겹치지 않는다', () => {
+		const same = (list: { date: string; line: string[] }[]) =>
+			list.filter((p, i) => p.date >= '2027-01-03' && p.line.length === 5 && list.slice(Math.max(0, i - 60), i).some((q) => q.line.slice(1).some((w) => p.line.slice(1).includes(w)))).map((p) => p.date);
+		expect(same(KKEUT_PUZZLES)).toEqual([]);
+		// 양성 대조 — 12/27 판과 길이 같던 옛 1/3 판을 넣으면 잡힌다
+		expect(same(KKEUT_PUZZLES.map((p) => (p.date === '2027-01-03' ? { ...p, line: ['현혹', '혹평', '평균값', '값어치', '치킨'] } : p)))).toEqual(['2027-01-03']);
+		// 11/8 판을 통째로 옮긴 1/3 판은 시작 낱말로도, 뒤 낱말로도 잡힌다
+		const copy = KKEUT_PUZZLES.map((p) => (p.date === '2027-01-03' ? { ...KKEUT_PUZZLES.find((q) => q.date === '2026-11-08')!, date: p.date } : p));
+		expect(repeats(copy)).toContain('2027-01-03');
+		expect(same(copy)).toContain('2027-01-03');
 	});
 	it('양성 대조 — 옛 12/24 · 12/29 판을 넣으면 되풀이로 잡힌다', () => {
 		const put = (date: string, start: string, w: string) => KKEUT_PUZZLES.map((p) => (p.date === date ? { date, start, line: [w] } : p));
